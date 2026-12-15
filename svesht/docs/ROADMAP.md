@@ -16,10 +16,10 @@ The estimate is higher than the first plan (100 to 175 hours) because reading th
 
 Runbook: `PHASE0.md`. One question: does the fork run with BgGPT answering in Bulgarian from Bulgarian documents?
 
-- [ ] Fork Lastbook, clone, add the `upstream` remote, copy this kit in
-- [ ] Run the app from source with the Small pack as the data folder
-- [ ] Start BgGPT 4B with `llama-server` or Ollama and select it in Setup as a model server
-- [ ] Ask five questions in Bulgarian against the English library; note what the model does
+- [x] Fork Lastbook, clone, add the `upstream` remote, copy this kit in (local clone on branch `svesht`; no GitHub fork yet)
+- [x] Run the app from source with the Small pack as the data folder (2026-12-15)
+- [x] Start BgGPT 4B with `llama-server` or Ollama and select it in Setup as a model server (2026-12-15, D7)
+- [x] Ask five questions in Bulgarian against the English library; note what the model does (D7, D8)
 - [ ] Translate five short guides with `translate.py`; build a Bulgarian data folder with `make_library.py` and `engine/library.py build`
 - [ ] Ask ten Bulgarian questions from `svesht/eval/questions.bg.jsonl`; record answers and citations
 - [ ] Write the go or no-go decision in `DECISIONS.md`
@@ -34,7 +34,7 @@ Runbook: `PHASE0.md`. One question: does the fork run with BgGPT answering in Bu
 - [ ] Have a second Bulgarian speaker read `bg.json` in the running app; fix wording in `WORDING.md` first, then the catalogue
 - [ ] List the English strings still outside the catalogue (`web/*.js`, `web/*.html`); decide with upstream how to extend coverage; translate the chat headings together with the assistant prompt
 - [ ] Rebrand: name, icon, window title, About page; keep upstream's copyright and licence notices
-- [ ] Model: pin BgGPT 4B (default) and 12B in `llm_local.py`; adjust the memory fit check and `CTX`; update `engine/setup/manifest.py`
+- [ ] Model: pin BgGPT 4B (default, optional) in `llm_local.py`; 12B only as an optional upgrade for strong machines, untested (D9); adjust the memory fit check and `CTX`; update `engine/setup/manifest.py`
 - [ ] Assistant: install `svesht/prompts/system.bg.md` as the system prompt; keep the citation rules
 - [ ] Downloads: own host, own manifest, TLS roots check passing; update the three network files
 - [ ] Verify and finish `content/emergency/BG.json` from Bulgarian government sources (112, and whether 150, 160 and 166 still operate)
@@ -62,7 +62,7 @@ Runbook: `PHASE0.md`. One question: does the fork run with BgGPT answering in Bu
 - [ ] Place layers that matter: hospitals, pharmacies, water, fire stations, shelters
 - [ ] Search: measure keyword recall on the 50-question set; then try, in order, query expansion with word forms, a Bulgarian stemmer, a multilingual embedding model
 - [ ] Replace or extend the English common-word list in `retrieval.py` so Bulgarian text is judged readable
-- [ ] Fall back cleanly to search-only when no model is installed
+- [ ] Quoted answers (`QUOTE_MODE.md`) as the default answer mode, with no model needed (D9); the model is an optional layer on top
 
 ## Phase 4: packaging and launch
 

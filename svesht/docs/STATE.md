@@ -22,16 +22,16 @@ Done:
 
 ## Next
 
-1. Decide (D8): test BgGPT 12B (7.3 GB; the Mac runs hot), or accept 4B as safe but weak and put the effort into Bulgarian content.
-2. Keep the bleach table whole for the model: the 3200-character page cap cuts it. Splitting guides into one page per section in `make_library.py` is the Svesht-only fix.
-3. Then finish step 4 with more guides and record Go or Rethink.
+1. Quoted answers (D9, `QUOTE_MODE.md`): `make_library.py` writes one section per page with tables kept whole; then wire quote mode into Chat.
+2. Bulgarian content: permission emails or our own guides that cite the sources, one topic per page.
+3. Finish step 4 with more guides and record Go or Rethink. 12B is deferred and won't be tested on the owner's laptop.
 
 ## Open questions
 
 - Fork or upstream language pack? Upstream is building multi-language support (interface locales, per-country emergency numbers, European maps). Ask the maintainers how they see a Bulgarian edition before investing in a hard fork. See D5.
 - Which strong model translates the guides, and what does a 150-document run cost with it? (`translate.py` has not yet been run against a live model.)
 - Why does the New chat button do nothing in the Mac window? Raise it upstream.
-- 4B does not hold the citation rules (D7). Is 12B enough, or is an answer-side check needed whatever the model?
+- 4B does not hold the citation rules (D7, D8). Decided in D9: library first, quoted answers by default, 4B optional behind the check, 12B deferred.
 - Is a base map of Bulgaria acceptable for version 1, given upstream's detailed layers are US-only?
 - Who owns the project legally: a private person at first, or a Bulgarian non-profit once partners join?
 - Domain and GitHub organisation names (check availability and the Bulgarian trademark register for "Свещ" in software).

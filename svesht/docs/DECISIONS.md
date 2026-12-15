@@ -86,3 +86,25 @@ Known limits of the check:
 - A sentence that names several ratios can be cross-paired.
 
 Open decision: test BgGPT 12B (7.3 GB download, and the Mac runs hot), or accept 4B as safe but weak for now and put the effort into Bulgarian content. Phase 0 stays not passed (D7) until this is decided.
+
+## D9. Library first, quoted answers; BgGPT 4B optional, 12B deferred (2026-12-15)
+
+Target hardware: an ordinary laptop with 8 GB of RAM, often older, and in a power cut on battery.
+
+- **Library first.** The library (guides, search, map) is the product. It must work fully with no AI.
+- **Quoted answers by default.** For a question, the reader sees the best-matching passage or table row from a library page, word for word, with its link. Nothing is generated, so nothing is invented, and it is instant on any hardware. Design: `QUOTE_MODE.md`.
+- **4B is optional.** BgGPT 4B is the optional written assistant, only behind the answer check and the refusal (D8).
+- **12B is deferred.** BgGPT 12B is an optional upgrade for strong machines, never required. Its test is deferred and will not be run on the owner's laptop, which runs hot under load.
+
+The owner's reasoning: an average user cannot run 12B, and whatever works on 4B should work at least as well on 12B. So Svesht designs and tests for 4B. The same server, template, prompt and answer check work with 12B unchanged, and the check stays on for it too.
+
+Sizes are the Hugging Face file sizes. RAM and speed are estimates, not measured:
+
+| Model | File | RAM | Needs |
+| --- | --- | --- | --- |
+| 4B Q4_K_M | 2.5 GB | about 4 GB | fits 8 GB laptops and recent phones |
+| 12B Q4_K_M | 7.3 GB | about 9–10 GB | realistically 16 GB; slow without a strong GPU |
+
+Most of the effort goes into Bulgarian content written for this: one topic per page, short sections, tables kept whole.
+
+Rules out making any model a requirement.

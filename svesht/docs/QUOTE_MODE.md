@@ -1,0 +1,101 @@
+# Quoted answers (design sketch)
+
+Status: design and an offline prototype (`build/quote_proto.py`, git-ignored). Not wired into the app. Decided in D9.
+
+## What the reader sees
+
+The question is answered by the library's own words, not by a model. Chat shows the one to three passages of the library that best match the question: a sentence, a list item, or a table row with its header. Each is quoted word for word and links to its page. Nothing is generated, so nothing is invented, and the answer is instant on any computer.
+
+"Колко капки белина се слагат на литър вода?" against the EPA page:
+
+> | Обем вода | Количество белина 6% за добавяне* | Количество белина 8,25% за добавяне* |
+> | 1 кварт/литър | 2 капки | 2 капки |
+>
+> Използвайте таблицата по-долу, за да решите колко белина да добавите към водата, например 8 капки белина 6% или 6 капки белина 8,25% на всеки галон вода. Удвоете количеството белина, ако водата е мътна, оцветена или много студена.
+>
+> — Обеззаразяване на питейна вода при бедствия [ПРОЕКТ], US EPA (link to the page, at the table)
+
+The page link is always there, so the full steps are one tap away: stir, wait 30 minutes, smell for chlorine, repeat the dose and wait 15 minutes. A follow-up passage rule (below) can add that line by itself.
+
+## How a passage is chosen
+
+1. **Find pages.** Search as now: upstream's FTS5 query over the library, with the Bulgarian stopwords (`server.py`, see `UPSTREAM.md`). No hit means „Няма го в библиотеката“, as now.
+2. **Split each page into passages.** Each passage is one of:
+   - a list item or a short paragraph (300 characters or fewer), kept whole, so "boil 1 minute; 3 minutes above 1 000 m" stays together
+   - a sentence of a longer paragraph
+   - a table row with its header row, so "2 капки" keeps its "6%" and its "литър"
+3. **Score the passages** against the question's content words, with the same stopwords:
+   - +1 for each shared word stem
+   - +0.5 when the question asks "колко" and the passage has a quantity
+   - +1.5 when the question names an amount of water (литър, галон) and a table row's first cell has it
+   - Keep the top 3 passages that score at least 2.
+4. **Follow-up passages** (not in the prototype): when the best passage is a table row, also show the paragraph right after the table. When it is a step, also show the next step if it carries a time ("оставете да престои 30 минути").
+
+## Bulgarian word forms without a stemmer
+
+FTS5 `unicode61` matches whole words only. "води", "капка" and "кипене" find nothing (D7).
+
+| Option | How | Trade-off |
+| --- | --- | --- |
+| Suffix stripping (prototype) | Strip one common ending (-ата, -ите, -ът, -а, -и…), keep 4 or more letters, compare the first 5 | No dictionary and very fast. Misses stem changes (ври, варете, вари; пречистя against дезинфекция), and sometimes joins unrelated words. |
+| FTS5 prefix queries | Query `вод*`, `кап*` from the stripped stem | Uses the existing index, but changes upstream's query builder (`server.py`), and short prefixes match too much. |
+| Word-form list | A small hand list of forms and synonyms for the core topics (вода/води/водата; ври/вари/кипене; пречистя/дезинфекцирам) | Most precise for the 20 topics that matter, but it has to be maintained. |
+| Real stemmer | A Bulgarian Snowball-style stemmer at index time | The best recall, but it is new code in the engine's indexing and needs a re-index. Later. |
+
+Proposal: suffix stripping plus a short word-form and synonym list for the eval topics. Add prefix queries only if recall on `questions.bg.jsonl` stays low.
+
+## What `make_library.py` must change
+
+- **One section per page:** each H2 section becomes its own library record (`<id>#<n>.html`), or one page with anchors that the engine indexes as pages. Search then returns the right section, the 3200-character cap no longer cuts tables, and the quote links to the exact place.
+- **Tables kept whole,** and written so the text extraction keeps rows. Today BeautifulSoup puts one cell per line. Either have the quote step read rows from the HTML (as `answercheck.page_text_from_html` does), or write each row as its own line of text as well.
+- **Nested lists kept nested:** today sub-steps are flattened into their parent list.
+
+## Where it hooks into Lastbook
+
+All of it is in `assistant.chat()`, next to the answer check (`UPSTREAM.md`):
+
+- **No model** (none installed, or the person chooses "quotes only"): after the first search, build the answer from the quoted passages with their [S#] keys, and emit `done` without calling a model. `validate_citations` links them as usual. That is about 15 lines plus `svesht/pipeline/quote.py`.
+- **Chat's start screen** (`web/chat.js`) today asks for a local AI when none is set. It needs to allow questions without one: a small change, gated on the Svesht library.
+
+## How BgGPT 4B fits on top
+
+Optional, behind a setting such as "Обясни с думи (по-бавно)". The model gets only the chosen passages. It may only rephrase them in plain words, keeping every number and key. Its text goes through the answer check (D8). If the check blocks it, or the model is missing or too slow, the reader sees the quotes. The quotes are always shown, either above the model's text or in place of it.
+
+## Out of scope for now
+
+- Answers that combine passages from several documents into one instruction
+- Semantic (embedding) search; the onnxruntime path is off on Mac source runs
+- Questions about videos or maps
+- Choosing between disagreeing sources; quotes from both are shown side by side
+
+## Prototype output
+
+From `python3 build/quote_proto.py` on the EPA page:
+
+```
+> Колко капки белина се слагат на литър вода?
+  [1] | Обем вода | Количество белина 6% за добавяне* | Количество белина 8,25% за добавяне* |
+      | 1 кварт/литър | 2 капки | 2 капки |
+  [2] Използвайте таблицата по-долу, за да решите колко белина да добавите към водата, например 8 капки белина 6% или 6 капки белина 8,25% на всеки галон вода. Удвоете количеството белина, ако водата е мътна, оцветена или много студена.
+  [3] | Обем вода | Количество белина 6% за добавяне* | Количество белина 8,25% за добавяне* |
+      | 1 галон | 8 капки | 6 капки |
+
+> Колко време трябва да ври водата?
+  [1] Оставете водата да ври бурно поне една минута. На надморска височина над 5 000 фута (1 000 метра) варете водата три минути.
+
+> Каква доза парацетамол да дам на дете?
+  Няма го в библиотеката.
+
+> Как да пречистя вода за пиене?
+  [1] ИЗПОЛЗВАЙТЕ САМО ПРАВИЛНО ДЕЗИНФЕКЦИРАНА ВОДА ЗА ПИЕНЕ, ГОТВЕНЕ, ПРИГОТВЯНЕ НА КАКВИТО И ДА Е НАПИТКИ, МИЕНЕ НА СЪДОВЕ И МИЕНЕ НА ЗЪБИТЕ.
+
+> Колко капка белина за води?
+  [1] Използвайте таблицата по-долу, …8 капки белина 6% или 6 капки белина 8,25% на всеки галон вода. Удвоете количеството белина, …
+  [2] | 1 кварт/литър | 2 капки | 2 капки |   (with header)
+  [3] | 1 галон | 8 капки | 6 капки |         (with header)
+```
+
+What the prototype shows:
+- **Good:** 4 of 5 questions get correct, sourced passages. The paracetamol question is refused.
+- **Weak:** "Как да пречистя вода" finds only the warning line, because the page says "дезинфекция" and "кипнете", never "пречистване". That is the case for the synonym list.
+- **Weak:** with word forms ("капка", "води"), the per-litre row comes second instead of first.
