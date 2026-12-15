@@ -259,6 +259,10 @@ def topics_resolved():
 STOP = set('a an and are as at be but by can do does for from get got have help how i if in into is it its me my need '
            'no not of on or our please should so some that the their them then there these they this to up us was we '
            'what when where which who why will with without you your'.split())
+# Svesht: Bulgarian function and question words, so a Bulgarian question is not matched on "на", "за" or "да" alone.
+STOP |= set('а аз ако би бе във в го да до дали е за и или им как каква какво какъв какви ги кога коя кое кои кой колко '
+            'къде към ли ме ми може мога моля му на не нещо ни ние но обаче от по при с са се си сме сте със съм те '
+            'ти то тя той тук че ще я трябва защо това този тази тези там така там вие като'.split())
 # Everyday words -> words the manuals actually use. Each group is OR-ed; groups are AND-ed.
 SYN = {
     'cut': ['wound', 'wounds', 'laceration', 'bleeding'], 'cuts': ['wound', 'wounds', 'laceration'],

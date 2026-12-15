@@ -9,6 +9,12 @@ import retrieval
 from engine import encyclopedias
 from engine.paths import ro_uri
 from engine import page_tables
+try:   # Svesht: the answer-side number check, from the kit
+    import sys as _sys, pathlib as _pathlib
+    _sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent / 'svesht' / 'pipeline'))
+    import answercheck
+except ImportError:
+    answercheck = None
 
 import os
 from engine.model_server import LOOPBACK, loopback_base, model_open   # noqa: F401  (LOOPBACK and model_open: also used by the tests)
@@ -235,6 +241,41 @@ def source_known(s):
             return False
         return True
     return False
+
+
+def _svesht_page_text(src):
+    """The text of a page the model was given this turn, for Svesht's answer check. HTML keeps its table rows."""
+    r = S.catalog()['by_id'].get(src.get('doc_id')) if src.get('doc_id') else None
+    try:
+        if r and r.get('kind') in ('html', 'htm'):
+            return answercheck.page_text_from_html((S.LIB / r['path']).read_text(encoding='utf-8', errors='replace'))
+        if r and src.get('page'):
+            ps = S.page_texts(r)
+            if 0 < src['page'] <= len(ps):
+                return ps[src['page'] - 1]
+    except Exception:
+        pass
+    return src.get('excerpt') or ''
+
+
+def _svesht_answer_check(answer, valid, sess, question):
+    """Svesht: every number in the answer must stand on a page the model was given this turn (svesht/pipeline/answercheck.py).
+    No library page at all: no model answer. Blocked: the model's text is replaced and the pages are listed. Returns (answer, valid)."""
+    if answercheck is None:
+        return answer, valid
+    pages = {k: _svesht_page_text(v) for k, v in sess.sources.items() if v.get('kind') != 'place'}
+    pages = {k: t for k, t in pages.items() if t}
+    if not pages:
+        return SVESHT_NOT_FOUND, []
+    report = answercheck.check_answer(answer, pages, True, question)
+    if report['verdict'] == 'block':
+        lines = '\n'.join('- ' + p['message_bg'] for p in report['problems'] if p['code'] != 'unitless')
+        return ('**Отговорът е спрян:** числата в него не съвпадат с източниците в библиотеката.\n\n' + lines +
+                '\n\nПрочетете страниците по-долу. При спешен случай се обадете на 112.'), []
+    if report['verdict'] == 'flag':
+        nums = ', '.join(p['quantity'] for p in report['problems'])
+        return answer + f'\n\n> Внимание: {nums} не се среща в източниците. Проверете в страниците по-долу.', valid
+    return answer, valid
 
 
 def validate_citations(answer, sess):
@@ -520,6 +561,36 @@ SYSTEM_TEXT_ONLY = SYSTEM.replace(', view_page when a diagram or table matters',
 ROUND_TOKENS = 1800
 
 
+def _svesht_prompt():
+    """Svesht: the Bulgarian system prompt (svesht/prompts/system.bg.md) when a Svesht library is open or SVESHT_PROMPT names a
+    file ('0' turns it off). Its rules are upstream's, translated. (prompt, text-only prompt), or None to keep upstream's."""
+    choice = os.environ.get('SVESHT_PROMPT', '')
+    if choice == '0':
+        return None
+    path = _pathlib.Path(__file__).resolve().parent / 'svesht' / 'prompts' / 'system.bg.md'
+    if choice:
+        path = _pathlib.Path(choice)
+    elif not (_pathlib.Path(os.environ.get('LASTBOOK_DATA') or '/nonexistent') / 'library-data' / 'manifests' / 'svesht.json').is_file():
+        return None
+    try:
+        parts = path.read_text(encoding='utf-8').split('\n---\n')
+    except OSError:
+        return None
+    if len(parts) < 3 or '[S2]' not in parts[1]:
+        return None
+    text = parts[1].strip()
+    view = ', view_page, когато е важна диаграма или таблица'
+    scanned = 'в сканирани страници без текст (освен ако не разгледаш изображението на страницата)'
+    if view not in text or scanned not in text:   # the text-only prompt must not mention view_page
+        return None
+    return text, text.replace(view, '').replace(scanned, 'в картинки, диаграми или сканирани страници без текст')
+
+
+SVESHT_NOT_FOUND = 'Няма го в библиотеката: не е намерена страница, която да отговаря на въпроса. При спешен случай се обадете на 112.'
+if answercheck is not None and _svesht_prompt():
+    SYSTEM, SYSTEM_TEXT_ONLY = _svesht_prompt()
+
+
 def _http_round(msgs, tools, cancelled, wrote, set_state):
     """One model turn from the model server at BASE. (content, {index: call}), 'stopped', or a sentence saying what failed."""
     # Some model templates allow a system message only at the start. Keep later app notes where they occur,
@@ -636,11 +707,12 @@ def chat(messages, about, emit, cancelled):
         blocks = []
         for n, h in enumerate(hits):
             body = h['excerpt']
-            if n < 4 and h['kind'] == 'pdf' and h.get('page'):  # whole page for the best few, so a second read is rarely needed
+            if n < 4 and h['kind'] in ('pdf', 'html', 'htm'):  # whole page for the best few, so a second read is rarely needed
                 r = S.catalog()['by_id'][h['doc_id']]
                 ps = S.page_texts(r)
-                if 0 < h['page'] <= len(ps):
-                    body = page_body(ps[h['page'] - 1], 3200)
+                p = h.get('page') or 1   # Svesht: a web page is indexed as one page; it gets its whole page too
+                if 0 < p <= len(ps):
+                    body = page_body(ps[p - 1], 3200)
             blocks.append(_src_block(sess.add(h), h, body))
         if wiki:
             blocks.append('Encyclopedia articles (community-written — background only; prefer a manual for safety-critical steps when both exist):')
@@ -650,6 +722,11 @@ def chat(messages, about, emit, cancelled):
                 blocks.append(_src_block(sess.add(src), src, body))
         if blocks:
             msgs.append({'role': 'system', 'content': 'Initial library search results for the latest question (already retrieved — search again only if these are not enough; use read_pages or read_encyclopedia to check exact wording):\n\n' + '\n\n'.join(blocks)})
+        elif answercheck is not None:   # Svesht: nothing in the library matches, so no model answer at all
+            emit({'type': 'found', 'count': 0})
+            emit({'type': 'done', 'answer': SVESHT_NOT_FOUND, 'sources': [], 'consulted': [], 'invalid': [], 'tools': [],
+                  'latency': {'first_token_s': None, 'total_s': round(time.time() - t0, 2)}})
+            return
         else:
             msgs.append({'role': 'system', 'content': 'An initial library search for the latest question found nothing. Try other wording once, or search_encyclopedia; if still nothing, say the library does not cover it.'})
         emit({'type': 'found', 'count': len(hits) + len(wiki)})
@@ -735,6 +812,7 @@ def chat(messages, about, emit, cancelled):
         return
     # Validate citations against what the tools actually returned in this turn.
     answer, valid, invalid = validate_citations(answer, sess)
+    answer, valid = _svesht_answer_check(answer, valid, sess, question)
     emit({'type': 'done', 'answer': answer, 'sources': [sess.sources[k] for k in valid],
           'consulted': [v for k, v in sess.sources.items() if k not in valid], 'invalid': invalid, 'tools': tool_log,
           'latency': {'first_token_s': round(first_tok, 2) if first_tok else None, 'total_s': round(time.time() - t0, 2)}})

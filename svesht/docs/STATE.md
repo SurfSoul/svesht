@@ -17,15 +17,15 @@ Done:
 - Draft `content/emergency/BG.draft.json` with 112 from an EU source
 - Lastbook runs from source on macOS (Python 3.13 `.venv`), on branch `svesht` at `~/projects/svesht`
 - BgGPT 4B Q4_K_M runs under llama-server with `svesht/llama/gemma3-merge-turns.jinja`
+- Answer check (`svesht/pipeline/answercheck.py`), the refusal when nothing matches, and the Bulgarian prompt, wired into `assistant.py` (see `UPSTREAM.md`)
 - First Bulgarian guide: EPA emergency water disinfection, in `sources.csv` as approved for the local test only. Its library is `~/SveshtData`, built from the git-ignored `build/` folder.
 
 ## Next
 
-1. An answer-side check: block any number not found with the same unit in the cited page.
-2. Refuse to answer when no page matches. Use the Bulgarian system prompt.
-3. Decide on the upstream change in `docs/patches/assistant-html-fullpage.diff`, and on raising the page cap for tables.
-4. Compare against BgGPT 12B (7.3 GB) when the disk space and the Mac's heat allow it.
-5. Then finish step 4 with the other four guides and record Go or Rethink.
+1. Retest on BgGPT 4B with the answer check, the refusal, the whole-page change and the Bulgarian prompt in place (all wired in on 2026-12-15, not yet run with a model). Run it only when the owner is ready; the Mac runs hot.
+2. Keep the bleach table whole for the model: the 3200-character page cap cuts it.
+3. Compare against BgGPT 12B (7.3 GB) when the disk space and the Mac's heat allow it.
+4. Then finish step 4 with the other four guides and record Go or Rethink.
 
 ## Open questions
 

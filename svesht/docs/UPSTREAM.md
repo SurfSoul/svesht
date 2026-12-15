@@ -100,10 +100,16 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | File | Change | Upstreamable |
 | --- | --- | --- |
 | `translations/desktop/bg.json` | New Bulgarian catalogue (171 messages) | Yes |
-| `web/i18n-app.js`, `app/ui_language.py`, `web/setup.html` | Expose `bg` | Yes |
-| `content/emergency/BG.json` | Bulgaria's emergency numbers | Yes |
+| `web/i18n-app.js`, `app/ui_language.py`, `web/setup.html` | Expose `bg` (planned, not done yet) | Yes |
+| `content/emergency/BG.json` | Bulgaria's emergency numbers (planned; the draft is `svesht/content/emergency/BG.draft.json`) | Yes |
+| `assistant.py` | Top HTML hits get their whole page (up to 3200 characters), as PDF hits do. Before, only a ~250-character snippet reached the model, so it guessed the numbers (D7). | Yes |
+| `assistant.py` | Answer check: after `validate_citations()`, `svesht/pipeline/answercheck.py` checks every number in the answer against the pages the model was given this turn. "block" replaces the model's text with the check's Bulgarian messages, and the pages are listed as consulted. "flag" adds a warning line. Imported in `try`/`except`: without `svesht/`, upstream behaviour is unchanged. | Maybe, as an optional check |
+| `assistant.py` | No library match: answers „Няма го в библиотеката“ without calling the model. Only when the Svesht check is present. | Maybe |
+| `assistant.py` | Bulgarian system prompt from `svesht/prompts/system.bg.md`, used when the open library has `manifests/svesht.json` or `SVESHT_PROMPT` names a file (`SVESHT_PROMPT=0` turns it off). It is not used if the file's rules or the two text-only phrases are missing. | No; upstream would want per-language prompts |
+| `server.py` | Bulgarian function and question words added to the search stopwords (`STOP`). Otherwise "на", "за" and "да" matched any Bulgarian page, so the refusal never applied (the paracetamol question matched the EPA water page). | Yes |
+| `web/chat.js` | Recognises the three Bulgarian section headings („Няма го в библиотеката:“, „Източниците си противоречат:“, „Мое собствено разсъждение…“) alongside the English ones | Yes |
 
-Nothing else has been changed yet.
+Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`).
 
 ## Merging from upstream
 
