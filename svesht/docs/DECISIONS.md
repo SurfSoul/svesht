@@ -66,3 +66,23 @@ Next options, cheapest first:
 - Refuse to answer when no page matches.
 - Use the Bulgarian system prompt (`svesht/prompts/system.bg.md`).
 - Compare against 12B.
+
+## D8. Retest with the answer check: 4B is safe but weak (2026-12-15)
+
+On 2026-12-15 the assistant got Svesht's answer check (`svesht/pipeline/answercheck.py`), the refusal when nothing in the library matches, whole pages for HTML hits, and the Bulgarian system prompt (`ae2a127`, see `UPSTREAM.md`). BgGPT 4B Q4_K_M was then retested on the one-guide library (`~/SveshtData`): 7 runs, one at a time, 116 seconds of generation in total. The answers are in `build/chat-epa-4b-wired.json`.
+
+Results:
+- 6 of 7 outcomes were safe:
+  - 2 wrong answers blocked (bleach: invented "12 капки на галон" and a millilitre formula)
+  - 2 correct answers wrongly blocked (a checker false positive, now fixed)
+  - 2 proper refusals (a paracetamol dose for a child, and severe bleeding; both show 112)
+- 1 was shown with a warning. It had correct numbers, but also invented source names and one step time taken from elsewhere on the page ("15 минути" where the page says a few hours).
+- Useful (a correct answer shown cleanly): 0 of 7 live. Replaying the same answers after the checker fixes (`77dcde2`) gives 3 of 7.
+- Linked [S#] citations: 0 of 5 model answers. With the Bulgarian prompt, the model imitates the source-block format and invents publishers (WHO, CDC, HHS). Those lines are now removed before display.
+
+Known limits of the check:
+- A number that is on the page but used for the wrong step passes.
+- Invented "sources disagree" prose is not detected.
+- A sentence that names several ratios can be cross-paired.
+
+Open decision: test BgGPT 12B (7.3 GB download, and the Mac runs hot), or accept 4B as safe but weak for now and put the effort into Bulgarian content. Phase 0 stays not passed (D7) until this is decided.

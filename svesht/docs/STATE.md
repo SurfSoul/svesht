@@ -4,7 +4,7 @@ Updated: 2026-12-15
 
 ## Where things stand
 
-Phase 0 ran on 2026-12-15 and is not passed yet (D7). The pipeline works end to end. BgGPT 4B is not yet acceptable as the answerer.
+Phase 0 ran on 2026-12-15 and is not passed yet (D7, D8). The pipeline works end to end. With the answer check and the refusal, BgGPT 4B is safe but weak: 6 of 7 safe outcomes, 3 of 7 useful on replay, and no linked citations.
 
 Done:
 - Name: Свещ (Svesht)
@@ -22,10 +22,9 @@ Done:
 
 ## Next
 
-1. Retest on BgGPT 4B with the answer check, the refusal, the whole-page change and the Bulgarian prompt in place (all wired in on 2026-12-15, not yet run with a model). Run it only when the owner is ready; the Mac runs hot.
-2. Keep the bleach table whole for the model: the 3200-character page cap cuts it.
-3. Compare against BgGPT 12B (7.3 GB) when the disk space and the Mac's heat allow it.
-4. Then finish step 4 with the other four guides and record Go or Rethink.
+1. Decide (D8): test BgGPT 12B (7.3 GB; the Mac runs hot), or accept 4B as safe but weak and put the effort into Bulgarian content.
+2. Keep the bleach table whole for the model: the 3200-character page cap cuts it. Splitting guides into one page per section in `make_library.py` is the Svesht-only fix.
+3. Then finish step 4 with more guides and record Go or Rethink.
 
 ## Open questions
 
