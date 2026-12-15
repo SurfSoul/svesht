@@ -263,6 +263,12 @@ def _svesht_answer_check(answer, valid, sess, question):
     No library page at all: no model answer. Blocked: the model's text is replaced and the pages are listed. Returns (answer, valid)."""
     if answercheck is None:
         return answer, valid
+    # The model sometimes copies the shape of a source block ("[S2] Title — publisher | doc_id=…", "<<END S2>>") and invents
+    # one. Those lines are never part of an answer: drop them before the check and before the person sees them.
+    kept = [ln for ln in answer.split('\n') if 'doc_id=' not in ln and '<<END' not in ln and '<<SOURCE' not in ln]
+    if len(kept) != len(answer.split('\n')):
+        answer = '\n'.join(kept).strip()
+        valid = [k for k in valid if f'[{k}]' in answer]
     pages = {k: _svesht_page_text(v) for k, v in sess.sources.items() if v.get('kind') != 'place'}
     pages = {k: t for k, t in pages.items() if t}
     if not pages:

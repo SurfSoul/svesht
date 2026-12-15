@@ -161,6 +161,7 @@ def strip_markers(answer):
     t = re.sub(r"doc_id\s*=\s*\S+", " ", t)
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"(?m)^\s*(?:[-*+]\s+)?\d{1,2}[.)]\s+", "", t)
+    t = re.sub(r"(?i)(метод|стъпка|method|step)\s+\d{1,2}\b", r"\1", t)   # "Метод 1:" is a label, not a quantity
     return t
 
 
@@ -228,12 +229,20 @@ def fmt(q):
     return f"{v} {UNIT_BG.get(u, u)}".strip()
 
 
+def bare(seg):
+    """A sentence that is little more than its numbers ("30 минути.", "**1 минута**"): the question says what it is about."""
+    words = re.findall(r"[^\W\d_]{3,}", TOKEN.sub(" ", seg))
+    return len(words) <= 1
+
+
 def check_answer(answer_text, cited_pages, library_matched, question=""):
     """cited_pages: {source key: page text} for the citations in the answer that are valid. Returns a report."""
     clean = strip_markers(answer_text)
     problems = []
 
     def problem(code, q, d=None):
+        if any(p["code"] == code and p["quantity"] == fmt(q) and p["per"] == (fmt(d) if d else None) for p in problems):
+            return      # each problem once
         problems.append({"code": code, "quantity": fmt(q), "per": fmt(d) if d else None,
                          "message_bg": MESSAGES_BG[code].format(q=fmt(q), d=fmt(d) if d else "")})
 
@@ -270,7 +279,7 @@ def check_answer(answer_text, cited_pages, library_matched, question=""):
                     if not any(q in pq and d in pw for _, pq, pw in page_segs):
                         problem("wrong_pairing", q, d)
             if q[1] in TIME and q in page_quants:
-                about_boiling = BOIL.search(seg) or (boil_question and len(seg.strip()) < 60)
+                about_boiling = BOIL.search(seg) or (boil_question and bare(seg))
                 if about_boiling and not any(q in pq and BOIL.search(s) for s, pq, _ in page_segs):
                     problem("wrong_action", q)
 

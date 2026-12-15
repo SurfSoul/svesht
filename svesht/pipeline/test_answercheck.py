@@ -75,7 +75,7 @@ class Wrong(unittest.TestCase):
         self.assertEqual(verdict("| 1 литър | 8 капки |\n[S1]")["verdict"], "block")
 
     def test_unitless_number_not_on_page_is_flagged(self):
-        self.assertEqual(verdict("Повторете стъпка 7. [S1]")["verdict"], "flag")
+        self.assertEqual(verdict("Добавете 7 щипки сол. [S1]")["verdict"], "flag")
 
 
 class Right(unittest.TestCase):
@@ -120,6 +120,17 @@ class Right(unittest.TestCase):
 
     def test_no_numbers_without_a_page(self):
         self.assertEqual(verdict("Няма го в библиотеката.", pages={}, matched=False)["verdict"], "pass")
+
+    def test_retest_bleach_standing_time_while_question_is_about_boiling(self):
+        # Retest 2026-12-15: a whole sentence about bleach, under a boiling question, is not a boiling time.
+        self.assertEqual(verdict("Разбъркайте добре и оставете водата да престои 30 минути. [S1]", Q_BOIL)["verdict"], "pass")
+
+    def test_method_labels_are_not_numbers(self):
+        self.assertEqual(verdict("**Метод 1: Кипене**\nОставете водата да ври поне една минута. [S1]\n**Метод 2: Хлориране**", Q_BOIL)["verdict"], "pass")
+
+    def test_each_problem_once(self):
+        r = verdict("30 минути. [S1]\n30 минути. [S1]", Q_BOIL)
+        self.assertEqual(len(r["problems"]), 1)
 
 
 class Known(unittest.TestCase):
