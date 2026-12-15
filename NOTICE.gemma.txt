@@ -1,0 +1,8 @@
+TODO before any release that offers the BgGPT model:
+
+Replace this file's content with the exact notice sentence that the Gemma Terms of Use
+require for distributions (section 3.1, the condition about a "Notice" text file).
+Copy it word for word from the current terms: https://ai.google.dev/gemma/terms
+
+BgGPT 3.0 (INSAIT) is a model derivative of Gemma 3 and is distributed under the
+Gemma Terms of Use. See svesht/docs/LICENSING.md, section 2.

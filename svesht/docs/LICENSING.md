@@ -1,0 +1,57 @@
+# Свещ: licensing checklist
+
+This is a working checklist, not legal advice. Before the first public release, have someone qualified read the Gemma terms and the GPL points.
+
+## 1. Lastbook code (MIT)
+
+- [ ] Keep `LICENSE` with "Copyright (c) 2026 Lastbook contributors" in the repo and in every distributed build.
+- [ ] Add Свещ's own copyright line for new code; keep it MIT so changes can flow upstream.
+- [ ] Do not use the Lastbook name or icon in a way that suggests the Lastbook project endorses Свещ. Say "based on Lastbook" in About and the README.
+- [ ] Keep `THIRD_PARTY_NOTICES.md` current with what the builds bundle.
+
+## 2. BgGPT and Gemma (Gemma Terms of Use)
+
+BgGPT 3.0 is distributed under the Gemma Terms of Use (the model page lists `license: gemma`). Redistribution of Gemma and model derivatives is allowed under conditions. As read from the archived April 2024 terms:
+
+- [ ] Include the use restrictions as an enforceable provision in Свещ's own terms of use.
+- [ ] Give every recipient a copy of the Gemma Terms of Use.
+- [ ] Ship a "Notice" text file with the exact sentence the terms prescribe (section 3.1). Copy it from the live terms page into `NOTICE.gemma.txt`; do not paraphrase it.
+- [ ] If you modify model files (for example by converting or quantizing them yourself), mark the modified files prominently as modified. Using INSAIT's official GGUF files unchanged avoids this.
+- [ ] Read the Gemma Prohibited Use Policy and check the assistant's behaviour against it, especially anything about claims of expertise in health.
+- [ ] Reread the current terms (last modified 1 April 2026) before release. Gemma 4 has a separate licence and does not apply to BgGPT 3.0.
+
+Design choice that keeps this simple: the model is an optional download fetched from Hugging Face at setup, as upstream does. The terms are shown at that step and the app never bundles the weights.
+
+## 3. GPL components in the app bundle
+
+Upstream's builds bundle python-libzim (GPL-3.0-or-later), libzim (GPL-2.0) and Xapian (GPL-2.0-or-later) to read ZIM encyclopedias. Distributing a binary that includes them brings GPL obligations.
+
+- [ ] Find out how upstream meets them (source offer, notices in the installer) and do the same.
+- [ ] Include the GPL texts and a clear pointer to the corresponding source for those components.
+- [ ] Get advice on whether bundling them affects the licence of the combined app as distributed.
+
+## 4. Library content
+
+Every document keeps its owner's licence. Translation is a separate right from redistribution.
+
+- [ ] One row per source in `svesht/content/sources.csv`; only `status: approved` rows ship.
+- [ ] For Creative Commons sources: credit the author, name the licence with a link, say that the text was translated and by what means. Share-alike (SA) applies to the translation. Non-commercial (NC) is compatible only while Свещ takes no money for it. No-derivatives (ND) forbids translation.
+- [ ] For WHO and other IGO licences: add the translation disclaimer the licence prescribes, in Bulgarian and as worded by the publisher.
+- [ ] For permissions by email: keep the email in `svesht/content/permissions/` and reference it in the row.
+- [ ] Credits page generated from the register, in the app and on the website.
+
+## 5. Data
+
+- [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
+- [ ] OpenStreetMap (ODbL): the attribution text on the map and credits page; share-alike for derived databases.
+- [ ] Geofabrik extracts: follow their terms for the download.
+
+## 6. The translations themselves
+
+- [ ] Decide and state the licence of Свещ's translations. Where the source is share-alike, the translation takes the same licence. Elsewhere, CC BY-SA 4.0 keeps them open and reusable.
+- [ ] State on every translated page: machine-translated, not reviewed by a specialist, with the original linked.
+
+## 7. Disclaimers
+
+- [ ] Medical: the content is not clinically reviewed and does not replace trained care; in an emergency call 112.
+- [ ] No warranty, in Bulgarian, in the app's terms and on the website.

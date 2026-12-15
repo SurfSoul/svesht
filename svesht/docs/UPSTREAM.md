@@ -1,0 +1,116 @@
+# Upstream map: Lastbook
+
+Read from `Immortal-Protocols/lastbook` at commit `fd72652e15613b083bf63d1e96d0c347435d93e8` (6 December 2026, app version 1.1.27). Upstream moves fast; re-check a path before relying on it, and update this file when you merge.
+
+## Licence
+
+- Code and docs: MIT, "Copyright (c) 2026 Lastbook contributors". Keep the copyright and licence notice.
+- Third-party parts keep their own licences: `THIRD_PARTY_NOTICES.md`. Distributed app bundles include GPL components (python-libzim GPL-3.0-or-later, libzim GPL-2.0, Xapian).
+- The library content is not in the repo; each pack carries a Sources and permissions page.
+
+## Where things are
+
+| Area | Path | Notes |
+| --- | --- | --- |
+| Desktop app | `app/main.py`, `app/bridge.py`, `app/shell_{macos,windows,linux}.py` | Native window, in-memory bridge, no listening port |
+| Engine | `server.py`, `assistant.py`, `retrieval.py`, `llm_local.py`, `engine/` | Request handler, assistant and citation checks, search, local AI |
+| Interface | `web/` | Plain HTML, CSS, JS; no build step; nothing loaded from the web |
+| Curated guides | `content/topics/*.json`, format in `content/SCHEMA.md` | 14 topics; each reading points at a catalogue id and page |
+| Emergency numbers | `content/emergency/<CC>.json`, format in its `SCHEMA.md` | Data only so far; the app does not read it yet |
+| Interface translations | `translations/desktop/*.json` | English defines 171 keys |
+| Packaging | `packaging/` | App builds, installers, pack and map builders, release manifest |
+| Pack definition | `derived/packs/pack-spec.json` | What goes in Small, Medium, All |
+| iPad preview | `mobile/ipad/` | Source only |
+| Website | `website-next/` | Static site |
+
+## Run from source
+
+Needs Python 3.11 or later and a data folder.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r packaging/requirements_macos.txt      # Windows: requirements_app.txt
+.venv/bin/python app/main.py --data /path/to/Data
+```
+
+Linux uses `packaging/linux/requirements_linux.txt` in a venv made with `--system-site-packages`, started through `packaging/linux/run_source_linux.sh`.
+
+A browser version of the same engine: `LASTBOOK_DATA=/path/to/Data python3 server.py`, then open `http://127.0.0.1:8890/`. Useful for quick checks without the native window.
+
+## How a library is built
+
+`engine/library.py` reads every `library-data/manifests/*.json` (a list of records; each needs `path` and `title`, and may set `kind`, `category`, `collection`, `publisher`, `source_url`, `license`, and more), checks the files exist, and writes `catalog.json`. Its `build` command then extracts text and fills `search.sqlite`:
+
+```
+LASTBOOK_LIBRARY=/path/to/Data/library-data python3 engine/library.py build
+LASTBOOK_LIBRARY=/path/to/Data/library-data python3 engine/library.py search 'вода'
+```
+
+Index schema: `fts5(doc_id UNINDEXED, title, collection, category, path UNINDEXED, page UNINDEXED, body, tokenize="unicode61")`.
+
+`svesht/pipeline/make_library.py` writes the manifest and HTML pages this builder expects. It has not yet been run against the live engine; Phase 0 does that.
+
+Data folder layout (from `pack-spec.json`): `library-data/{catalog.json, search.sqlite, summary.json, reader.css, documents/, pages/, courses/, assets/, collections/ (ZIM files), videos/, transcripts/, text/}` and `derived/geo/` for the map set. The folder must be writable. Files must be real files, never hard links or symlinks.
+
+## The local AI
+
+- One model is pinned in `llm_local.py`: `FILE`, `SIZE`, `SHA256`, `NAME`, `SOURCE` (Hugging Face repo and revision), `CTX = 16384`, `RESERVE`. Today that is Gemma 4 26B A4B, Q4_K_M, about 17 GB. Setup offers it only when a measured memory fit passes.
+- The runner is upstream's own small program, `packaging/llm/lastbook_llm.cpp`, on llama.cpp tag b12032 (Metal on Mac, Vulkan with CPU fallback elsewhere). It talks JSON lines over standard input and output.
+- **Model server option.** Setup can use a model the person already runs with Ollama or llama.cpp's `llama-server`, on loopback only (`engine/model_server.py`). This lets BgGPT be tried with no code change.
+- The assistant's system prompt is `SYSTEM` in `assistant.py`. It requires a source key such as `[S2]` on every factual sentence and uses fixed English headings ("Not found in the library:", "Sources disagree:", "My own reasoning (not from the library):") that `web/chat.js` recognises. Translate the prompt and the headings together or the sections stop rendering.
+
+## Search
+
+- Keyword search over FTS5, tokenizer `unicode61`: case-folds Cyrillic, no stemming.
+- Meaning-based search: `BAAI/bge-small-en-v1.5` through onnxruntime, Windows only, English only. Packs ship no vectors.
+- `retrieval.py` has an English common-word list (`COMMON`) used to judge whether extracted text is readable; Bulgarian text may be misjudged by it.
+
+## Interface languages
+
+- Catalogues: `translations/desktop/<locale>.json`. Locales today: `en`, `es-419`, `zh-Hans`, `de`, `nl`, `vi`.
+- After editing: `python3 -B packaging/i18n_catalogs.py`, commit the generated `web/i18n-en.js` and `web/i18n-locales.js`.
+- To expose a locale: `LOCALES` in `web/i18n-app.js`, `LANGUAGES` in `app/ui_language.py`, the selector in `web/setup.html`. Wording notes per locale and tests: `docs/i18n.md`, `app/tests/test_i18n_catalogs.py`.
+- Coverage is a slice: navigation, search controls, appearance, parts of Setup and Settings. Everything else is still English strings in `web/`.
+
+## Maps
+
+- `packaging/build_packs.py map eu-<iso>` builds a European country's map set from its Geofabrik extract. Bulgaria is in `packaging/europe-countries.json` (`"iso": "BG"`, extract `bulgaria`).
+- Publishing a country is opt-in through `packaging/country-publication.json`, which is empty: `packaging/state_maps.py` refuses a country whose set lacks detailed roads, help and water points, terrain, buildings, crops or place names, and those detail layers are US-only today.
+- Address indexes are US-only.
+- How the map is put together: `docs/MAPS.md`.
+
+## Network and trust
+
+- Only `engine/setup/download.py` opens connections: HTTPS on 443, allow-listed hosts (`downloads.lastbook.org`, `huggingface.co`), no system proxy.
+- Trust is pinned to `engine/setup/roots.pem`; `packaging/check_tls_roots.py` fails the build if the roots stop covering the allowed hosts.
+- Hosts and addresses to change for Свещ: `engine/setup/download.py` (allow-list), `engine/setup/manifest.py` (`REMOTE`, `LIBRARY_HOSTS`, `MODEL_HOSTS`), `engine/update.py` (`METADATA`, `HOST`, `WEBSITE`).
+- Every download is checked against a SHA-256 in the manifest written by `packaging/release_manifest.py`.
+- Builds run a package scan that rejects test code, network calls outside the downloader, web addresses in the app's own pages, and words from a private list.
+
+## Builds
+
+- macOS: Apple Silicon, macOS 14 or later; needs `uv`; CPython 3.11.18 exactly. `bash packaging/llm/build_llm_macos.sh`, then `bash packaging/build_app_macos.sh`. Output is ad-hoc signed; Developer ID signing and notarisation are a separate release step with keys kept outside the repo.
+- Windows: 64-bit, in Git Bash; CPython 3.14; WebView2 files from NuGet; per-user installer; signing through SignTool with Azure Artifact Signing.
+- Linux: Ubuntu 24.04 or 26.04, or Debian 13; `.deb` packages built per release.
+
+## What Свещ changes in upstream files
+
+Keep this list complete. Each entry: file, what, why, and whether it could go upstream.
+
+| File | Change | Upstreamable |
+| --- | --- | --- |
+| `translations/desktop/bg.json` | New Bulgarian catalogue (171 messages) | Yes |
+| `web/i18n-app.js`, `app/ui_language.py`, `web/setup.html` | Expose `bg` | Yes |
+| `content/emergency/BG.json` | Bulgaria's emergency numbers | Yes |
+
+Nothing else has been changed yet.
+
+## Merging from upstream
+
+```bash
+git remote add upstream https://github.com/Immortal-Protocols/lastbook.git
+git fetch upstream
+git merge upstream/main
+```
+
+After a merge: rerun both checks in `CLAUDE.md`, rerun upstream's tests, compare `translations/desktop/en.json` against `bg.json` for new keys, and update the commit at the top of this file.

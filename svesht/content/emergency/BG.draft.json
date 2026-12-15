@@ -1,0 +1,27 @@
+{
+  "country": "Bulgaria",
+  "code": "BG",
+  "calling_code": "+359",
+  "languages": ["bg"],
+  "general": "112",
+  "services": [
+    {
+      "kind": "general",
+      "name": "Единен европейски номер за спешни повиквания 112",
+      "number": "112",
+      "how": ["call"],
+      "works_from": ["mobile", "landline"],
+      "works_from_source": "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_bg.htm",
+      "free": true,
+      "free_source": "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_bg.htm",
+      "keywords": {
+        "bg": ["спешен", "спешно", "спешна помощ", "линейка", "бърза помощ", "пожар", "пожарна", "полиция", "авария", "112"],
+        "en": ["emergency", "ambulance", "fire", "police"]
+      },
+      "when": "Any emergency. Connects to the police, ambulance or fire service.",
+      "source": "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_bg.htm",
+      "checked_on": "2026-12-15",
+      "verified": "official"
+    }
+  ]
+}
