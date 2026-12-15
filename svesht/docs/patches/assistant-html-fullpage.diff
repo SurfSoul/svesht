@@ -1,0 +1,18 @@
+--- a/assistant.py
++++ b/assistant.py
+@@ -636,11 +636,12 @@
+         blocks = []
+         for n, h in enumerate(hits):
+             body = h['excerpt']
+-            if n < 4 and h['kind'] == 'pdf' and h.get('page'):  # whole page for the best few, so a second read is rarely needed
++            if n < 4 and h['kind'] in ('pdf', 'html', 'htm'):  # whole page for the best few, so a second read is rarely needed
+                 r = S.catalog()['by_id'][h['doc_id']]
+                 ps = S.page_texts(r)
+-                if 0 < h['page'] <= len(ps):
+-                    body = page_body(ps[h['page'] - 1], 3200)
++                p = h.get('page') or 1   # a web page is indexed as one page
++                if 0 < p <= len(ps):
++                    body = page_body(ps[p - 1], 3200)
+             blocks.append(_src_block(sess.add(h), h, body))
+         if wiki:
+             blocks.append('Encyclopedia articles (community-written — background only; prefer a manual for safety-critical steps when both exist):')

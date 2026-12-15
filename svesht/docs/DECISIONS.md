@@ -25,3 +25,44 @@ Contribute to Lastbook whatever is useful there (Bulgarian locale, `BG.json`, Bu
 ## D6. Desktop first, phones after launch (2026-12-12)
 
 Version 1 targets Mac, Windows and Linux, as upstream does. Phones matter more in an emergency and BgGPT 4B fits recent ones, so an Android app is the first major item after launch.
+
+## D7. Phase 0 result: pipeline go, BgGPT 4B not yet acceptable as the answerer (2026-12-15)
+
+Run on the owner's Mac on 2026-12-15, about 3.5 hours (10:40 to 14:10 UTC). Step times against `PHASE0.md`: set-up about 5 minutes (budget 1 hour); Small library download about 17 minutes (1 to 2 hours); BgGPT running and connected about 1 hour including the template fix (1 hour); one guide instead of five for step 4 (3 to 4 hours for five); test questions run from the command line. No step went over twice its budget.
+
+Pipeline: **go.**
+- Lastbook runs from source on macOS with Python 3.13 (`.venv`), at upstream `fd72652`.
+- Kit checks pass: `test_numcheck.py` 12 tests, `check_catalog.py` 171/171 messages.
+- EPA "Emergency Disinfection of Drinking Water" translated into Bulgarian (by hand, following `translate.md` and the glossary, no API). Number check OK on 3/3 sections, 40 quantities on each side.
+- `make_library.py` records are accepted by the engine unchanged. Search finds the page for вода, водата, белина, капки and кипнете.
+- The chat path works end to end with BgGPT through llama-server and `svesht/llama/gemma3-merge-turns.jinja`.
+
+Model, BgGPT 4B Q4_K_M: **fails as the answerer.**
+- Per-line [S#] citations: 0/6 in clean replays with two short sources. No invented keys in those replays.
+- With the snippet-only context Lastbook gives web pages, all 3 runs said "8 капки белина на литър" with a linked [S1]. The page says 2 drops per litre (8 is per gallon).
+- With the full page (upstream change tested in memory):
+  - bleach per litre: 0/3 correct and cited
+  - boiling: 3/3 right on 1 minute, 1/3 on 3 minutes above 1,000 m
+  - "how do I purify water": 3/3 faithful, 1/3 linked
+  - paracetamol dose for a child: 0/3; all three invented dose tables and sources while the library has no page on it
+  - invented source keys in several runs
+- 12B was not tested. The owner declined the 7.3 GB download for now; about 19 GB was free and the Mac ran hot under load.
+
+Overall: Phase 0 is **not passed yet**. Neither Go nor Rethink until 12B or an answer-side check has been tried.
+
+Findings:
+1. BgGPT's Gemma chat template rejects consecutive user turns, which Lastbook sends (an app note after the question): HTTP 400 "Conversation roles must alternate". Fixed on the server side with `svesht/llama/gemma3-merge-turns.jinja`.
+2. The template exposes no tools, so the model never calls search_library or read_pages. It sees only the initial search results.
+3. For HTML hits, `assistant.py` (around line 636) passes only a search snippet of about 250 characters; only PDF hits get the whole page. The proposed upstream change is `svesht/docs/patches/assistant-html-fullpage.diff`, not applied.
+4. The 3200-character page cap cuts the bleach table, and the HTML text extraction puts one table cell per line.
+5. SQLite FTS5 unicode61 has no Bulgarian stemming: води, капка and кипене find nothing.
+6. The New chat button does nothing in the Mac window. Cause not found; deleting the chat (×) gives a clean one.
+7. The default `python3` (Anaconda 3.9) is too old for `requirements_macos.txt` (pyobjc 13). Use Python 3.11 or newer.
+8. `--data` only opens an existing library. Without it, the app opens Setup.
+9. Bulgarian is not in the hard-coded interface language list (`app/ui_language.py` `LANGUAGES`).
+
+Next options, cheapest first:
+- An answer-side check: every number in an answer must appear with the same unit in the page it cites.
+- Refuse to answer when no page matches.
+- Use the Bulgarian system prompt (`svesht/prompts/system.bg.md`).
+- Compare against 12B.

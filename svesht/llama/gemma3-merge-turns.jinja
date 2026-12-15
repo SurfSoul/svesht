@@ -1,0 +1,55 @@
+{#- Gemma 3 chat template for BgGPT under llama-server, used with --chat-template-file.
+    Same turn format as the model's own template, but it never raises on roles that do not alternate:
+    Lastbook sends app notes as extra user messages and tool results as role "tool", so consecutive
+    messages that map to the same Gemma turn (user/tool/system -> user, assistant -> model) are merged
+    into one turn. Tool calls an assistant message made are written as JSON in its model turn. -#}
+{{ bos_token }}
+{%- set ns = namespace(prev='', first_user_prefix='', started=false) -%}
+{%- if messages[0]['role'] == 'system' -%}
+    {%- if messages[0]['content'] is string -%}
+        {%- set ns.first_user_prefix = messages[0]['content'] + '\n\n' -%}
+    {%- else -%}
+        {%- set ns.first_user_prefix = messages[0]['content'][0]['text'] + '\n\n' -%}
+    {%- endif -%}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {%- set loop_messages = messages -%}
+{%- endif -%}
+{%- for message in loop_messages -%}
+    {%- if message['role'] == 'assistant' -%}
+        {%- set role = 'model' -%}
+    {%- else -%}
+        {%- set role = 'user' -%}
+    {%- endif -%}
+    {%- if role != ns.prev -%}
+        {%- if ns.started -%}{{ '<end_of_turn>\n' }}{%- endif -%}
+        {{ '<start_of_turn>' + role + '\n' }}
+        {%- if role == 'user' and ns.first_user_prefix -%}
+            {{ ns.first_user_prefix }}
+            {%- set ns.first_user_prefix = '' -%}
+        {%- endif -%}
+        {%- set ns.started = true -%}
+        {%- set ns.prev = role -%}
+    {%- else -%}
+        {{ '\n\n' }}
+    {%- endif -%}
+    {%- if message['role'] == 'tool' -%}
+        {{ 'Tool result:\n' }}
+    {%- endif -%}
+    {%- if message['content'] is string -%}
+        {{ message['content'] | trim }}
+    {%- elif message['content'] is iterable -%}
+        {%- for item in message['content'] -%}
+            {%- if item['type'] == 'text' -%}
+                {{ item['text'] | trim }}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+    {%- if message['role'] == 'assistant' and message['tool_calls'] -%}
+        {{ '\n' + {'tool_calls': message['tool_calls']} | tojson }}
+    {%- endif -%}
+{%- endfor -%}
+{%- if ns.started -%}{{ '<end_of_turn>\n' }}{%- endif -%}
+{%- if add_generation_prompt -%}
+    {{ '<start_of_turn>model\n' }}
+{%- endif -%}
