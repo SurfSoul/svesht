@@ -108,3 +108,14 @@ Sizes are the Hugging Face file sizes. RAM and speed are estimates, not measured
 Most of the effort goes into Bulgarian content written for this: one topic per page, short sections, tables kept whole.
 
 Rules out making any model a requirement.
+
+## D10. 112 replaces 911 on every page, CDC pages included (2026-12-16)
+
+Decided by Deyan on 2026-12-16. Readers see only 112, as the translation prompt (`translate.md`) and `for_check` already require. The alternative, keeping CDC's "911" with a marked translator's note, was rejected.
+
+Caveat: CDC's reuse terms ask not to change substantive content. Each CDC page's footer says „Спешният номер е адаптиран за България (112).“ Before any public release, either get CDC's confirmation or keep that line and say the same on the website (`LICENSING.md`, section 4).
+
+US poison-centre numbers are not covered by this decision. They stay as written and are marked as US-only, with a translator's note giving 112 („Бел. прев.: номерът е в САЩ; в България при отравяне се обадете на 112.“).
+
+`make_library.py` refuses to build a page that shows 911.
+

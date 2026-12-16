@@ -40,6 +40,8 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] For permissions by email: keep the email in `svesht/content/permissions/` and reference it in the row.
 - [ ] Credits page generated from the register, in the app and on the website.
 
+- [ ] CDC pages (re-vet before any public release): CDC's reuse terms ask not to change substantive content, but Svesht replaces 911 with 112 (D10). Either get CDC's confirmation that localising the emergency number is acceptable, or keep the footer line „Спешният номер е адаптиран за България (112).“ on every CDC page and say the same on the website. The four guides approved on 2026-12-15 are for the local test only; re-vet each row in `sources.csv` before release.
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.

@@ -13,7 +13,7 @@ script works with a hosted model or a local one (llama.cpp's llama-server, Ollam
     export SVESHT_API_KEY=...                             # leave unset for a local server
     export SVESHT_MODEL=<model name>
 
-    python3 svesht/pipeline/translate.py source.md --out build/translated \\
+    python3 svesht/pipeline/translate.py source.md --out svesht/content/translated \\
         --source-id who-first-aid-2011 --license "CC BY-NC-SA 3.0 IGO" \\
         --source-url https://example.org/original.pdf
 
@@ -99,8 +99,9 @@ def for_check(section):
     return EMERGENCY.sub("112", section)
 
 
-# A translator's note: added text, marked, that is not part of the source. Used where a source's terms forbid changing its
-# content (CDC): "911" stays as written and a note beside it gives Bulgaria's number. The note may hold 112 and nothing else.
+# A translator's note: added text, marked, that is not part of the source. Used for a number that only works abroad (a US
+# poison centre): the number stays as written and a note beside it gives Bulgaria's. The note may hold 112 and nothing else.
+# 911 itself is translated as 112, never kept (D10).
 TRANSLATOR_NOTE = re.compile(r"\s*\((?:Бел\. прев\.|Бележка на преводача):[^)]*\)")
 NOTE_112 = "(Бел. прев.: в България се обадете на 112.)"
 

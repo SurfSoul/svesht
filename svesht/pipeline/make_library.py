@@ -11,7 +11,7 @@ This script writes both for the Bulgarian translations:
 
 Then build the catalogue and search index with upstream's own builder, and open it:
 
-    python3 svesht/pipeline/make_library.py --translated build/translated \\
+    python3 svesht/pipeline/make_library.py --translated svesht/content/translated \\
         --sources svesht/content/sources.csv --data ~/SveshtData
     LASTBOOK_LIBRARY=~/SveshtData/library-data python3 engine/library.py build
     python3 app/main.py --data ~/SveshtData
@@ -34,6 +34,7 @@ import re
 import sys
 
 COLLECTION = "Свещ: преведени наръчници"
+EMERGENCY_911 = re.compile(r"(?<!\d)9-?1-?1(?!\d)")
 STYLE = "body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.6 system-ui,sans-serif}" \
         "blockquote{border-left:4px solid #c80;margin:1rem 0;padding:.5rem 1rem;background:#fff7e6}" \
         "table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3rem .6rem}" \
@@ -254,8 +255,11 @@ def main():
             + "</p></div>"
         )
         def page(page_title, md, nav):
+            body = markdown_to_html(md)
+            if EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", body)):   # 112 is the number readers see (CLAUDE.md, D10)
+                sys.exit(f"{name}: the page '{page_title}' shows 911; translate it as 112")
             return (f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(page_title)}</title>'
-                    f"<style>{STYLE}</style></head><body>\n{markdown_to_html(md)}\n{nav}\n{footer}\n</body></html>\n")
+                    f"<style>{STYLE}</style></head><body>\n{body}\n{nav}\n{footer}\n</body></html>\n")
 
         # The notice is the block quote above the title; every page carries it, with the footer's source and licence.
         notice = "\n".join(l for l in body.lstrip().splitlines() if l.startswith(">")) if body.lstrip().startswith(">") else ""
