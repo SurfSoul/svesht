@@ -11,7 +11,7 @@ Done:
 - Lastbook licence confirmed as MIT in the repo's `LICENSE`
 - Official BgGPT 3.0 GGUF repos found for 4B, 12B and 27B
 - Upstream mapped in `UPSTREAM.md` at commit `fd72652`
-- `translations/desktop/bg.json`: all 171 messages translated; passes `check_catalog.py`. Not yet shown in the running app, because Bulgarian is not in upstream's language list.
+- `translations/desktop/bg.json`: all 171 messages translated; passes `check_catalog.py`. Selectable in the app since 2026-12-16 („Български“ in Settings); not yet seen running or read by a second Bulgarian speaker.
 - `numcheck.py` with tests
 - `make_library.py` checked against the live engine: its records are accepted unchanged
 - Draft `content/emergency/BG.draft.json` with 112 from an EU source
@@ -23,7 +23,7 @@ Done:
 
 ## Next
 
-1. Bulgarian interface: expose `bg` in the app.
+1. Look at the Bulgarian interface in the running app: Settings, then Interface language, then „Български“. Read it with a second Bulgarian speaker.
 2. Search word forms: grow `svesht/pipeline/word_groups.csv` against `svesht/eval/questions.bg.jsonl`.
 3. Bulgarian content: permission emails, or our own guides that cite the sources, one topic per page.
 4. Finish step 4 with more guides and record Go or Rethink. 12B is deferred.
