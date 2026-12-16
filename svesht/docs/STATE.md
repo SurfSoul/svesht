@@ -27,13 +27,13 @@ Done:
 
 ## Next
 
-1. Look at the Bulgarian interface in the running app: Settings, then Interface language, then „Български“. Read it with a second Bulgarian speaker.
-2. Search word forms: grow `svesht/pipeline/word_groups.csv` against `svesht/eval/questions.bg.jsonl`.
-3. Bulgarian content: permission emails, or our own guides that cite the sources, one topic per page.
-4. Finish step 4 with more guides and record Go or Rethink. 12B is deferred.
+1. Bulgarian sources only (D11): list the Bulgarian institutions' material for the core topics (water, first aid, power cuts, cold, food, earthquakes, floods), and ask for permission where needed.
+2. Write Svesht's own short guides for general survival skills, citing Bulgarian sources for any number or safety step.
+3. Replace the five US test guides with Bulgarian ones, then rerun the 50-question eval.
 
 ## Open questions
 
+- Keep the five US guides in the local test library until Bulgarian guides replace them, or remove them now (D11)?
 
 - Fork or upstream language pack? Upstream is building multi-language support (interface locales, per-country emergency numbers, European maps). Ask the maintainers how they see a Bulgarian edition before investing in a hard fork. See D5.
 - Which strong model translates the guides, and what does a 150-document run cost with it? (`translate.py` has not yet been run against a live model.)

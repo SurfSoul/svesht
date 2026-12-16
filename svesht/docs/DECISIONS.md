@@ -119,3 +119,9 @@ US poison-centre numbers are not covered by this decision. They stay as written 
 
 `make_library.py` refuses to build a page that shows 911.
 
+
+## D11. Bulgarian institutions only; no American sources in Svesht (2026-12-16)
+
+Decided by Deyan on 2026-12-16: "no American institution, only Bulgarian." Svesht's library is built from Bulgarian institutions' material, used with their permission where needed, such as civil protection (ГД „Пожарна безопасност и защита на населението“), the Bulgarian Red Cross, the Ministry of Health and its public-health centres. General survival skills (shelter, hiding, water, warmth) may be written by Svesht in its own words, citing Bulgarian sources where a number or a safety step comes from one.
+
+The five US guides (EPA, CDC ×3, USDA FSIS) were approved for the local Phase 0 test only (D7–D10). They are not to be released. Whether they stay in the local test library until Bulgarian guides replace them is open. D10's CDC caveat no longer matters for release.
