@@ -33,6 +33,8 @@ STOP = set('а аз ако би бе в във го да дали до е за �
            'ме ми може мога моля му на не нещо ни ние но от по при с са се си сме сте със съм те ти то тук тя той трябва че ще я '
            'дам правя направя слагат слагам сложа нужно време много малко когато където тогава след преди само още вече '
            'имам нямам има няма моят мой моя някой някого някоя нещо през без себе свой своя искам ако издържа издържи трае '
+           'получи получил получила получих стана случи случило '
+           'ръка ръката ръце ръцете пръст пръста пръстът '   # „Изгорих си ръката“ is about the burn, not the hand
            'a an and are can do does for how i in is it many much of on the to what when which with'.split())
 # Words common to many guides whatever the question ("използвайте", "безопасно", "спешни случаи"): half a point each, so
 # two of them alone do not make a passage relevant.
@@ -263,6 +265,7 @@ def choose(question, pages, top=3):
     urgent = emergency(question)
     extra = set().union(*(ALSO.get(w, set()) for w in q)) - q
     how = bool(HOW.match(question))
+    lists_first = how or bool(urgent)   # in an emergency the reader needs what to do
     asks_amount = bool(re.match(r'\s*(колко|каква доза|how (much|many|long))', question, re.I))
     q_water = _water(question)
     items = []
@@ -294,11 +297,13 @@ def choose(question, pages, top=3):
         if not shared or not (len(shared | context) >= 2 or len(q) == 1):
             continue
         cover = (sum(weight(x) for x in shared - rest) + 0.5 * sum(weight(x) for x in context | (extra & w) | (shared & rest))) / total
+        if kind == 'proc' and q <= w:
+            cover = max(cover, MIN_COVER)   # a procedure with every word of the question in it is about the question
         cover = min(cover, 1.0)
         if cover < MIN_COVER:
             continue
         score = cover + 0.3 * len(q & ctx) / len(q)   # on a page and under a heading about what the question asks
-        if how:
+        if lists_first:
             score += 0.3 if kind == 'proc' else 0.1 if kind == 'step' else -0.1
         if asks_amount and any(u for _, u in quantities(normalise(text))):   # an amount with a unit, not a year
             score += 0.2
@@ -337,7 +342,9 @@ def choose(question, pages, top=3):
         picked.append((key, kind, text, steps, heading))
         if len(picked) == top:
             break
-    return picked
+    # a step picked before the long procedure it belongs to is already in that procedure
+    in_procs = {st for _, kind, _, steps, _ in picked if kind == 'proc' for st in steps}
+    return [p for p in picked if not (p[1] == 'step' and p[2] in in_procs)]
 
 
 def render(picked, question=''):

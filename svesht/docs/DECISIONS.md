@@ -132,7 +132,7 @@ Deyan, 2026-12-16: look hard for Bulgarian sources, "and if you don't find, use 
 
 - Bulgarian institutions first, after a real search: МЗ, НЦОЗА, РЗИ, БАБХ, ГДПБЗН, БЧК, ИАЛ, the distributors.
 - Where none states a fact, a western source may be used, and the page cites it by name and website in its footer, labelled as used where no Bulgarian source was found.
-- Order of preference: EU bodies and European national agencies (EFSA, ECDC, UK NHS/FSA/FSS/UKHSA, Scottish Fire and Rescue, German BBK/BfR, Irish FSAI), and international bodies (WHO, IFRC), before any US institution. A US institution is used only when nothing else states the fact, and each such case is listed for Deyan, because he said no American institutions. This ordering is the coordinator's reading; Deyan to confirm.
+- Order of preference: EU bodies and European national agencies (EFSA, ECDC, UK NHS/FSA/FSS/UKHSA, Scottish Fire and Rescue, German BBK/BfR, Irish FSAI), and international bodies (WHO, IFRC), before any US institution. A US institution is used only when nothing else states the fact, and each such case is listed for Deyan, because he said no American institutions. Confirmed by Deyan on 2026-12-16 ("Yes and yes").
 - Units stay metric. Prefer sources that give metric values; never convert a figure by hand.
 - Text is written in Svesht's own words, with facts cited. A passage is translated only where its licence allows (EU CC BY 4.0, UK Open Government Licence), and the licence goes in claims.csv.
 

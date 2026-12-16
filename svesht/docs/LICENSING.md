@@ -48,6 +48,15 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - boiling (5–15 min) and bleach (2–3 drops per litre) follow МЗ where БЧК differs (3–5 min; 4 drops per litre for 5,25%); Deyan accepted the draft as written
   - the БЧК leaflets say American Red Cross funded them; accepted for now because the publisher is БЧК; confirm with Deyan before release
   - a specialist review, then fill `reviewed_by`
+- [ ] Own guide `own-first-aid` (DRAFT, not in any library). The highest-risk text in the project. Before it goes into even the local library:
+  - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
+  - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
+  - tourniquet (5–7 cm above the wound): ERC/RCUK 2025 only, not in the БЧК pages; the reviewer decides whether lay readers keep it
+  - burns: БЧК says cool more than 10 minutes and until the pain eases; NHS says 20 minutes; ERC 2025 no longer covers burns. The guide follows БЧК
+  - CPR depth: the БЧК first-aid site and ERC 2025 say 5–6 cm; an older БЧК page says 4–5 cm. The guide follows 5–6 cm
+  - poisoning: the guide gives 112 only. The toxicology number at „Пирогов“ is not confirmed: МОСВ lists +359 2 9154 233 (24/7, free), pirogov.eu shows 02 9154 411 and 02 9154 213; confirm with „Пирогов“ or МЗ before adding one
+  - infants under 1 (choking, CPR) are left out on purpose; add only from a source the reviewer approves
+  - the БЧК first-aid site shows no date; confirm with БЧК that it is current
 
 ## 5. Data
 

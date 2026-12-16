@@ -188,3 +188,44 @@ class ShortLists(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirstAidDraft(unittest.TestCase):
+    """The draft first-aid guide (svesht/content/own/own-first-aid.md), one page per section as make_library renders it.
+    Each emergency question must quote its own section's action list, never a side list first (a tourniquet before direct
+    pressure) and never another emergency's page."""
+
+    @classmethod
+    def setUpClass(cls):
+        from make_library import front_matter, markdown_to_html, sections
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "own", "own-first-aid.md")
+        with open(path, encoding="utf-8") as f:
+            _, body = front_matter(f.read())
+        cls.pages = [(f"F{n}", f"<html><head><title>Първа помощ: {head}</title></head><body>{markdown_to_html(md)}</body></html>")
+                     for n, (head, md) in enumerate(sections(body), 1)]
+
+    def lead(self, question):
+        picks = choose(question, self.pages)
+        self.assertTrue(picks, question)
+        return picks[0]
+
+    def test_not_breathing_quotes_the_whole_cpr_list_once(self):
+        picks = choose("Човек не диша. Какво да направя?", self.pages)
+        self.assertEqual([p[1] for p in picks], ["proc"])
+        self.assertTrue(any("5 см" in st for st in picks[0][3]))
+
+    def test_bleeding_starts_with_direct_pressure_not_the_tourniquet(self):
+        for q in ("Какво да правя при силно кървене?", "Как да спра кървене от ръката?"):
+            self.assertIn("спрете силно кървене", self.lead(q)[2], q)
+
+    def test_choking_child(self):
+        self.assertIn("задави", self.lead("Дете се задави")[2])
+
+    def test_burned_hand_quotes_cooling(self):
+        self.assertTrue(any("10 минути" in st for st in self.lead("Изгорих си ръката.")[3]))
+
+    def test_stroke_heart_attack_seizure_stay_on_their_page(self):
+        for q, head in (("Как да разпозная инсулт?", "Инсулт"), ("Какво да правя при инфаркт?", "Инфаркт"),
+                        ("Човек получи гърч", "Гърч")):
+            for p in choose(q, self.pages):
+                self.assertTrue(p[4].startswith(head), (q, p[4]))

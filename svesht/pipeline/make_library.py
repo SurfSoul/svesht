@@ -227,6 +227,7 @@ def check_own(name, body, claims):
     for c in claims:
         if (c.get("status") or "").strip().lower() in CLAIM_OK:
             backed.update(extract(c.get("value") or ""))
+    body = re.sub(r"(?m)^\s*\d+\.\s", "", body)   # the numbers of numbered steps are not quantities
     missing = sorted({q for q in extract(body) if q not in backed and q != (112, "")}, key=str)   # 112 is the rule, not a claim
     if missing:
         return f"{name}: numbers not backed by a verified claim in claims.csv: " + ", ".join(f"{v} {u}".strip() for v, u in missing)
@@ -358,6 +359,8 @@ def main():
             sys.exit(problem)
         reviewed = meta.get("reviewed_by", "").strip()
         notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.")
+        if meta.get("notice", "").strip():   # a guide's own extra warning, on every page (first aid: not a substitute for training)
+            notice += " " + meta["notice"].strip()
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact
