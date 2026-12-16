@@ -24,11 +24,12 @@ The page link is always there, so the full steps are one tap away: stir, wait 30
    - a list item or a short paragraph (300 characters or fewer), kept whole, so "boil 1 minute; 3 minutes above 1 000 m" stays together
    - a sentence of a longer paragraph
    - a table row with its header row, so "2 капки" keeps its "6%" and its "литър"
-3. **Score the passages** against the question's content words, with the same stopwords:
-   - +1 for each shared word stem
-   - +0.5 when the question asks "колко" and the passage has a quantity
-   - +1.5 when the question names an amount of water (литър, галон) and a table row's first cell has it
-   - Keep the top 3 passages that score at least 2.
+3. **Score the passages** (as built, 2026-12-16):
+   - Each question word counts by how rare it is in the library (inverse document frequency over all passages). A word in every passage ("вода" in water guides) says little. A word in none ("инсулт") means the library does not answer.
+   - A passage qualifies only when it carries at least 65% of the question's weight (`MIN_COVER`) and shares two words with it, counting the heading above it at half weight. A one-word question needs one.
+   - Then, for ordering only: passages on a page and under a heading about what the question asks come first. "How do I…" questions prefer procedures. "How much/long" questions prefer an amount. A table row is preferred for the amount of water asked about.
+   - Only passages scoring within 0.2 of the best one are quoted (`CLOSE`), at most 3.
+   - Each quote is shown under its heading, so a reader can see what it is about.
 4. **Follow-up passages** (not in the prototype): when the best passage is a table row, also show the paragraph right after the table. When it is a step, also show the next step if it carries a time ("оставете да престои 30 минути").
 
 ## Word groups (`svesht/pipeline/word_groups.csv`)
@@ -39,8 +40,9 @@ read every line by eye: a wrong form joins unrelated questions. Add a row only f
 
 ## "How do I…" questions
 
-A question that starts "Как да…", "Как се…", "Какво да правя…" prefers a whole procedure: a list item with its own steps
-under it ("Кипнете водата" and its four steps), quoted with every step. Then a single step. Intro and warning paragraphs
+A question that starts "Как да…", "Как се…", "Какво да правя…" prefers a whole procedure, quoted with every step. A
+procedure is a top-level list item with its own steps under it ("Кипнете водата" and its four steps), a line ending in
+":" followed by its list ("Изхвърлете следните храни:" and the foods), or a list right under its heading. Then a single step. Intro and warning paragraphs
 score lower. "Колко…" questions keep preferring the single step or table row with the amount.
 
 ## Bulgarian word forms without a stemmer
@@ -72,6 +74,13 @@ All of it is in `assistant.chat()`, next to the answer check (`UPSTREAM.md`):
 ## How BgGPT 4B fits on top
 
 Optional, behind a setting such as "Обясни с думи (по-бавно)". The model gets only the chosen passages. It may only rephrase them in plain words, keeping every number and key. Its text goes through the answer check (D8). If the check blocks it, or the model is missing or too slow, the reader sees the quotes. The quotes are always shown, either above the model's text or in place of it.
+
+## Known weak spots (five-guide library, 2026-12-16)
+
+- "Човек не диша. Какво да направя?" quotes the severe-hypothermia sentence ("…може да е в безсъзнание и да изглежда, че няма пулс или не диша"). It is shown under „Тежка хипотермия“, but there is no CPR guide yet, so the honest answer is a refusal.
+- "Колко време трябва да ври водата?" adds, as a third quote, the can-sanitising step "…да ври 2 минути", under „Как да запазите метални консерви…“.
+- "Как да съхранявам храна без хладилник?" quotes the lists of foods to throw away (fires; more than 4 hours without power). The library has no "store food without a fridge" guide.
+- Single-word queries ("изгаряния") match on the word alone.
 
 ## Out of scope for now
 

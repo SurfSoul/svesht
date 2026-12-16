@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quote import NOT_FOUND, choose, render, stem, words  # noqa: E402
+from quote import NOT_FOUND, choose, passages, render, stem, words  # noqa: E402
 from test_answercheck import PAGE_HTML  # noqa: E402  (the EPA page's key parts, as make_library.py renders them)
 
 PAGES = [("S1", PAGE_HTML)]
@@ -36,7 +36,7 @@ class Answers(unittest.TestCase):
         self.assertIn("Количество белина 6%", text)
 
     def test_bleach_word_forms_still_find_the_litre_row(self):
-        picks = [t for _, _, t, _ in choose("Колко капка белина за води?", PAGES)]
+        picks = [p[2] for p in choose("Колко капка белина за води?", PAGES)]
         self.assertTrue(any("1 кварт/литър | 2 капки" in t for t in picks), picks)
 
     def test_boiling_is_the_one_and_three_minutes_line(self):
@@ -64,12 +64,11 @@ class Answers(unittest.TestCase):
     def test_headings_and_notices_are_not_quoted(self):
         page = ('<h1>Дезинфекция на питейна вода</h1><blockquote><p>Машинен превод на вода.</p></blockquote>'
                 '<p>Кипнете водата за питейна вода една минута.</p><div class="meta"><p>Оригинал: вода питейна</p></div>')
-        picks = [t for _, _, t, _ in choose("Как да дезинфекцирам питейна вода?", [("S1", page)])]
-        self.assertEqual(picks, ["Кипнете водата за питейна вода една минута."])
+        self.assertEqual([p[1] for p in passages(page)], ["Кипнете водата за питейна вода една минута."])
 
 
 # The EPA steps as make_library.py now renders them: each method with its steps nested under it.
-NESTED = """<h1>Дезинфекция на питейна вода</h1><p>Указанията по-долу показват как да кипнете и да дезинфекцирате водата.</p>
+NESTED = """<title>Дезинфекция на питейна вода</title><h1>Дезинфекция на питейна вода</h1><p>Указанията по-долу показват как да кипнете и да дезинфекцирате водата.</p>
 <p><strong>ИЗПОЛЗВАЙТЕ САМО ПРАВИЛНО ДЕЗИНФЕКЦИРАНА ВОДА ЗА ПИЕНЕ.</strong></p>
 <ul><li><strong>Кипнете водата</strong>, ако нямате бутилирана вода.<ul>
 <li>Оставете водата да ври бурно поне една минута. На надморска височина над 5 000 фута (1 000 метра) варете водата три минути.</li>
@@ -80,20 +79,31 @@ NESTED = """<h1>Дезинфекция на питейна вода</h1><p>Ук�
 
 class Procedures(unittest.TestCase):
     def test_how_to_purify_quotes_the_boiling_and_bleach_procedures(self):
-        picks = choose("Как да пречистя вода за пиене?", [("S1", NESTED)])
-        kinds_texts = [(k, t) for _, k, t, _ in picks[:2]]
+        picks = choose("Как да пречистя вода за пиене?", LIBRARY)
+        kinds_texts = [(p[1], p[2]) for p in picks[:2]]
         self.assertEqual({k for k, _ in kinds_texts}, {"proc"})
         self.assertEqual({t.split(",")[0] for _, t in kinds_texts}, {"Кипнете водата", "Дезинфекцирайте водата с битова белина"})
-        boil = next(steps for _, k, t, steps in picks if t.startswith("Кипнете"))
+        boil = next(p[3] for p in picks if p[2].startswith("Кипнете"))
         self.assertIn("варете водата три минути.", boil[0])
 
     def test_procedure_renders_every_step_with_its_key(self):
-        out = render(choose("Как да пречистя вода за пиене?", [("S1", NESTED)]))
+        out = render(choose("Как да пречистя вода за пиене?", LIBRARY))
         self.assertIn("Кипнете водата, ако нямате бутилирана вода. [S1]\n- Оставете водата да ври бурно", out)
         self.assertNotIn("ИЗПОЛЗВАЙТЕ САМО", out.split("\n\n")[1])   # the warning line is not the answer
 
     def test_how_much_question_still_quotes_the_single_step(self):
-        self.assertTrue(first_in(NESTED, "Колко време трябва да ври водата?").startswith("Оставете водата да ври бурно"))
+        picks = choose("Колко време трябва да ври водата?", LIBRARY)
+        self.assertTrue(picks[0][2].startswith("Оставете водата да ври бурно"))
+
+    def test_intro_line_and_its_list_are_one_procedure(self):
+        picks = choose("Какви храни да изхвърля от хладилника след спиране на тока?", LIBRARY)
+        self.assertEqual(picks[0][1], "proc")
+        self.assertEqual(picks[0][2], "Изхвърлете следните храни, ако хладилникът е бил без ток повече от 4 часа:")
+        self.assertIn("мляко и меки сирена;", picks[0][3])
+
+    def test_a_question_the_library_does_not_cover_is_refused(self):
+        for q in ("Как да разпозная инсулт?", "Как да заредя телефона си, когато няма ток?", "Какво да правя, ако колата ми е заседнала във вода?"):
+            self.assertEqual(choose(q, LIBRARY), [], q)
 
     def test_word_groups_cover_power_food_and_cold(self):
         self.assertEqual(words("ако спре токът") & words("спиране на тока"), words("спиране на тока"))
@@ -101,9 +111,13 @@ class Procedures(unittest.TestCase):
         self.assertEqual(words("преохлаждане"), words("хипотермия"))
 
 
-def first_in(page, question):
-    picks = choose(question, [("S1", page)])
-    return picks[0][2] if picks else ""
+# A second page, so that word weights mean something: "вода" is common across the library, "хладилник" is not.
+FOOD = """<h1>Безопасна храна при спиране на тока</h1><h2>Храни от хладилника</h2>
+<p>Изхвърлете следните храни, ако хладилникът е бил без ток повече от 4 часа:</p>
+<ul><li>сурово или сготвено месо, птиче месо и риба;</li><li>мляко и меки сирена;</li></ul>
+<h2>По време на спиране на тока</h2><ul><li>Дръжте вратите на хладилника и фризера затворени.</li>
+<li>Хладилникът ще пази храната безопасна до 4 часа.</li></ul>"""
+LIBRARY = [("S1", NESTED), ("S2", FOOD)]
 
 
 if __name__ == "__main__":

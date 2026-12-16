@@ -279,13 +279,13 @@ def _svesht_quotes(question, sess):
     if not picks:
         return None
     cat, keys = S.catalog()['by_id'], {}
-    for doc_id, _, text, _ in picks:
+    for doc_id, _, text, *_ in picks:
         if doc_id not in keys:
             r, pub = cat[doc_id], S.public(cat[doc_id])
             keys[doc_id] = sess.add({'doc_id': doc_id, 'title': pub['title'], 'publisher': pub['publisher'], 'year': pub['year'],
                                      'kind': r['kind'], 'trust': pub['trust'], 'pages': pub['pages'], 'page': None, 't': None,
                                      'excerpt': re.sub(r'\s+', ' ', text)[:600], 'notes': (r.get('notes') or '')[:300]})
-    return svesht_quote.render([(keys[d], kind, t, steps) for d, kind, t, steps in picks])
+    return svesht_quote.render([(keys[p[0]], *p[1:]) for p in picks])
 
 
 def _svesht_model_on():
