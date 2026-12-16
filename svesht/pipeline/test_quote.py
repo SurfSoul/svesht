@@ -222,7 +222,8 @@ class FirstAidDraft(unittest.TestCase):
         self.assertIn("задави", self.lead("Дете се задави")[2])
 
     def test_burned_hand_quotes_cooling(self):
-        self.assertTrue(any("10 минути" in st for st in self.lead("Изгорих си ръката.")[3]))
+        picks = choose("Изгорих си ръката.", self.pages)
+        self.assertTrue(any("10 минути" in st for p in picks for st in p[3]), picks)   # after when to call 112
 
     def test_stroke_heart_attack_seizure_stay_on_their_page(self):
         for q, head in (("Как да разпозная инсулт?", "Инсулт"), ("Какво да правя при инфаркт?", "Инфаркт"),
