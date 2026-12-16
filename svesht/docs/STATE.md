@@ -19,6 +19,8 @@ Done:
 - BgGPT 4B Q4_K_M runs under llama-server with `svesht/llama/gemma3-merge-turns.jinja`
 - Quoted answers (D9): `make_library.py` writes one page per section (each fits the model's 3200-character page) plus the whole guide on one page; Chat answers with quotes when there is no model, and puts them first when there is one. On the one-guide library, 6 of the 50 eval questions get quotes (all water) and 44 are refused, which is correct.
 - Answer check (`svesht/pipeline/answercheck.py`), the refusal when nothing matches, and the Bulgarian prompt, wired into `assistant.py` (see `UPSTREAM.md`)
+- Bulgarian sources only (D11, 2026-12-16): the five US translations are `test-only` fixtures (`make_library.py --fixtures`, `build/fixture-library`). `~/SveshtData` holds no US pages and is empty for now: Chat refuses everything, with 112.
+- Own guides: format in `svesht/content/own/README.md`. The first draft, `own-drinking-water` („Питейна вода при бедствие“), has every number backed in `own-drinking-water.claims.csv` by МЗ/НЦООЗ and БЧК sources. It is a draft, not in the library, and has open questions: МЗ and БЧК disagree on boiling time and bleach drops, and the bleach strengths on the market are not verified.
 - 112 replaces 911 on every page, CDC pages included (D10, decided by Deyan 2026-12-16). Each CDC page footer says the number was adapted; re-vet with CDC before any public release (`LICENSING.md`). `make_library.py` refuses a page that shows 911.
 - Quote mode answers life-threatening emergencies (`emergencies.csv`) with 112 first, and quotes only a page about that emergency. Eval: 12 of 50 questions quoted, 38 refused, 5 of those with 112 first.
 - Sources and translations are in the repo: `svesht/content/source/`, `svesht/content/translated/` (with `sections/`, the per-section translations), built with `svesht/pipeline/manual_translate.py`.
@@ -27,13 +29,12 @@ Done:
 
 ## Next
 
-1. Bulgarian sources only (D11): list the Bulgarian institutions' material for the core topics (water, first aid, power cuts, cold, food, earthquakes, floods), and ask for permission where needed.
-2. Write Svesht's own short guides for general survival skills, citing Bulgarian sources for any number or safety step.
-3. Replace the five US test guides with Bulgarian ones, then rerun the 50-question eval.
+1. Deyan reads `own-drinking-water` and its claims. Decide the open questions in the claims file, then set the row to `approved`.
+2. Draft the next own guides from Bulgarian sources (МЗ, НЦОЗА, РЗИ, ГДПБЗН, БЧК): power cuts, cold and warmth, food without a fridge, first aid with 112, earthquakes, floods.
+3. Ask Bulgarian institutions for permission to include their own material (БЧК, ГДПБЗН).
 
 ## Open questions
 
-- Keep the five US guides in the local test library until Bulgarian guides replace them, or remove them now (D11)?
 
 - Fork or upstream language pack? Upstream is building multi-language support (interface locales, per-country emergency numbers, European maps). Ask the maintainers how they see a Bulgarian edition before investing in a hard fork. See D5.
 - Which strong model translates the guides, and what does a 150-document run cost with it? (`translate.py` has not yet been run against a live model.)
