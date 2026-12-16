@@ -7,7 +7,7 @@ for word, each with the key of its page, so Chat links them as it links a model'
 passage is never cut except a long paragraph, at a sentence end.
 
     from quote import choose, render
-    picks = choose(question, [("S1", page_html), ("S2", other_html)])
+    picks = choose(question, [("S1", page_html), ("S2", other_html)])   # [(key, kind, text, steps)]
     answer = render(picks)          # Markdown for Chat; NOT_FOUND when nothing scores
 
 Bulgarian word forms are joined by a crude suffix stripping (вода/водата/води) and by word_groups.csv for forms it cannot
@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from answercheck import page_text_from_html, quantities, normalise, WATER, SPELLING  # noqa: E402
+from html.parser import HTMLParser  # noqa: E402
+from answercheck import quantities, normalise, WATER, SPELLING  # noqa: E402
 
 NOT_FOUND = 'Няма го в библиотеката: не е намерена страница, която да отговаря на въпроса. При спешен случай се обадете на 112.'
 INTRO = '**От библиотеката (дословни цитати):**'
@@ -48,18 +49,23 @@ def stem(word):
 
 
 def _groups():
-    out = {}
+    """word_groups.csv: {stem: '#group'} for the forms, and {'#group': {'#other', ...}} for what a question about a group
+    may also be answered by (a question about purifying water is answered by boiling it)."""
+    forms, also = {}, {}
     path = Path(__file__).resolve().parent / 'word_groups.csv'
     if path.exists():
         with open(path, encoding='utf-8', newline='') as f:
             for row in csv.DictReader(f):
+                group = '#' + row['group'].strip()
                 for form in (row.get('forms') or '').split():
-                    out[stem(form)] = '#' + row['group']
-    return out
+                    forms[stem(form)] = group
+                also[group] = {'#' + g for g in (row.get('also') or '').split()}
+    return forms, also
 
 
-GROUPS = _groups()
+GROUPS, ALSO = _groups()
 GENERIC = {stem(w) for w in GENERIC_WORDS.split()}
+HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя)|какво трябва да|how (do|to|can|should)|what (do|should))\b', re.I)
 
 
 def words(text):
@@ -73,25 +79,93 @@ def words(text):
     return out
 
 
-def passages(page_html):
-    """[(text, is_row)] of a library page, in page order. A row comes with its table's header row."""
-    out, header = [], None
-    # Not passages: the page's title and headings, the translation notice, the section links and the source footer.
-    body = re.sub(r'(?is)<(title|h[1-6]|nav|blockquote)\b.*?</\1>|<div class="meta">.*?</div>', ' ', page_html)
-    for line in page_text_from_html(body).splitlines():
-        if line.startswith('|'):
-            if header is None:
-                header = line
-            else:
-                out.append((header + '\n' + line, True))
-            continue
-        header = None
-        if len(line) <= SHORT:
-            if len(line) > 15:
-                out.append((line, False))
+class _Blocks(HTMLParser):
+    """A library page as blocks: ('para', text), ('row', header + row), ('step', text) for a list item, and ('proc', text,
+    [steps]) for a list item with its own list under it (a procedure: "Кипнете водата" and its four steps)."""
+    SKIP = {'title', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', 'blockquote', 'script', 'style'}
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.skip, self.meta, self.text, self.li, self.table, self.cell = [], 0, 0, [], [], None, None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self.skip += 1
+        elif tag == 'div' and ('class', 'meta') in attrs:
+            self.meta += 1
+        elif self.meta and tag == 'div':
+            self.meta += 1
+        elif tag == 'li':
+            self._para()
+            self.li.append({'text': [], 'steps': []})
+        elif tag in ('ul', 'ol') and self.li:
+            self.li[-1]['own'] = ' '.join(''.join(self.li[-1]['text']).split())
+        elif tag == 'table':
+            self._para()
+            self.table = []
+        elif tag == 'tr' and self.table is not None:
+            self.table.append([])
+        elif tag in ('td', 'th') and self.table is not None:
+            self.cell = []
+        elif tag in ('p', 'br'):
+            self._para()
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP:
+            self.skip -= 1
+        elif self.meta and tag == 'div':
+            self.meta -= 1
+        elif tag == 'li' and self.li:
+            item = self.li.pop()
+            own = item.get('own') or ' '.join(''.join(item['text']).split())
+            if item['steps']:
+                self.out.append(('proc', own, item['steps']))
+                self.out.append(('step', own))
+                self.out += [('step', st) for st in item['steps']]
+            if self.li:
+                self.li[-1]['steps'].append(own)
+                if item['steps']:
+                    self.li[-1]['steps'] += item['steps']
+            elif not item['steps']:
+                self.out.append(('step', own))
+        elif tag in ('td', 'th') and self.cell is not None and self.table:
+            self.table[-1].append(' '.join(''.join(self.cell).split()))
+            self.cell = None
+        elif tag == 'table' and self.table is not None:
+            rows = ['| ' + ' | '.join(r) + ' |' for r in self.table if r]
+            self.out += [('row', rows[0] + '\n' + r) for r in rows[1:]]
+            self.table = None
+        elif tag == 'p':
+            self._para()
+
+    def handle_data(self, data):
+        if self.skip or self.meta:
+            return
+        if self.cell is not None:
+            self.cell.append(data)
+        elif self.li:
+            if 'own' not in self.li[-1]:
+                self.li[-1]['text'].append(data)
         else:
-            out += [(s, False) for s in re.split(r'(?<=[.!?])\s+', line) if len(s) > 15]
-    return out
+            self.text.append(data)
+
+    def _para(self):
+        t = ' '.join(''.join(self.text).split())
+        self.text = []
+        if len(t) <= SHORT:
+            if len(t) > 15:
+                self.out.append(('para', t))
+        else:
+            self.out += [('para', x) for x in re.split(r'(?<=[.!?])\s+', t) if len(x) > 15]
+
+
+def passages(page_html):
+    """[(kind, text, steps)] of a library page in page order; kind is para, row, step or proc (steps only for proc)."""
+    p = _Blocks()
+    p.feed(page_html)
+    p.close()
+    p._para()
+    return [(b[0], b[1], b[2] if len(b) > 2 else []) for b in p.out if len(b[1]) > 15]
 
 
 def _water(text):
@@ -104,47 +178,60 @@ def _water(text):
 
 
 def choose(question, pages, top=3):
-    """[(key, passage, is_row)] for the question, best first, at most top. pages: [(key, page_html)]."""
+    """[(key, kind, text, steps)] for the question, best first, at most top. pages: [(key, page_html)].
+    A "how do I" question prefers whole procedures and steps; "how much/long" prefers rows and steps with an amount."""
     q = words(question)
     if not q:
         return []
+    extra = set().union(*(ALSO.get(w, set()) for w in q)) - q      # half a point each
+    how = bool(HOW.match(question))
     asks_amount = bool(re.match(r'\s*(колко|каква доза|how (much|many|long))', question, re.I))
     q_water = _water(question)
     scored, n = [], 0
     for key, page in pages:
-        for text, is_row in passages(page):
-            shared = q & words(text)
-            if not shared:
+        for kind, text, steps in passages(page):
+            if kind == 'proc' and not how:
                 continue
-            score = sum(0.5 if w in GENERIC else 1 for w in shared)
-            if asks_amount and any(u for _, u in quantities(normalise(text))):   # an amount with a unit, not a year
+            body = text + ' ' + ' '.join(steps)
+            w = words(body)
+            shared = (q & w) | (extra & w)
+            if not q & w:
+                continue
+            score = sum(0.5 if x in GENERIC or x in extra else 1 for x in shared)
+            if how:
+                score += 1.5 if kind == 'proc' else 0.5 if kind == 'step' else -0.5
+            if asks_amount and any(u for _, u in quantities(normalise(body))):   # an amount with a unit, not a year
                 score += 0.5
-            if is_row and q_water and q_water & _water(text.split('\n')[-1].split('|')[1] if '|' in text else ''):
+            if kind == 'row' and q_water and q_water & _water(text.split('\n')[-1].split('|')[1]):
                 score += 1.5     # the row for the amount of water asked about
-            scored.append((score, -n, key, text, is_row))
+            scored.append((score, -n, key, kind, text, steps))
             n += 1
     scored.sort(reverse=True)
-    picked, seen = [], set()
-    for score, _, key, text, is_row in scored:
-        if score < MIN_SCORE or text in seen:
+    picked, used = [], set()
+    for score, _, key, kind, text, steps in scored:
+        if score < MIN_SCORE or text in used:
             continue
-        seen.add(text)
-        picked.append((key, text, is_row))
+        used.add(text)
+        used.update(steps)        # a procedure quoted whole: its steps are not quoted again
+        picked.append((key, kind, text, steps))
         if len(picked) == top:
             break
     return picked
 
 
 def render(picked):
-    """Chat Markdown: each passage as written, with its page's key. A table row is a one-row table under its header."""
+    """Chat Markdown: each passage as written, every line with its page's key. A table row is a one-row table under its
+    header; a procedure is its first line and its steps as a list."""
     if not picked:
         return NOT_FOUND
     out = [INTRO, '']
-    for key, text, is_row in picked:
-        if is_row:
+    for key, kind, text, steps in picked:
+        if kind == 'row':
             head, row = text.split('\n')
             sep = '|' + '|'.join(' --- ' for _ in range(head.count('|') - 1)) + '|'
             out += [f'Таблица от източника [{key}]:', head, sep, row, '']
+        elif kind == 'proc':
+            out += [f'{text} [{key}]'] + [f'- {st} [{key}]' for st in steps] + ['']
         else:
             out += [f'{text} [{key}]', '']
     out.append('Прочетете цялата страница от връзката по-долу. При спешен случай се обадете на 112.')

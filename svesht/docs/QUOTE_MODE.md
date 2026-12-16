@@ -31,6 +31,18 @@ The page link is always there, so the full steps are one tap away: stir, wait 30
    - Keep the top 3 passages that score at least 2.
 4. **Follow-up passages** (not in the prototype): when the best passage is a table row, also show the paragraph right after the table. When it is a step, also show the next step if it carries a time ("оставете да престои 30 минути").
 
+## Word groups (`svesht/pipeline/word_groups.csv`)
+
+Columns: `group`, `forms` (space-separated words, any form; each is stemmed), `also` (groups a question about this group may
+also be answered by, at half a point: a question about purifying water is answered by boiling it), `note`. Keep it small and
+read every line by eye: a wrong form joins unrelated questions. Add a row only for a question that fails without it.
+
+## "How do I…" questions
+
+A question that starts "Как да…", "Как се…", "Какво да правя…" prefers a whole procedure: a list item with its own steps
+under it ("Кипнете водата" and its four steps), quoted with every step. Then a single step. Intro and warning paragraphs
+score lower. "Колко…" questions keep preferring the single step or table row with the amount.
+
 ## Bulgarian word forms without a stemmer
 
 FTS5 `unicode61` matches whole words only. "води", "капка" and "кипене" find nothing (D7).
