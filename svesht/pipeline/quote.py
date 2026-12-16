@@ -40,7 +40,8 @@ GENERIC_WORDS = 'използвайте безопасно спешни случ
 SUFFIXES = sorted('ата ята ите ове ета ото ете ът ят та то те ия ии а я и е о у'.split(), key=len, reverse=True)
 SHORT = 300          # a list item or paragraph up to this long is quoted whole
 SHORT_PROC = 700     # characters: a procedure this short is quoted whole rather than one of its steps
-CLOSE = 0.2           # a further passage is quoted only when it scores within this of the best one
+CLOSE = 0.2
+CLOSE_HOW = 0.4           # a further passage is quoted only when it scores within this of the best one
 MIN_COVER = 0.65     # a passage must carry this share of what the question is about (rarity-weighted) to be quoted
 
 
@@ -293,6 +294,7 @@ def choose(question, pages, top=3):
         if not shared or not (len(shared | context) >= 2 or len(q) == 1):
             continue
         cover = (sum(weight(x) for x in shared - rest) + 0.5 * sum(weight(x) for x in context | (extra & w) | (shared & rest))) / total
+        cover = min(cover, 1.0)
         if cover < MIN_COVER:
             continue
         score = cover + 0.3 * len(q & ctx) / len(q)   # on a page and under a heading about what the question asks
@@ -302,7 +304,7 @@ def choose(question, pages, top=3):
             score += 0.2
         if kind == 'row' and q_water and q_water & _water(text.split('\n')[-1].split('|')[1]):
             score += 0.3     # the row for the amount of water asked about
-        scored.append((score, -i, key, kind, text, steps, heading, bool(q & words(heading))))
+        scored.append((score, -i, key, kind, text, steps, heading, bool((q | extra) & words(heading))))   # „Преваряване“ is about „пречистя“
     # A step from a short procedure is quoted with the whole procedure: "2–3 капки" keeps "с до 5% хлор", and "след наводнение
     # идва от чешмата" keeps its "Не пийте … с вода, която:".
     # Only when the heading above that list is about the question; a step from an off-topic list ("Храни, съхранявани в
@@ -324,8 +326,8 @@ def choose(question, pages, top=3):
     best = scored[0][0] if scored else 0
     on_task = any(s[7] for s in scored if s[0] >= best - CLOSE)
     for score, _, key, kind, text, steps, heading, about in scored:
-        if score < best - CLOSE:
-            break
+        if score < best - (CLOSE_HOW if how else CLOSE):
+            break                 # a "how do I" question may have several methods (boil, bleach, tablets)
         if on_task and not about:
             continue              # under a heading about another task ("ври 2 минути" for cans, under a boiling question)
         if text in used or kind == 'proc' and steps and set(steps) <= used:

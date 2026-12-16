@@ -360,16 +360,23 @@ def main():
         notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.")
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
-        cited = []
+        # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact
+        cited = {"verified": [], "international": []}
         for c in claims:
-            key = (c.get("source_title") or "", c.get("source_url") or "")
-            if key[0] and key not in cited:
-                cited.append(key)
+            key = (c.get("source_title") or "", c.get("source_url") or "", c.get("source_publisher") or "")
+            group = cited.get((c.get("status") or "").strip().lower())
+            if key[0] and group is not None and key not in group:
+                group.append(key)
+
+        def links(group):
+            return "; ".join((f'<a href="{html.escape(u, quote=True)}">{html.escape(t)}</a>' if u else html.escape(t))
+                             + (f" ({html.escape(p)})" if p else "") for t, u, p in group)
         footer = (
             '<div class="meta"><p>Текст: Свещ (собствен текст), ' + html.escape(meta.get("written_on", "")) + "."
             + "<br>Лиценз: собствен текст на Свещ"
-            + "<br>Числата и мерките за безопасност са проверени спрямо: "
-            + "; ".join(f'<a href="{html.escape(u, quote=True)}">{html.escape(t)}</a>' if u else html.escape(t) for t, u in cited)
+            + "<br>Числата и мерките за безопасност са проверени спрямо български източници: " + links(cited["verified"])
+            + ("<br>Където не намерихме български източник, използвахме: " + links(cited["international"])
+               if cited["international"] else "")
             + "</p></div>"
         )
         write_guide(library, docs, records, source_id, title, notice, notice + "\n\n" + body.lstrip(), footer, OWN_COLLECTION,

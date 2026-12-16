@@ -125,3 +125,14 @@ US poison-centre numbers are not covered by this decision. They stay as written 
 Decided by Deyan on 2026-12-16: "no American institution, only Bulgarian." Svesht's library is built from Bulgarian institutions' material, used with their permission where needed, such as civil protection (ГД „Пожарна безопасност и защита на населението“), the Bulgarian Red Cross, the Ministry of Health and its public-health centres. General survival skills (shelter, hiding, water, warmth) may be written by Svesht in its own words, citing Bulgarian sources where a number or a safety step comes from one.
 
 No page shown to readers names a US institution (CDC, EPA, USDA, FEMA…) as a source or reference. Svesht's own guides are written in Bulgarian, in metric units, with 112 and Bulgarian services. The five US translations (EPA, CDC ×3, USDA FSIS) are test fixtures only, to prove the pipeline. They have status `test-only` in `sources.csv`, are built only with `make_library.py --fixtures` for the automated tests, and are never shown to readers or released. D10's CDC caveat no longer matters for release.
+
+### D11 amended (2026-12-16): foreign sources as a cited fallback
+
+Deyan, 2026-12-16: look hard for Bulgarian sources, "and if you don't find, use western info on those topics and translate to Bulgarian citing their websites".
+
+- Bulgarian institutions first, after a real search: МЗ, НЦОЗА, РЗИ, БАБХ, ГДПБЗН, БЧК, ИАЛ, the distributors.
+- Where none states a fact, a western source may be used, and the page cites it by name and website in its footer, labelled as used where no Bulgarian source was found.
+- Order of preference: EU bodies and European national agencies (EFSA, ECDC, UK NHS/FSA/FSS/UKHSA, Scottish Fire and Rescue, German BBK/BfR, Irish FSAI), and international bodies (WHO, IFRC), before any US institution. A US institution is used only when nothing else states the fact, and each such case is listed for Deyan, because he said no American institutions. This ordering is the coordinator's reading; Deyan to confirm.
+- Units stay metric. Prefer sources that give metric values; never convert a figure by hand.
+- Text is written in Svesht's own words, with facts cited. A passage is translated only where its licence allows (EU CC BY 4.0, UK Open Government Licence), and the licence goes in claims.csv.
+

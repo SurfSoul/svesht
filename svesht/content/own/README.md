@@ -31,7 +31,8 @@ reviewed_by:              (empty until a specialist has read it)
 - One topic. Short sections under `##` headings. Steps as lists. Tables kept whole. Polite plural imperative.
 - Each safety-critical step stands on its own: the condition goes in the same line as the number ("2–3 капки белина с до 5% хлор на 1 литър"), because Chat may quote that line alone.
 - Metric units only. 112 for emergencies, and Bulgarian services by name (РЗИ, ВиК, ГДПБЗН).
-- No US institutions, and nothing copied: write it in your own words.
+- Bulgarian institutions first, after a real search. Where none gives a fact, a European or international public body may (EU bodies, UK NHS/FSA/FSS, German BBK/BfR, WHO, IFRC), and a US institution only when nothing else does, listed for the owner (D11). The page footer lists Bulgarian sources first, then the others, labelled.
+- Nothing copied: write it in your own words. Translate a passage only where its licence allows (EU CC BY 4.0, UK Open Government Licence), and note that licence in claims.csv.
 - Where the sources disagree or are missing, leave the figure out and list it as an open question in the claims file. Never guess.
 
 ### claims.csv
@@ -43,7 +44,7 @@ reviewed_by:              (empty until a specialist has read it)
 | `statement` | the sentence it supports, shortened |
 | `source_title`, `source_publisher`, `source_url` | where it was checked |
 | `checked_on`, `checked_by` | when and by whom |
-| `status` | `verified` (a Bulgarian institution says it), `international` (only WHO, the EU or similar says it; listed as an open question), or `unverified` (not found; the figure must not be in the guide) |
+| `status` | `verified` (a Bulgarian institution says it), `international` (no Bulgarian institution says it after a real search; a European or international public body does, cited on the page, D11), or `unverified` (not found; the figure must not be in the guide) |
 | `note` | anything a reviewer should know |
 
 ## What the build checks

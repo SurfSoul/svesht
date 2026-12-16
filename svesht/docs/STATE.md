@@ -30,7 +30,8 @@ Done:
 ## Next
 
 1. Before release: the pre-release checks for `own-drinking-water` (LICENSING.md section 4).
-2. Draft the next own guides from Bulgarian sources (МЗ, НЦОЗА, РЗИ, ГДПБЗН, БЧК): power cuts, cold and warmth, food without a fridge, first aid with 112, earthquakes, floods.
+2. Deyan reads the `own-power-cut` draft (Bulgarian sources plus four UK public bodies where no Bulgarian one was found; D11 amended) and confirms the fallback order.
+3. Draft the next own guides from Bulgarian sources (МЗ, НЦОЗА, РЗИ, ГДПБЗН, БЧК): power cuts, cold and warmth, food without a fridge, first aid with 112, earthquakes, floods.
 3. Ask Bulgarian institutions for permission to include their own material (БЧК, ГДПБЗН).
 
 ## Open questions
