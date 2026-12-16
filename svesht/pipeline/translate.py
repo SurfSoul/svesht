@@ -99,6 +99,25 @@ def for_check(section):
     return EMERGENCY.sub("112", section)
 
 
+# A translator's note: added text, marked, that is not part of the source. Used where a source's terms forbid changing its
+# content (CDC): "911" stays as written and a note beside it gives Bulgaria's number. The note may hold 112 and nothing else.
+TRANSLATOR_NOTE = re.compile(r"\s*\((?:Бел\. прев\.|Бележка на преводача):[^)]*\)")
+NOTE_112 = "(Бел. прев.: в България се обадете на 112.)"
+
+
+def check_with_notes(section, translation):
+    """compare() for a translation that keeps the source's 911 and adds marked notes. The notes are taken out and compared
+    with the source as written; a note that holds any number but 112 fails. When the translation has no 911, the source
+    is read as the prompt asks (911 as 112). Returns (report, notes)."""
+    notes = [m.group(0).strip() for m in TRANSLATOR_NOTE.finditer(translation)]
+    body = TRANSLATOR_NOTE.sub("", translation)
+    report = compare(section if EMERGENCY.search(body) else for_check(section), body)
+    stray = [n for n in notes if re.findall(r"\d+", n) not in ([], ["112"])]
+    if stray:
+        report = dict(report, ok=False, note_numbers=stray)
+    return report, notes
+
+
 def call_model(system, user, dry_run=False):
     if dry_run:
         return for_check(user.split("<<<SOURCE\n", 1)[1].rsplit("\nSOURCE>>>", 1)[0])

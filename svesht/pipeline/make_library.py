@@ -108,7 +108,7 @@ def sections(body):
     return out
 
 
-PART_CHARS = 2600   # a page the model gets whole: Chat passes at most 3200 characters of a page (assistant.py page_body)
+PART_CHARS = 2000   # a page the model gets whole: Chat passes at most 3200 characters of a page (assistant.py page_body), and the notice, section links and footer add about 900
 
 
 def split_long(head, md):
@@ -250,6 +250,7 @@ def main():
             + f'<br>Лиценз: {html.escape(license_name)}'
             + f'<br>Преведено машинно на {html.escape(meta.get("translated_on", ""))} с модел {html.escape(meta.get("model", ""))}.'
             + (f'<br>Проверено от: {html.escape(meta["reviewed_by"])}' if meta.get("reviewed_by") else "<br>Не е проверявано от специалист.")
+            + (f'<br>{html.escape(meta["credit"])}' if meta.get("credit") else "")
             + "</p></div>"
         )
         def page(page_title, md, nav):
