@@ -6,7 +6,7 @@ Stable facts and reasoning. Moving status lives in `STATE.md`; dated decisions i
 
 A free desktop app (Mac, Windows, Linux) that gives people in Bulgaria an offline library in Bulgarian:
 
-- about 100 to 150 practical guides (first aid, water, food, power, disasters, communication), machine-translated and labelled as such
+- about 100 to 150 practical guides (first aid, water, food, power, disasters, communication): Bulgarian institutions' material used with permission, and Свещ's own guides with every number verified (D11); no US institutions
 - Bulgarian Wikipedia as an offline encyclopedia
 - an offline map of Bulgaria with places that matter in an emergency
 - an optional local AI, BgGPT, that answers questions from the library and cites the pages it used

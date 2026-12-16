@@ -8,7 +8,7 @@ The estimate is higher than the first plan (100 to 175 hours) because reading th
 | --- | --- | --- | --- |
 | 0. Proof of concept | 15 to 20 Dec 2026 | 8 to 12 | BgGPT answers a Bulgarian question from a Bulgarian guide inside the app, with a citation |
 | 1. Foundations | 21 Dec to 10 Jan 2027 | 35 to 55 | The fork runs in Bulgarian with BgGPT as the model and its own download host |
-| 2. Content | 11 to 31 Jan 2027 | 35 to 55 | 100 or more approved, translated, number-checked guides and Bulgarian topic files |
+| 2. Content | 11 to 31 Jan 2027 | 35 to 55 | 100 or more approved, number-checked guides from Bulgarian institutions or written by Свещ (D11), and Bulgarian topic files |
 | 3. Wikipedia, map, search | 1 to 14 Feb 2027 | 25 to 45 | A person finds things in Bulgarian by keyword and on a map of Bulgaria, offline |
 | 4. Packaging and launch | 15 Feb to 3 Mar 2027 | 25 to 45 | Signed installers, website, public repo, ten test users |
 

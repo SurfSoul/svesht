@@ -9,9 +9,13 @@ This script writes both for the Bulgarian translations:
     <data>/library-data/documents/svesht/<source_id>.html     the whole guide on one page, linked from each section
     <data>/library-data/manifests/svesht.json                 the record list
 
+Svesht's own guides (--own svesht/content/own, see its README) build only when approved and every number is backed
+by a verified claim. Guides with status test-only (D11: the US translations) build only with --fixtures, into a folder
+whose path says "fixture", for the tests; never into a reader's library.
+
 Then build the catalogue and search index with upstream's own builder, and open it:
 
-    python3 svesht/pipeline/make_library.py --translated svesht/content/translated \\
+    python3 svesht/pipeline/make_library.py --translated svesht/content/translated --own svesht/content/own \\
         --sources svesht/content/sources.csv --data ~/SveshtData
     LASTBOOK_LIBRARY=~/SveshtData/library-data python3 engine/library.py build
     python3 app/main.py --data ~/SveshtData
@@ -201,13 +205,85 @@ def load_sources(path):
         return {row["id"]: row for row in csv.DictReader(f) if row.get("id")}
 
 
+OWN_COLLECTION = "Свещ: собствени наръчници"
+OWN_NOTICE = ("> **Текстът е написан от Свещ.** {review} Не е медицински съвет и не замества помощта на обучен човек. "
+              "При спешен случай се обадете на 112.")
+CLAIM_OK = {"verified", "international"}   # claims.csv status a published number may rest on
+
+
+def load_claims(path):
+    """An own guide's claims.csv: every number or safety-critical statement, with the source it was checked against."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def check_own(name, body, claims):
+    """None when every quantity in the guide stands in a verified or international claim; otherwise the reason."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from numcheck import extract
+    backed = set()
+    for c in claims:
+        if (c.get("status") or "").strip().lower() in CLAIM_OK:
+            backed.update(extract(c.get("value") or ""))
+    missing = sorted({q for q in extract(body) if q not in backed and q != (112, "")}, key=str)   # 112 is the rule, not a claim
+    if missing:
+        return f"{name}: numbers not backed by a verified claim in claims.csv: " + ", ".join(f"{v} {u}".strip() for v, u in missing)
+    return None
+
+
+def write_guide(library, docs, records, source_id, title, notice, body, footer, collection, notes, row, source_url, license_name):
+    """One page per section (what search returns and Chat quotes) and the whole guide on one page (linked, not indexed)."""
+    def page(page_title, md, nav):
+        html_body = markdown_to_html(md)
+        if EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", html_body)):   # 112 is the number readers see (CLAUDE.md, D10)
+            sys.exit(f"{source_id}: the page '{page_title}' shows 911; translate it as 112")
+        return (f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(page_title)}</title>'
+                f"<style>{STYLE}</style></head><body>\n{html_body}\n{nav}\n{footer}\n</body></html>\n")
+
+    parts = sections(body)
+    os.makedirs(os.path.join(docs, source_id), exist_ok=True)
+    whole = f"documents/svesht/{source_id}.html"
+    names = [f"{n:02d}.html" for n in range(1, len(parts) + 1)]
+    labels = [head or "Начало" for head, _ in parts]
+
+    def nav(here):
+        links = " · ".join(html.escape(label) if name == here else f'<a href="{name}">{html.escape(label)}</a>'
+                           for name, label in zip(names, labels))
+        return (f'<nav class="meta"><p>Раздели: {links}<br><a href="../{source_id}.html">Целият наръчник на една страница</a></p></nav>'
+                if here else "")
+
+    anchored = "\n".join((f'<a id="s{n}"></a>\n' if n > 1 else "") + md for n, (_, md) in enumerate(parts, 1))
+    with open(os.path.join(library, whole), "w", encoding="utf-8") as f:
+        f.write(page(title, anchored, ""))
+    for n, ((head, md), name) in enumerate(zip(parts, names), 1):
+        rel = f"documents/svesht/{source_id}/{name}"
+        text = md if n == 1 else f"{notice}\n\n# {title}\n\n{md}"
+        with open(os.path.join(library, rel), "w", encoding="utf-8") as f:
+            f.write(page(title if n == 1 else f"{title}: {head}", text, nav(name)))
+        records.append({
+            "path": rel, "title": title if n == 1 else f"{title}: {head}", "kind": "html",
+            "publisher": row.get("publisher") or "See source", "collection": collection,
+            "category": row.get("topic") or "reference", "source_url": source_url, "license": license_name,
+            "license_url": row.get("license_url", ""), "retrieved_at": row.get("checked_on") or datetime.date.today().isoformat(),
+            "notes": notes, "svesht_guide": source_id, "svesht_section": n,
+        })
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--translated", required=True, help="folder with *.bg.md and *.report.json from translate.py")
-    ap.add_argument("--sources", default="", help="svesht/content/sources.csv")
+    ap.add_argument("--translated", default="", help="folder with *.bg.md and *.report.json from translate.py")
+    ap.add_argument("--own", default="", help="folder with Svesht's own guides: <id>.md and <id>.claims.csv (svesht/content/own)")
+    ap.add_argument("--sources", required=True, help="svesht/content/sources.csv")
     ap.add_argument("--data", required=True, help="data folder; library-data/ is created inside it")
     ap.add_argument("--strict", action="store_true", help="leave out guides with sections that failed the number check")
+    ap.add_argument("--fixtures", action="store_true",
+                    help="tests only: also build guides with status test-only (D11), into a data folder whose path says 'fixture'")
     args = ap.parse_args()
+    if args.fixtures and "fixture" not in os.path.abspath(os.path.expanduser(args.data)).lower():
+        sys.exit("--fixtures builds only into a folder whose path contains 'fixture'; test-only guides are never shown to readers")
+    allowed = {"approved", "test-only"} if args.fixtures else {"approved"}
 
     sources = load_sources(args.sources)
     library = os.path.join(os.path.expanduser(args.data), "library-data")
@@ -215,8 +291,20 @@ def main():
     os.makedirs(docs, exist_ok=True)
     os.makedirs(os.path.join(library, "manifests"), exist_ok=True)
 
+    def register(name, source_id):
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,80}", source_id):
+            sys.exit(f"{name}: source_id {source_id!r} must be lower-case letters, digits and hyphens")
+        row = sources.get(source_id)
+        if not row:
+            sys.exit(f"{name}: source_id {source_id!r} is not in the source register")
+        status = row.get("status", "").strip().lower()
+        if status not in allowed:
+            print(f"left out: {source_id} (status {status!r})")
+            return None
+        return row
+
     records, skipped = [], []
-    for name in sorted(os.listdir(args.translated)):
+    for name in sorted(os.listdir(args.translated)) if args.translated else []:
         if not name.endswith(".bg.md"):
             continue
         stem = name[: -len(".bg.md")]
@@ -230,16 +318,10 @@ def main():
         if failed and args.strict:
             skipped.append(stem)
             continue
-
         source_id = meta.get("source_id") or stem
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,80}", source_id):
-            sys.exit(f"{name}: source_id {source_id!r} must be lower-case letters, digits and hyphens")
-        row = sources.get(source_id, {})
-        if sources and not row:
-            sys.exit(f"{name}: source_id {source_id!r} is not in the source register")
-        if row and row.get("status", "").strip().lower() != "approved":
-            sys.exit(f"{name}: source {source_id!r} is not approved in the source register (status: {row.get('status')!r})")
-
+        row = register(name, source_id)
+        if row is None:
+            continue
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         source_url = meta.get("source_url") or row.get("url", "")
@@ -254,55 +336,44 @@ def main():
             + (f'<br>{html.escape(meta["credit"])}' if meta.get("credit") else "")
             + "</p></div>"
         )
-        def page(page_title, md, nav):
-            body = markdown_to_html(md)
-            if EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", body)):   # 112 is the number readers see (CLAUDE.md, D10)
-                sys.exit(f"{name}: the page '{page_title}' shows 911; translate it as 112")
-            return (f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(page_title)}</title>'
-                    f"<style>{STYLE}</style></head><body>\n{body}\n{nav}\n{footer}\n</body></html>\n")
-
         # The notice is the block quote above the title; every page carries it, with the footer's source and licence.
         notice = "\n".join(l for l in body.lstrip().splitlines() if l.startswith(">")) if body.lstrip().startswith(">") else ""
-        parts = sections(body)
-        folder = os.path.join(docs, source_id)
-        os.makedirs(folder, exist_ok=True)
-        whole = f"documents/svesht/{source_id}.html"
-        names = [f"{n:02d}.html" for n in range(1, len(parts) + 1)]
-        labels = [head or "Начало" for head, _ in parts]
+        write_guide(library, docs, records, source_id, title, notice, body, footer, COLLECTION,
+                    "Машинен превод на български; не е проверяван от специалист." + (" Някои раздели са оставени на английски." if failed else ""),
+                    row, source_url, license_name)
 
-        def nav(here):
-            links = " · ".join(html.escape(label) if name == here else f'<a href="{name}">{html.escape(label)}</a>'
-                               for name, label in zip(names, labels))
-            return (f'<nav class="meta"><p>Раздели: {links}<br><a href="../{source_id}.html">Целият наръчник на една страница</a></p></nav>'
-                    if here else "")
-
-        # The whole guide, one page with an anchor per section: reachable from every section page, not indexed (search
-        # would find every passage twice).
-        anchored = "\n".join((f'<a id="s{n}"></a>\n' if n > 1 else "") + md for n, (_, md) in enumerate(parts, 1))
-        with open(os.path.join(library, whole), "w", encoding="utf-8") as f:
-            f.write(page(title, anchored, ""))
-        # One page per section: what search returns and what Chat quotes. A section keeps its tables whole.
-        for n, ((head, md), name) in enumerate(zip(parts, names), 1):
-            rel = f"documents/svesht/{source_id}/{name}"
-            text = md if n == 1 else f"{notice}\n\n# {title}\n\n{md}"
-            with open(os.path.join(library, rel), "w", encoding="utf-8") as f:
-                f.write(page(title if n == 1 else f"{title}: {head}", text, nav(name)))
-            records.append({
-                "path": rel,
-                "title": title if n == 1 else f"{title}: {head}",
-                "kind": "html",
-                "publisher": row.get("publisher") or "See source",
-                "collection": COLLECTION,
-                "category": row.get("topic") or "reference",
-                "source_url": source_url,
-                "license": license_name,
-                "license_url": row.get("license_url", ""),
-                "retrieved_at": row.get("checked_on") or datetime.date.today().isoformat(),
-                "notes": "Машинен превод на български; не е проверяван от специалист."
-                         + (" Някои раздели са оставени на английски." if failed else ""),
-                "svesht_guide": source_id,
-                "svesht_section": n,
-            })
+    for name in sorted(os.listdir(args.own)) if args.own else []:
+        if not name.endswith(".md") or name == "README.md":
+            continue
+        stem = name[:-3]
+        with open(os.path.join(args.own, name), encoding="utf-8") as f:
+            meta, body = front_matter(f.read())
+        source_id = meta.get("source_id") or stem
+        row = register(name, source_id)
+        if row is None:
+            continue
+        claims = load_claims(os.path.join(args.own, stem + ".claims.csv"))
+        problem = check_own(name, body, claims)
+        if problem:
+            sys.exit(problem)
+        reviewed = meta.get("reviewed_by", "").strip()
+        notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.")
+        heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+        title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
+        cited = []
+        for c in claims:
+            key = (c.get("source_title") or "", c.get("source_url") or "")
+            if key[0] and key not in cited:
+                cited.append(key)
+        footer = (
+            '<div class="meta"><p>Текст: Свещ (собствен текст), ' + html.escape(meta.get("written_on", "")) + "."
+            + f'<br>Лиценз: {html.escape(row.get("license", ""))}'
+            + "<br>Числата и мерките за безопасност са проверени спрямо: "
+            + "; ".join(f'<a href="{html.escape(u, quote=True)}">{html.escape(t)}</a>' if u else html.escape(t) for t, u in cited)
+            + "</p></div>"
+        )
+        write_guide(library, docs, records, source_id, title, notice, notice + "\n\n" + body.lstrip(), footer, OWN_COLLECTION,
+                    "Собствен текст на Свещ." + ("" if reviewed else " Не е проверен от специалист."), row, "", row.get("license", ""))
 
     with open(os.path.join(library, "manifests", "svesht.json"), "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
