@@ -1,0 +1,144 @@
+{
+  "source": "svesht/content/source/cdc-emergency-water-supply.md",
+  "sections": 10,
+  "failed": [],
+  "spelled_out": [
+    9
+  ],
+  "translator_notes": [],
+  "model": "claude (manual Phase 0 run)",
+  "detail": [
+    {
+      "section": 1,
+      "chars": 43,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 0,
+      "translation_count": 0,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 2,
+      "chars": 277,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 2,
+      "translation_count": 2,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 3,
+      "chars": 410,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 0,
+      "translation_count": 0,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 4,
+      "chars": 363,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 3,
+      "translation_count": 3,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 5,
+      "chars": 402,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 3,
+      "translation_count": 3,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 6,
+      "chars": 671,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 0,
+      "translation_count": 0,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 7,
+      "chars": 153,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 0,
+      "translation_count": 0,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 8,
+      "chars": 829,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 12,
+      "translation_count": 12,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    },
+    {
+      "section": 9,
+      "chars": 351,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 2,
+      "translation_count": 2,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": [
+        "six months"
+      ]
+    },
+    {
+      "section": 10,
+      "chars": 312,
+      "attempts": 1,
+      "translator_notes": [],
+      "ok": true,
+      "source_count": 0,
+      "translation_count": 0,
+      "missing": [],
+      "added": [],
+      "unit_changed": [],
+      "spelled_out_warning": []
+    }
+  ]
+}

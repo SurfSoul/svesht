@@ -60,19 +60,19 @@ If the 4B model ignores the citation rules or mixes languages, try 12B before co
 ## 4. Build a small Bulgarian library (3 to 4 hours)
 
 1. Pick five short guides whose licence clearly allows translation (US government publications are the simplest start). Add each to `svesht/content/sources.csv` with `status: approved` after the vetting procedure.
-2. Extract each to Markdown in `build/source/<id>.md`. Keep headings, lists and tables.
+2. Extract each to Markdown in `svesht/content/source/<id>.md`. Keep headings, lists and tables.
 3. Translate:
    ```bash
    export SVESHT_API_BASE=... SVESHT_API_KEY=... SVESHT_MODEL=...
-   for f in build/source/*.md; do
+   for f in svesht/content/source/*.md; do
      id=$(basename "$f" .md)
-     python3 svesht/pipeline/translate.py "$f" --out build/translated --source-id "$id"
+     python3 svesht/pipeline/translate.py "$f" --out svesht/content/translated --source-id "$id"
    done
    ```
-   Read each `build/translated/<id>.report.json`. A section listed under `failed` stayed in English; find out why before moving on.
+   Read each `svesht/content/translated/<id>.report.json`. A section listed under `failed` stayed in English; find out why before moving on.
 4. Build the library and index:
    ```bash
-   python3 svesht/pipeline/make_library.py --translated build/translated \
+   python3 svesht/pipeline/make_library.py --translated svesht/content/translated \
        --sources svesht/content/sources.csv --data ~/SveshtData
    LASTBOOK_LIBRARY=~/SveshtData/library-data .venv/bin/python engine/library.py build
    LASTBOOK_LIBRARY=~/SveshtData/library-data .venv/bin/python engine/library.py search 'вода'
