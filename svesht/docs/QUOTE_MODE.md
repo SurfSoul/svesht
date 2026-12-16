@@ -1,6 +1,6 @@
 # Quoted answers (design sketch)
 
-Status: design and an offline prototype (`build/quote_proto.py`, git-ignored). Not wired into the app. Decided in D9.
+Status (2026-12-16): built. `svesht/pipeline/quote.py` (tests in `test_quote.py`) is wired into Chat through `assistant.py` (see `UPSTREAM.md`), and `make_library.py` writes one page per section. The prototype output below is from the first sketch. Decided in D9.
 
 ## What the reader sees
 

@@ -147,7 +147,9 @@ const Chat = (() => {
     const s = await getStatus(), el = $('#chatStatus'); if (!el) return;
     const ix = s.index || {}, l = s.local;
     const still = ix.state === 'indexing' || ix.state === 'indexing (other process)' ? ` · <span class="muted">still indexing (${(ix.chunks || 0).toLocaleString()} passages so far)</span>` : '';
-    if (l && (/ready|stopped|loading/.test(l.state) || !s.online)) {
+    if (s.quotes) {   // Svesht: no model, and Chat answers with quotes from the library (svesht/docs/QUOTE_MODE.md)
+      el.innerHTML = `<span class="dotok"></span><span>Отговори с цитати от библиотеката<span class="long"> — без ИИ модел</span></span>`;
+    } else if (l && (/ready|stopped|loading/.test(l.state) || !s.online)) {
       const [ok, line] = localLine(l);
       el.innerHTML = `<span class="${ok ? 'dotok' : 'dotoff'}"></span><span>${esc(line)}${ok ? still : '<span class="long"> — search and reading still work</span>'}</span>`;
     } else {
@@ -163,7 +165,7 @@ const Chat = (() => {
   // How to add the local AI, on a new chat when it is missing, wrong or off. The file comes from the website, outside the app.
   function setupCard(s) {
     const box = $('#aiSetup'), l = s.local; if (!box) return;
-    const show = !!l && !s.online && /absent|wrong|off|error/.test(l.state) && !(cur && cur.messages.length);
+    const show = !!l && !s.online && !s.quotes && /absent|wrong|off|error/.test(l.state) && !(cur && cur.messages.length);
     box.hidden = !show;
     if (!show) return;
     box.innerHTML = l.state === 'off'
@@ -584,7 +586,7 @@ const Chat = (() => {
     const redraw = throttle(() => { if (cur === c) { const was = look(); updateBot(idx); keep(was) } }, 80);
     try {
       const st = await getStatus();
-      if (!st.online) throw Object.assign(new Error('offline'), { offline: true, why: st.local ? localLine(st.local)[1] : st.server && `The model server at ${st.server.address} is not answering. Check that it is running.` });
+      if (!st.online && !st.quotes) throw Object.assign(new Error('offline'), { offline: true, why: st.local ? localLine(st.local)[1] : st.server && `The model server at ${st.server.address} is not answering. Check that it is running.` });
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history_(c).slice(0, -1).concat([{ role: 'user', content: text }]), about: c.about }), signal: ctl.signal });
       if (!r.ok || !r.body) throw new Error('The server refused the question (' + r.status + ').');
       const rd = r.body.getReader(), dec = new TextDecoder();

@@ -17,14 +17,16 @@ Done:
 - Draft `content/emergency/BG.draft.json` with 112 from an EU source
 - Lastbook runs from source on macOS (Python 3.13 `.venv`), on branch `svesht` at `~/projects/svesht`
 - BgGPT 4B Q4_K_M runs under llama-server with `svesht/llama/gemma3-merge-turns.jinja`
+- Quoted answers (D9): `make_library.py` writes one page per section (each fits the model's 3200-character page) plus the whole guide on one page; Chat answers with quotes when there is no model, and puts them first when there is one. On the one-guide library, 6 of the 50 eval questions get quotes (all water) and 44 are refused, which is correct.
 - Answer check (`svesht/pipeline/answercheck.py`), the refusal when nothing matches, and the Bulgarian prompt, wired into `assistant.py` (see `UPSTREAM.md`)
 - First Bulgarian guide: EPA emergency water disinfection, in `sources.csv` as approved for the local test only. Its library is `~/SveshtData`, built from the git-ignored `build/` folder.
 
 ## Next
 
-1. Quoted answers (D9, `QUOTE_MODE.md`): `make_library.py` writes one section per page with tables kept whole; then wire quote mode into Chat.
-2. Bulgarian content: permission emails or our own guides that cite the sources, one topic per page.
-3. Finish step 4 with more guides and record Go or Rethink. 12B is deferred and won't be tested on the owner's laptop.
+1. Bulgarian interface: expose `bg` in the app.
+2. Search word forms: grow `svesht/pipeline/word_groups.csv` against `svesht/eval/questions.bg.jsonl`.
+3. Bulgarian content: permission emails, or our own guides that cite the sources, one topic per page.
+4. Finish step 4 with more guides and record Go or Rethink. 12B is deferred.
 
 ## Open questions
 

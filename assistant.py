@@ -13,8 +13,9 @@ try:   # Svesht: the answer-side number check, from the kit
     import sys as _sys, pathlib as _pathlib
     _sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent / 'svesht' / 'pipeline'))
     import answercheck
+    import quote as svesht_quote
 except ImportError:
-    answercheck = None
+    answercheck = svesht_quote = None
 
 import os
 from engine.model_server import LOOPBACK, loopback_base, model_open   # noqa: F401  (LOOPBACK and model_open: also used by the tests)
@@ -68,6 +69,13 @@ _status = {'at': 0, 'online': False, 'error': None}
 
 
 def model_status():
+    st = _model_status()
+    if not st['online'] and _svesht_pages():   # Svesht: with no model, Chat still answers, in quotes from the library
+        st = dict(st, quotes=True)
+    return st
+
+
+def _model_status():
     local = LOCAL.status() if LOCAL else None
     if local_on():
         return {'model': local['name'], 'online': True, 'error': None, 'local': local, 'vision': False,
@@ -243,6 +251,50 @@ def source_known(s):
     return False
 
 
+_SVESHT_HTML = {}
+
+
+def _svesht_pages():
+    """Svesht's own pages in the open library (make_library.py writes them under documents/svesht/): [(record, html)]."""
+    if svesht_quote is None or S is None:
+        return []
+    out = []
+    for r in S.catalog()['by_id'].values():
+        if r.get('kind') == 'html' and r['path'].startswith('documents/svesht/'):
+            if r['path'] not in _SVESHT_HTML:
+                try:
+                    _SVESHT_HTML[r['path']] = (S.LIB / r['path']).read_text(encoding='utf-8', errors='replace')
+                except OSError:
+                    continue
+            out.append((r, _SVESHT_HTML[r['path']]))
+    return out
+
+
+def _svesht_quotes(question, sess):
+    """Svesht's quoted answer (svesht/pipeline/quote.py): the library's own passages for the question, word for word, each with
+    the key of its page, registered in sess so Chat links them. All of Svesht's pages are scored, not only the search hits, so
+    word forms the keyword search misses ("води") still find their page. None when no passage matches."""
+    pages = _svesht_pages()
+    picks = svesht_quote.choose(question, [(r['id'], html) for r, html in pages]) if pages else []
+    if not picks:
+        return None
+    cat, keys = S.catalog()['by_id'], {}
+    for doc_id, text, _ in picks:
+        if doc_id not in keys:
+            r, pub = cat[doc_id], S.public(cat[doc_id])
+            keys[doc_id] = sess.add({'doc_id': doc_id, 'title': pub['title'], 'publisher': pub['publisher'], 'year': pub['year'],
+                                     'kind': r['kind'], 'trust': pub['trust'], 'pages': pub['pages'], 'page': None, 't': None,
+                                     'excerpt': re.sub(r'\s+', ' ', text)[:600], 'notes': (r.get('notes') or '')[:300]})
+    return svesht_quote.render([(keys[d], t, row) for d, t, row in picks])
+
+
+def _svesht_model_on():
+    """A model will answer: Lastbook's local AI, or a model server that is up. SVESHT_ANSWER=quote keeps to quotes."""
+    if os.environ.get('SVESHT_ANSWER') == 'quote':
+        return False
+    return local_on() or _model_status()['online']
+
+
 def _svesht_page_text(src):
     """The text of a page the model was given this turn, for Svesht's answer check. HTML keeps its table rows."""
     r = S.catalog()['by_id'].get(src.get('doc_id')) if src.get('doc_id') else None
@@ -258,7 +310,7 @@ def _svesht_page_text(src):
     return src.get('excerpt') or ''
 
 
-def _svesht_answer_check(answer, valid, sess, question):
+def _svesht_answer_check(answer, valid, sess, question, quoted=None):
     """Svesht: every number in the answer must stand on a page the model was given this turn (svesht/pipeline/answercheck.py).
     No library page at all: no model answer. Blocked: the model's text is replaced and the pages are listed. Returns (answer, valid)."""
     if answercheck is None:
@@ -274,6 +326,15 @@ def _svesht_answer_check(answer, valid, sess, question):
     if not pages:
         return SVESHT_NOT_FOUND, []
     report = answercheck.check_answer(answer, pages, True, question)
+    if quoted:   # the quotes come first, untouched; the model's text follows only when the check passes it
+        if report['verdict'] == 'block':
+            answer = quoted + '\n\n> Обяснението на ИИ модела е спряно: числата в него не съвпадат с източниците.'
+        else:
+            warn = ('\n\n> Внимание: ' + ', '.join(p['quantity'] for p in report['problems']) + ' не се среща в източниците.'
+                    if report['verdict'] == 'flag' else '')
+            answer = quoted + '\n\n**Обяснение от ИИ модела (проверено за числа):**\n\n' + answer + warn
+        answer, valid, _ = validate_citations(answer, sess)
+        return answer, valid
     if report['verdict'] == 'block':
         lines = '\n'.join('- ' + p['message_bg'] for p in report['problems'] if p['code'] != 'unitless')
         return ('**Отговорът е спрян:** числата в него не съвпадат с източниците в библиотеката.\n\n' + lines +
@@ -698,6 +759,7 @@ def chat(messages, about, emit, cancelled):
     """Run one assistant turn. emit(event: dict) streams to the browser; cancelled() -> True stops early."""
     t0 = time.time()
     sess = Session()
+    quoted = None   # Svesht: the quoted answer, when the library has one
     msgs = [{'role': 'system', 'content': SYSTEM}]
     ctx = context_for(about, sess)
     if ctx:
@@ -710,6 +772,7 @@ def chat(messages, about, emit, cancelled):
     if question and not about:
         hits = hybrid(question[:300], 8)
         wiki = encyclopedia_hits(question[:300], limit=encyclopedias.INITIAL_LIMIT, excerpt=encyclopedias.INITIAL_CHARS)
+        quoted = _svesht_quotes(question, sess) if svesht_quote is not None else None   # Svesht: the library's own words
         blocks = []
         for n, h in enumerate(hits):
             body = h['excerpt']
@@ -728,7 +791,7 @@ def chat(messages, about, emit, cancelled):
                 blocks.append(_src_block(sess.add(src), src, body))
         if blocks:
             msgs.append({'role': 'system', 'content': 'Initial library search results for the latest question (already retrieved — search again only if these are not enough; use read_pages or read_encyclopedia to check exact wording):\n\n' + '\n\n'.join(blocks)})
-        elif answercheck is not None:   # Svesht: nothing in the library matches, so no model answer at all
+        elif answercheck is not None and not quoted:   # Svesht: nothing in the library matches, so no model answer at all
             emit({'type': 'found', 'count': 0})
             emit({'type': 'done', 'answer': SVESHT_NOT_FOUND, 'sources': [], 'consulted': [], 'invalid': [], 'tools': [],
                   'latency': {'first_token_s': None, 'total_s': round(time.time() - t0, 2)}})
@@ -738,6 +801,12 @@ def chat(messages, about, emit, cancelled):
         emit({'type': 'found', 'count': len(hits) + len(wiki)})
     if sess.sources:
         emit({'type': 'sources', 'sources': list(sess.sources.values())})
+    if quoted and not _svesht_model_on():   # Svesht: no model, so the quotes are the answer
+        answer, valid, invalid = validate_citations(quoted, sess)
+        emit({'type': 'done', 'answer': answer, 'sources': [sess.sources[k] for k in valid],
+              'consulted': [v for k, v in sess.sources.items() if k not in valid], 'invalid': invalid, 'tools': [],
+              'latency': {'first_token_s': None, 'total_s': round(time.time() - t0, 2)}})
+        return
     answer, first_tok, tool_log, state = '', None, [], [None]
 
     def set_state(s):
@@ -818,7 +887,7 @@ def chat(messages, about, emit, cancelled):
         return
     # Validate citations against what the tools actually returned in this turn.
     answer, valid, invalid = validate_citations(answer, sess)
-    answer, valid = _svesht_answer_check(answer, valid, sess, question)
+    answer, valid = _svesht_answer_check(answer, valid, sess, question, quoted)
     emit({'type': 'done', 'answer': answer, 'sources': [sess.sources[k] for k in valid],
           'consulted': [v for k, v in sess.sources.items() if k not in valid], 'invalid': invalid, 'tools': tool_log,
           'latency': {'first_token_s': round(first_tok, 2) if first_tok else None, 'total_s': round(time.time() - t0, 2)}})

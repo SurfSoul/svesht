@@ -5,7 +5,8 @@ Lastbook builds a library from record lists in `library-data/manifests/*.json`
 (each record needs `path` and `title`) and the files those records point to.
 This script writes both for the Bulgarian translations:
 
-    <data>/library-data/documents/svesht/<source_id>.html     one page per guide
+    <data>/library-data/documents/svesht/<source_id>/NN.html  one page per section (what search returns)
+    <data>/library-data/documents/svesht/<source_id>.html     the whole guide on one page, linked from each section
     <data>/library-data/manifests/svesht.json                 the record list
 
 Then build the catalogue and search index with upstream's own builder, and open it:
@@ -65,6 +66,85 @@ def inline(text):
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
 
 
+def list_html(block):
+    """A Markdown list, with items indented under an item kept as that item's own list (steps under "Boil water")."""
+    def indent(s):
+        return len(s) - len(s.lstrip(" "))
+    base = indent(block[0])
+    ordered = bool(re.match(r"^\s*\d+[.)]\s+", block[0]))
+    items, i = [], 0
+    while i < len(block):
+        text = re.sub(r"^\s*([-*+]|\d+[.)])\s+", "", block[i])
+        i += 1
+        sub = []
+        while i < len(block) and indent(block[i]) > base:
+            sub.append(block[i])
+            i += 1
+        cont = [l for l in sub if not re.match(r"^\s*([-*+]|\d+[.)])\s+", l)]
+        nested = [l for l in sub if l not in cont]
+        text = " ".join([text] + [l.strip() for l in cont])
+        items.append(f"<li>{inline(text)}" + (list_html(nested) if nested else "") + "</li>")
+    tag = "ol" if ordered else "ul"
+    return f"<{tag}>" + "".join(items) + f"</{tag}>"
+
+
+def sections(body):
+    """The guide split at its second-level headings: [(heading or None, markdown)]. The first part is the title and intro;
+    a table stays in the part of the heading and the sentence above it, because tables never hold a heading."""
+    parts, cur, head = [], [], None
+    for line in body.splitlines():
+        m = re.match(r"^##\s+(.+)$", line)
+        if m and "".join(cur).strip():
+            parts.append((head, "\n".join(cur)))
+            cur, head = [], m.group(1).strip()
+        elif m:
+            head = m.group(1).strip()
+        cur.append(line)
+    if "".join(cur).strip():
+        parts.append((head, "\n".join(cur)))
+    out = []
+    for head, md in parts:
+        out += split_long(head, md)
+    return out
+
+
+PART_CHARS = 2600   # a page the model gets whole: Chat passes at most 3200 characters of a page (assistant.py page_body)
+
+
+def split_long(head, md):
+    """A section too long for one page, split between top-level blocks (paragraphs, top-level list items). A table stays
+    with the block above it, which introduces it; a block is never cut. A later part is named by its first bold words."""
+    if len(md) <= PART_CHARS:
+        return [(head, md)]
+    blocks, cur = [], []
+    for line in md.splitlines():
+        top_item = re.match(r"^([-*+]|\d+[.)])\s+", line)
+        starts = (top_item or (line.strip() and not line.startswith((" ", "|", ">")) and (not cur or not cur[-1].strip())))
+        if starts and not line.startswith("|") and "".join(cur).strip():
+            blocks.append(cur)
+            cur = []
+        cur.append(line)
+    blocks.append(cur)
+    chunks = [[]]
+    for b in blocks:
+        text = "\n".join(b)
+        if b[0].startswith("|") or b[0].startswith("*") and not re.match(r"^\*\s", b[0]):   # a table or its footnote
+            chunks[-1].append(text)
+        elif chunks[-1] and len("\n".join(chunks[-1])) + len(text) > PART_CHARS:
+            chunks.append([text])
+        else:
+            chunks[-1].append(text)
+    out = []
+    for n, c in enumerate(chunks):
+        text = "\n".join(c)
+        label = head
+        if n:
+            bold = re.search(r"\*\*([^*]+)\*\*", text)
+            label = bold.group(1).strip().rstrip(".,") if bold else f"{head or 'Начало'} (продължение)"
+        out.append((label, text if not n or text.lstrip().startswith("#") else f"## {label}\n\n{text}"))
+    return out
+
+
 def markdown_to_html(md):
     out, lines, i = [], md.splitlines(), 0
 
@@ -99,16 +179,11 @@ def markdown_to_html(md):
             out.append("<table>" + "".join(rows) + "</table>")
             continue
         if is_item(line):
-            ordered = bool(re.match(r"^\s*\d+[.)]\s+", line))
-            items = []
+            block = []
             while i < len(lines) and (is_item(lines[i]) or (lines[i].startswith("  ") and lines[i].strip())):
-                if is_item(lines[i]):
-                    items.append(re.sub(r"^\s*([-*+]|\d+[.)])\s+", "", lines[i]))
-                else:
-                    items[-1] += " " + lines[i].strip()
+                block.append(lines[i])
                 i += 1
-            tag = "ol" if ordered else "ul"
-            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            out.append(list_html(block))
             continue
         para = []
         while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,6}\s|\s*>|\s*\|)", lines[i]) and not is_item(lines[i]):
@@ -177,31 +252,56 @@ def main():
             + (f'<br>Проверено от: {html.escape(meta["reviewed_by"])}' if meta.get("reviewed_by") else "<br>Не е проверявано от специалист.")
             + "</p></div>"
         )
-        page = (
-            f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(title)}</title>'
-            f"<style>{STYLE}</style></head><body>\n{markdown_to_html(body)}\n{footer}\n</body></html>\n"
-        )
-        rel = f"documents/svesht/{source_id}.html"
-        with open(os.path.join(library, rel), "w", encoding="utf-8") as f:
-            f.write(page)
-        records.append({
-            "path": rel,
-            "title": title,
-            "kind": "html",
-            "publisher": row.get("publisher") or "See source",
-            "collection": COLLECTION,
-            "category": row.get("topic") or "reference",
-            "source_url": source_url,
-            "license": license_name,
-            "license_url": row.get("license_url", ""),
-            "retrieved_at": row.get("checked_on") or datetime.date.today().isoformat(),
-            "notes": "Машинен превод на български; не е проверяван от специалист."
-                     + (" Някои раздели са оставени на английски." if failed else ""),
-        })
+        def page(page_title, md, nav):
+            return (f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(page_title)}</title>'
+                    f"<style>{STYLE}</style></head><body>\n{markdown_to_html(md)}\n{nav}\n{footer}\n</body></html>\n")
+
+        # The notice is the block quote above the title; every page carries it, with the footer's source and licence.
+        notice = "\n".join(l for l in body.lstrip().splitlines() if l.startswith(">")) if body.lstrip().startswith(">") else ""
+        parts = sections(body)
+        folder = os.path.join(docs, source_id)
+        os.makedirs(folder, exist_ok=True)
+        whole = f"documents/svesht/{source_id}.html"
+        names = [f"{n:02d}.html" for n in range(1, len(parts) + 1)]
+        labels = [head or "Начало" for head, _ in parts]
+
+        def nav(here):
+            links = " · ".join(html.escape(label) if name == here else f'<a href="{name}">{html.escape(label)}</a>'
+                               for name, label in zip(names, labels))
+            return (f'<nav class="meta"><p>Раздели: {links}<br><a href="../{source_id}.html">Целият наръчник на една страница</a></p></nav>'
+                    if here else "")
+
+        # The whole guide, one page with an anchor per section: reachable from every section page, not indexed (search
+        # would find every passage twice).
+        anchored = "\n".join((f'<a id="s{n}"></a>\n' if n > 1 else "") + md for n, (_, md) in enumerate(parts, 1))
+        with open(os.path.join(library, whole), "w", encoding="utf-8") as f:
+            f.write(page(title, anchored, ""))
+        # One page per section: what search returns and what Chat quotes. A section keeps its tables whole.
+        for n, ((head, md), name) in enumerate(zip(parts, names), 1):
+            rel = f"documents/svesht/{source_id}/{name}"
+            text = md if n == 1 else f"{notice}\n\n# {title}\n\n{md}"
+            with open(os.path.join(library, rel), "w", encoding="utf-8") as f:
+                f.write(page(title if n == 1 else f"{title}: {head}", text, nav(name)))
+            records.append({
+                "path": rel,
+                "title": title if n == 1 else f"{title}: {head}",
+                "kind": "html",
+                "publisher": row.get("publisher") or "See source",
+                "collection": COLLECTION,
+                "category": row.get("topic") or "reference",
+                "source_url": source_url,
+                "license": license_name,
+                "license_url": row.get("license_url", ""),
+                "retrieved_at": row.get("checked_on") or datetime.date.today().isoformat(),
+                "notes": "Машинен превод на български; не е проверяван от специалист."
+                         + (" Някои раздели са оставени на английски." if failed else ""),
+                "svesht_guide": source_id,
+                "svesht_section": n,
+            })
 
     with open(os.path.join(library, "manifests", "svesht.json"), "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
-    print(f"{len(records)} guides written to {docs}")
+    print(f"{len({r['svesht_guide'] for r in records})} guides, {len(records)} section pages written to {docs}")
     if skipped:
         print("left out (failed sections, --strict):", ", ".join(skipped))
     print("next: LASTBOOK_LIBRARY=" + library + " python3 engine/library.py build")
