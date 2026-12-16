@@ -367,7 +367,7 @@ def main():
                 cited.append(key)
         footer = (
             '<div class="meta"><p>Текст: Свещ (собствен текст), ' + html.escape(meta.get("written_on", "")) + "."
-            + f'<br>Лиценз: {html.escape(row.get("license", ""))}'
+            + "<br>Лиценз: собствен текст на Свещ"
             + "<br>Числата и мерките за безопасност са проверени спрямо: "
             + "; ".join(f'<a href="{html.escape(u, quote=True)}">{html.escape(t)}</a>' if u else html.escape(t) for t, u in cited)
             + "</p></div>"

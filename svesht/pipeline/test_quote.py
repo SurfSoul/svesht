@@ -40,9 +40,9 @@ class Answers(unittest.TestCase):
         self.assertTrue(any("1 кварт/литър | 2 капки" in t for t in picks), picks)
 
     def test_boiling_is_the_one_and_three_minutes_line(self):
-        self.assertEqual(first("Колко време трябва да ври водата?"),
-                         "Оставете водата да ври бурно поне една минута. На надморска височина над 5 000 фута (1 000 метра) "
-                         "варете водата три минути.")
+        pick = choose("Колко време трябва да ври водата?", PAGES)[0]
+        self.assertIn("Оставете водата да ври бурно поне една минута. На надморска височина над 5 000 фута (1 000 метра) "
+                      "варете водата три минути.", [pick[2]] + pick[3])     # the step, or the short list it stands in
 
     def test_not_in_the_library_refuses_with_112(self):
         for q in ("Каква доза парацетамол да дам на дете?", "Какво да правя при силно кървене?"):
@@ -93,7 +93,8 @@ class Procedures(unittest.TestCase):
 
     def test_how_much_question_still_quotes_the_single_step(self):
         picks = choose("Колко време трябва да ври водата?", LIBRARY)
-        self.assertTrue(picks[0][2].startswith("Оставете водата да ври бурно"))
+        self.assertTrue(picks[0][2].startswith("Оставете водата да ври бурно") or
+                        any(st.startswith("Оставете водата да ври бурно") for st in picks[0][3]))
 
     def test_intro_line_and_its_list_are_one_procedure(self):
         picks = choose("Какви храни да изхвърля от хладилника след спиране на тока?", LIBRARY)
@@ -148,13 +149,14 @@ class Misleading(unittest.TestCase):
         self.assertNotIn("Тежка хипотермия", out)
 
     def test_boiling_question_does_not_quote_the_can_sanitising_step(self):
-        texts = [p[2] for p in choose("Колко време трябва да ври водата?", WIDE)]
-        self.assertTrue(texts[0].startswith("Оставете водата да ври бурно"))
+        picks = choose("Колко време трябва да ври водата?", WIDE)
+        texts = [t for p in picks for t in [p[2]] + p[3]]
+        self.assertTrue(any(t.startswith("Оставете водата да ври бурно") for t in [picks[0][2]] + picks[0][3]))
         self.assertFalse(any("2 минути" in t for t in texts), texts)
 
     def test_storing_food_without_a_fridge_does_not_quote_the_fires_list(self):
-        texts = [p[2] for p in choose("Как да съхранявам храна без хладилник?", WIDE)]
-        self.assertFalse(any("огън" in t for t in texts), texts)
+        texts = [t for p in choose("Как да съхранявам храна без хладилник?", WIDE) for t in [p[2]] + p[3]]
+        self.assertFalse(any("огън" in t or "съхранявани в хладилници" in t for t in texts), texts)
 
     def test_one_word_query_needs_a_page_about_it(self):
         self.assertEqual(choose("изгаряния", WIDE), [])
@@ -171,6 +173,17 @@ class Misleading(unittest.TestCase):
     def test_ordinary_question_has_no_112_header(self):
         q = "Колко време трябва да ври водата?"
         self.assertFalse(render(choose(q, WIDE), q).startswith(EMERGENCY_FIRST))
+
+
+
+class ShortLists(unittest.TestCase):
+    def test_a_step_is_quoted_with_its_condition(self):
+        page = ("<h2>Дезинфекция с белина</h2><p>Ако не можете да преварите водата:</p><ul>"
+                "<li>Използвайте белина с не повече от 5% хлор.</li><li>Сложете 2–3 капки белина на всеки 1 литър вода.</li>"
+                "<li>Изчакайте поне 30 минути.</li></ul>")
+        pick = choose("Колко капки белина се слагат на литър вода?", [("S1", page), ("S2", FOOD)])[0]
+        self.assertEqual(pick[1], "proc")
+        self.assertIn("Използвайте белина с не повече от 5% хлор.", pick[3])
 
 
 if __name__ == "__main__":

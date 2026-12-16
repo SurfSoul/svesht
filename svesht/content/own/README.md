@@ -29,6 +29,7 @@ reviewed_by:              (empty until a specialist has read it)
 ### The guide
 
 - One topic. Short sections under `##` headings. Steps as lists. Tables kept whole. Polite plural imperative.
+- Each safety-critical step stands on its own: the condition goes in the same line as the number ("2–3 капки белина с до 5% хлор на 1 литър"), because Chat may quote that line alone.
 - Metric units only. 112 for emergencies, and Bulgarian services by name (РЗИ, ВиК, ГДПБЗН).
 - No US institutions, and nothing copied: write it in your own words.
 - Where the sources disagree or are missing, leave the figure out and list it as an open question in the claims file. Never guess.

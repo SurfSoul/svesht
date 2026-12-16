@@ -42,6 +42,13 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] CDC pages (re-vet before any public release): CDC's reuse terms ask not to change substantive content, but Svesht replaces 911 with 112 (D10). Either get CDC's confirmation that localising the emergency number is acceptable, or keep the footer line „Спешният номер е адаптиран за България (112).“ on every CDC page and say the same on the website. The four guides approved on 2026-12-15 are for the local test only; re-vet each row in `sources.csv` before release.
 
+- [ ] Own guide `own-drinking-water` (approved for the local library 2026-12-16, not for release). Before any public release:
+  - verify the bleach strengths on real Bulgarian labels (Белизна, ACE, Domestos…) against the guide's "до 5% хлор"
+  - find the МЗ originals: the 2005 МЗ/НЦООЗ flood instruction (or a newer one) and the October 2025 post-flood advice (read through a news site)
+  - boiling (5–15 min) and bleach (2–3 drops per litre) follow МЗ where БЧК differs (3–5 min; 4 drops per litre for 5,25%); Deyan accepted the draft as written
+  - the БЧК leaflets say American Red Cross funded them; accepted for now because the publisher is БЧК; confirm with Deyan before release
+  - a specialist review, then fill `reviewed_by`
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.

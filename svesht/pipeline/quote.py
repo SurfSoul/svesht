@@ -39,6 +39,7 @@ STOP = set('а аз ако би бе в във го да дали до е за �
 GENERIC_WORDS = 'използвайте безопасно спешни случаи приготвите нужда човек дома вкъщи начин метод'
 SUFFIXES = sorted('ата ята ите ове ета ото ете ът ят та то те ия ии а я и е о у'.split(), key=len, reverse=True)
 SHORT = 300          # a list item or paragraph up to this long is quoted whole
+SHORT_PROC = 700     # characters: a procedure this short is quoted whole rather than one of its steps
 CLOSE = 0.2           # a further passage is quoted only when it scores within this of the best one
 MIN_COVER = 0.65     # a passage must carry this share of what the question is about (rarity-weighted) to be quoted
 
@@ -302,8 +303,24 @@ def choose(question, pages, top=3):
         if kind == 'row' and q_water and q_water & _water(text.split('\n')[-1].split('|')[1]):
             score += 0.3     # the row for the amount of water asked about
         scored.append((score, -i, key, kind, text, steps, heading, bool(q & words(heading))))
+    # A step from a short procedure is quoted with the whole procedure: "2–3 капки" keeps "с до 5% хлор", and "след наводнение
+    # идва от чешмата" keeps its "Не пийте … с вода, която:".
+    # Only when the heading above that list is about the question; a step from an off-topic list ("Храни, съхранявани в
+    # хладилници" under „Пожари“) is not quoted at all.
+    whole = {}
+    for key, kind, text, steps, heading, *_ in items:
+        if kind == 'proc' and len(text) + sum(len(x) for x in steps) <= SHORT_PROC:
+            for st in steps:
+                whole.setdefault((key, st), (text, steps))
+    scored = [s if not (s[3] == 'step' and (s[2], s[4]) in whole) else
+              (s[0], s[1], s[2], 'proc', *whole[(s[2], s[4])], s[6], s[7]) for s in scored
+              if not (s[3] == 'step' and (s[2], s[4]) in whole and not s[7])]
     scored.sort(reverse=True)
     picked, used = [], set()
+    if any(s[7] for s in scored):     # some passage stands under a heading about the question: only those are quoted
+        scored = [s for s in scored if s[7]]
+    elif how:                         # "how do I…" with no heading about it anywhere: the library has no such instructions
+        scored = []
     best = scored[0][0] if scored else 0
     on_task = any(s[7] for s in scored if s[0] >= best - CLOSE)
     for score, _, key, kind, text, steps, heading, about in scored:
