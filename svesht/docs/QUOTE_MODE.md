@@ -75,12 +75,34 @@ All of it is in `assistant.chat()`, next to the answer check (`UPSTREAM.md`):
 
 Optional, behind a setting such as "Обясни с думи (по-бавно)". The model gets only the chosen passages. It may only rephrase them in plain words, keeping every number and key. Its text goes through the answer check (D8). If the check blocks it, or the model is missing or too slow, the reader sees the quotes. The quotes are always shown, either above the model's text or in place of it.
 
+## Life-threatening emergencies (`svesht/pipeline/emergencies.csv`)
+
+A question with a trigger ("не диша", "задави", "кървене", "инсулт", "инфаркт", "гърч", "отрови", "удави", "в безсъзнание"…)
+is about an emergency:
+- The answer starts with **„Обадете се на 112.“**
+- Only a passage from a page whose title or heading names that emergency may follow it („Отравяне с въглероден оксид“ for a poisoning question).
+- With no such page, the answer is 112 and the refusal, and no model is asked.
+
+Columns: `emergency`, `triggers` (phrases separated by `|`, matched at the start of a word), `topics` (words a page's
+title or heading must contain), `note`.
+
+## Other guards
+
+- A further quote is dropped when its heading is about another task than the question, while the best quote's heading is about it (the can-sanitising "…ври 2 минути" under a boiling question).
+- A procedure's own line counts in full, its steps at half (the fires list is not an answer about storing food).
+- A one-word query needs a page or heading about that word ("изгаряния" no longer finds burns from petrol vapours).
+
 ## Known weak spots (five-guide library, 2026-12-16)
 
-- "Човек не диша. Какво да направя?" quotes the severe-hypothermia sentence ("…може да е в безсъзнание и да изглежда, че няма пулс или не диша"). It is shown under „Тежка хипотермия“, but there is no CPR guide yet, so the honest answer is a refusal.
-- "Колко време трябва да ври водата?" adds, as a third quote, the can-sanitising step "…да ври 2 минути", under „Как да запазите метални консерви…“.
-- "Как да съхранявам храна без хладилник?" quotes the lists of foods to throw away (fires; more than 4 hours without power). The library has no "store food without a fridge" guide.
-- Single-word queries ("изгаряния") match on the word alone.
+Fixed on 2026-12-16 (tests in `test_quote.py`, class `Misleading`):
+- „Човек не диша…“ now gives 112 and the refusal.
+- The "2 минути" can-sanitising step is no longer quoted under a boiling question.
+- „Как да съхранявам храна без хладилник?“ now quotes only the list of foods to throw away after 4 hours without power. That is relevant, but still not a storage guide.
+- "изгаряния" is refused.
+
+Still weak:
+- A poisoning question quotes CO's description rather than "what to do". The 112 line comes first.
+- "How do I…" answers lean on headings. A guide with generic headings ("Основни моменти") is matched less well.
 
 ## Out of scope for now
 

@@ -273,11 +273,12 @@ def _svesht_pages():
 def _svesht_quotes(question, sess):
     """Svesht's quoted answer (svesht/pipeline/quote.py): the library's own passages for the question, word for word, each with
     the key of its page, registered in sess so Chat links them. All of Svesht's pages are scored, not only the search hits, so
-    word forms the keyword search misses ("води") still find their page. None when no passage matches."""
+    word forms the keyword search misses ("води") still find their page. None when no passage matches; for a life-threatening
+    emergency with no page about it, 112 and the refusal (svesht/pipeline/emergencies.csv)."""
     pages = _svesht_pages()
     picks = svesht_quote.choose(question, [(r['id'], html) for r, html in pages]) if pages else []
     if not picks:
-        return None
+        return svesht_quote.render([], question) if pages and svesht_quote.emergency(question) else None
     cat, keys = S.catalog()['by_id'], {}
     for doc_id, _, text, *_ in picks:
         if doc_id not in keys:
@@ -285,7 +286,7 @@ def _svesht_quotes(question, sess):
             keys[doc_id] = sess.add({'doc_id': doc_id, 'title': pub['title'], 'publisher': pub['publisher'], 'year': pub['year'],
                                      'kind': r['kind'], 'trust': pub['trust'], 'pages': pub['pages'], 'page': None, 't': None,
                                      'excerpt': re.sub(r'\s+', ' ', text)[:600], 'notes': (r.get('notes') or '')[:300]})
-    return svesht_quote.render([(keys[p[0]], *p[1:]) for p in picks])
+    return svesht_quote.render([(keys[p[0]], *p[1:]) for p in picks], question)
 
 
 def _svesht_model_on():
@@ -801,7 +802,8 @@ def chat(messages, about, emit, cancelled):
         emit({'type': 'found', 'count': len(hits) + len(wiki)})
     if sess.sources:
         emit({'type': 'sources', 'sources': list(sess.sources.values())})
-    if quoted and not _svesht_model_on():   # Svesht: no model, so the quotes are the answer
+    if quoted and (not _svesht_model_on() or svesht_quote.EMERGENCY_NOT_FOUND in quoted):   # Svesht: the quotes are the answer
+        # (with no model; or an emergency the library has no page for: 112 and the refusal, never a model's guess)
         answer, valid, invalid = validate_citations(quoted, sess)
         emit({'type': 'done', 'answer': answer, 'sources': [sess.sources[k] for k in valid],
               'consulted': [v for k, v in sess.sources.items() if k not in valid], 'invalid': invalid, 'tools': [],

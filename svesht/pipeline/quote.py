@@ -26,6 +26,8 @@ from answercheck import quantities, normalise, WATER, SPELLING  # noqa: E402
 
 NOT_FOUND = 'Няма го в библиотеката: не е намерена страница, която да отговаря на въпроса. При спешен случай се обадете на 112.'
 INTRO = '**От библиотеката (дословни цитати):**'
+EMERGENCY_FIRST = '**Обадете се на 112.** При опасност за живота първо се обадете на 112.'
+EMERGENCY_NOT_FOUND = 'Няма го в библиотеката: тук няма наръчник за това спешно състояние. Не губете време в търсене.'
 # Function and question words: they say nothing about what a passage is about.
 STOP = set('а аз ако би бе в във го да дали до е за и или им как каква какво какъв какви кога коя кое кои кой колко къде към ли '
            'ме ми може мога моля му на не нещо ни ние но от по при с са се си сме сте със съм те ти то тук тя той трябва че ще я '
@@ -68,6 +70,28 @@ def _groups():
 
 GROUPS, ALSO = _groups()
 GENERIC = {stem(w) for w in GENERIC_WORDS.split()}
+
+
+def _emergencies():
+    """emergencies.csv: [(name, [trigger phrases], {topic stems})]. A question with a trigger is about a life-threatening
+    emergency: the answer starts with 112, and only a page whose title or heading is about that emergency may be quoted."""
+    out = []
+    path = Path(__file__).resolve().parent / 'emergencies.csv'
+    if path.exists():
+        with open(path, encoding='utf-8', newline='') as f:
+            for row in csv.DictReader(f):
+                out.append((row['emergency'], [t.strip().lower() for t in row['triggers'].split('|') if t.strip()],
+                            words(row['topics'])))
+    return out
+
+
+def emergency(question):
+    """(name, topic stems) of the life-threatening emergency a question is about, or None."""
+    q = question.lower()
+    for name, triggers, topics in EMERGENCIES:
+        if any(re.search(r'(?<![^\W\d_])' + re.escape(t), q) for t in triggers):
+            return name, topics
+    return None
 HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя)|какво трябва да|how (do|to|can|should)|what (do|should))\b', re.I)
 
 
@@ -80,6 +104,9 @@ def words(text):
         st = stem(w)
         out.add(GROUPS.get(st, st))
     return out
+
+
+EMERGENCIES = _emergencies()
 
 
 class _Blocks(HTMLParser):
@@ -231,6 +258,7 @@ def choose(question, pages, top=3):
     q = words(question)
     if not q:
         return []
+    urgent = emergency(question)
     extra = set().union(*(ALSO.get(w, set()) for w in q)) - q
     how = bool(HOW.match(question))
     asks_amount = bool(re.match(r'\s*(колко|каква доза|how (much|many|long))', question, re.I))
@@ -240,11 +268,13 @@ def choose(question, pages, top=3):
         title = re.search(r'(?is)<title>(.*?)</title>', page)
         title = html.unescape(title.group(1)) if title else ''
         for kind, text, steps, heading in passages(page):
-            own = ' '.join(steps) if text == heading else text + ' ' + ' '.join(steps)   # a heading-led list: the heading is context
-            items.append((key, kind, text, steps, heading, words(own), words(title + ' ' + heading)))
+            led = text == heading       # a heading-led list: the heading is context and the items are its content
+            lead = words(' '.join(steps)) if led else words(text)
+            rest = set() if led else words(' '.join(steps)) - lead   # a procedure's steps count half: its first line says what it is
+            items.append((key, kind, text, steps, heading, lead | rest, words(title + ' ' + heading), rest))
     n = len(items) or 1
     df = {}
-    for *_, w, _ in items:
+    for *_, w, _, _ in items:
         for x in w:
             df[x] = df.get(x, 0) + 1
 
@@ -252,12 +282,16 @@ def choose(question, pages, top=3):
         return math.log((n + 1) / (df.get(x, 0) + 0.5)) * (0.5 if x in GENERIC else 1)   # a word in every passage still counts a little
     total = sum(weight(x) for x in q) or 1
     scored = []
-    for i, (key, kind, text, steps, heading, w, ctx) in enumerate(items):
+    for i, (key, kind, text, steps, heading, w, ctx, rest) in enumerate(items):
+        if urgent and not urgent[1] & ctx:
+            continue          # an emergency is answered only from a page about it („не диша“ is not „Тежка хипотермия“)
+        if len(q) == 1 and (q & GENERIC or not q & ctx):
+            continue          # a one-word query needs a page or heading about that word, not the word in passing
         shared = q & w
         context = (q & ctx) - shared          # what the page's title and the heading above say, at half weight
         if not shared or not (len(shared | context) >= 2 or len(q) == 1):
             continue
-        cover = (sum(weight(x) for x in shared) + 0.5 * sum(weight(x) for x in context | (extra & w))) / total
+        cover = (sum(weight(x) for x in shared - rest) + 0.5 * sum(weight(x) for x in context | (extra & w) | (shared & rest))) / total
         if cover < MIN_COVER:
             continue
         score = cover + 0.3 * len(q & ctx) / len(q)   # on a page and under a heading about what the question asks
@@ -267,13 +301,16 @@ def choose(question, pages, top=3):
             score += 0.2
         if kind == 'row' and q_water and q_water & _water(text.split('\n')[-1].split('|')[1]):
             score += 0.3     # the row for the amount of water asked about
-        scored.append((score, -i, key, kind, text, steps, heading))
+        scored.append((score, -i, key, kind, text, steps, heading, bool(q & words(heading))))
     scored.sort(reverse=True)
     picked, used = [], set()
     best = scored[0][0] if scored else 0
-    for score, _, key, kind, text, steps, heading in scored:
+    on_task = any(s[7] for s in scored if s[0] >= best - CLOSE)
+    for score, _, key, kind, text, steps, heading, about in scored:
         if score < best - CLOSE:
-            break                 # a tangent ("ври 2 минути" for cans, under a boiling question) is not quoted
+            break
+        if on_task and not about:
+            continue              # under a heading about another task ("ври 2 минути" for cans, under a boiling question)
         if text in used or kind == 'proc' and steps and set(steps) <= used:
             continue
         used.add(text)
@@ -284,13 +321,14 @@ def choose(question, pages, top=3):
     return picked
 
 
-def render(picked):
+def render(picked, question=''):
     """Chat Markdown: each passage as written, every line with its page's key, under the heading it stands under on its
     page (so "Човек … не диша" is read as part of „Тежка хипотермия“). A table row is a one-row table under its header; a
     procedure is its first line and its steps as a list."""
+    urgent = emergency(question) if question else None
     if not picked:
-        return NOT_FOUND
-    out = [INTRO, '']
+        return EMERGENCY_FIRST + '\n\n' + EMERGENCY_NOT_FOUND if urgent else NOT_FOUND
+    out = ([EMERGENCY_FIRST, ''] if urgent else []) + [INTRO, '']
     for key, kind, text, steps, *rest in picked:
         heading = rest[0] if rest else ''
         if heading and heading != text:
@@ -314,7 +352,7 @@ def main(argv):
         return 2
     page = Path(argv[1]).read_text(encoding='utf-8')
     for question in argv[2:]:
-        print(f'> {question}\n{render(choose(question, [("S1", page)]))}\n')
+        print(f'> {question}\n{render(choose(question, [("S1", page)]), question)}\n')
     return 0
 
 

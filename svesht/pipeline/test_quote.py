@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quote import NOT_FOUND, choose, passages, render, stem, words  # noqa: E402
+from quote import EMERGENCY_FIRST, EMERGENCY_NOT_FOUND, NOT_FOUND, choose, emergency, passages, render, stem, words  # noqa: E402
 from test_answercheck import PAGE_HTML  # noqa: E402  (the EPA page's key parts, as make_library.py renders them)
 
 PAGES = [("S1", PAGE_HTML)]
@@ -118,6 +118,59 @@ FOOD = """<h1>Безопасна храна при спиране на тока<
 <h2>По време на спиране на тока</h2><ul><li>Дръжте вратите на хладилника и фризера затворени.</li>
 <li>Хладилникът ще пази храната безопасна до 4 часа.</li></ul>"""
 LIBRARY = [("S1", NESTED), ("S2", FOOD)]
+
+
+# The four misleading answers of the five-guide library (2026-12-16), as small pages.
+HYPOTHERMIA = """<title>Как да предотвратим хипотермия (преохлаждане): Тежка хипотермия</title><h2>Тежка хипотермия</h2>
+<p>Човек с тежка хипотермия може да е в безсъзнание и да изглежда, че няма пулс или не диша.</p>
+<ul><li>Правете сърдечен масаж и изкуствено дишане (CPR), дори ако човекът изглежда мъртъв.</li></ul>"""
+CANS = """<title>Безопасна храна при бедствия: Наводнение</title><h3>Как да запазите метални консерви и стерилизирани гъвкави опаковки</h3>
+<ol><li>Измийте добре кутиите със сапун и вода.</li><li>След това ги дезинфекцирайте, като ги потопите по един от следните начини:<ul>
+<li>Поставете ги във вода. Оставете водата да заври и да ври 2 минути. Или</li></ul></li></ol>"""
+FIRES = """<title>Безопасна храна при бедствия: Пожари</title><h2>Пожари</h2><ul>
+<li>Изхвърлете всяка храна, която е била близо до огън. Това включва:<ul><li>Храни, съхранявани извън хладилника, например хляб.</li>
+<li>Храни, съхранявани в хладилници или фризери.</li></ul></li></ul>"""
+PETROL = """<title>Как да се предпазите при спиране на тока: Пазете се от други опасности</title><h3>Не източвайте бензин със засмукване.</h3>
+<ul><li>Изгаряния и наранявания от случайно възпламеняване на бензин и/или бензинови пари.</li></ul>"""
+CO = """<title>Как да се предпазите при спиране на тока: Отравяне с въглероден оксид</title><h3>Знайте какво да направите</h3>
+<p>Ако някой има признаци на отравяне с въглероден оксид, обадете се на 112 или незабавно се консултирайте със здравен специалист.</p>"""
+WIDE = [("S1", NESTED), ("S2", FOOD), ("S3", HYPOTHERMIA), ("S4", CANS), ("S5", FIRES), ("S6", PETROL), ("S7", CO)]
+
+
+class Misleading(unittest.TestCase):
+    def test_not_breathing_is_112_and_a_refusal_not_the_hypothermia_sentence(self):
+        q = "Човек не диша. Какво да направя?"
+        self.assertEqual(emergency(q)[0], "not_breathing")
+        self.assertEqual(choose(q, WIDE), [])
+        out = render(choose(q, WIDE), q)
+        self.assertTrue(out.startswith(EMERGENCY_FIRST))
+        self.assertIn(EMERGENCY_NOT_FOUND, out)
+        self.assertNotIn("Тежка хипотермия", out)
+
+    def test_boiling_question_does_not_quote_the_can_sanitising_step(self):
+        texts = [p[2] for p in choose("Колко време трябва да ври водата?", WIDE)]
+        self.assertTrue(texts[0].startswith("Оставете водата да ври бурно"))
+        self.assertFalse(any("2 минути" in t for t in texts), texts)
+
+    def test_storing_food_without_a_fridge_does_not_quote_the_fires_list(self):
+        texts = [p[2] for p in choose("Как да съхранявам храна без хладилник?", WIDE)]
+        self.assertFalse(any("огън" in t for t in texts), texts)
+
+    def test_one_word_query_needs_a_page_about_it(self):
+        self.assertEqual(choose("изгаряния", WIDE), [])
+        self.assertTrue(choose("хипотермия", WIDE))      # a page about hypothermia
+
+    def test_an_emergency_with_a_page_about_it_quotes_it_after_112(self):
+        q = "Някой се отрови с въглероден оксид. Какво да правя?"
+        picks = choose(q, WIDE)
+        self.assertEqual([p[0] for p in picks], ["S7"])
+        out = render(picks, q)
+        self.assertTrue(out.startswith(EMERGENCY_FIRST))
+        self.assertIn("обадете се на 112 или незабавно", out)
+
+    def test_ordinary_question_has_no_112_header(self):
+        q = "Колко време трябва да ври водата?"
+        self.assertFalse(render(choose(q, WIDE), q).startswith(EMERGENCY_FIRST))
 
 
 if __name__ == "__main__":
