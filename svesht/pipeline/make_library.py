@@ -248,6 +248,9 @@ def write_guide(library, docs, records, source_id, title, notice, body, footer, 
 
     parts = sections(body)
     os.makedirs(os.path.join(docs, source_id), exist_ok=True)
+    for old in os.listdir(os.path.join(docs, source_id)):   # a section removed from the guide must not stay in the library
+        if old.endswith('.html'):
+            os.remove(os.path.join(docs, source_id, old))
     whole = f"documents/svesht/{source_id}.html"
     names = [f"{n:02d}.html" for n in range(1, len(parts) + 1)]
     labels = [head or "Начало" for head, _ in parts]

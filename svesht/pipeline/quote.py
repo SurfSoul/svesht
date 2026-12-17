@@ -33,12 +33,12 @@ STOP = set('а аз ако би бе в във го да дали до е за �
            'ме ми може мога моля му на не нещо ни ние но от по при с са се си сме сте със съм те ти то тук тя той трябва че ще я '
            'дам правя направя слагат слагам сложа нужно време много малко когато където тогава след преди само още вече '
            'имам нямам има няма моят мой моя някой някого някоя нещо през без себе свой своя искам ако издържа издържи трае '
-           'получи получил получила получих стана случи случило използвам използва използваме можем можете можеш наоколо наблизо '
+           'получи получил получила получих стана случи случило използвам използва използваме можем можете можеш наоколо наблизо правим правят '
            'ръка ръката ръце ръцете пръст пръста пръстът пръсти пръстите '   # „Изгорих си ръката“ is about the burn, not the hand
            'a an and are can do does for how i in is it many much of on the to what when which with'.split())
 # Words common to many guides whatever the question ("използвайте", "безопасно", "спешни случаи"): half a point each, so
 # two of them alone do not make a passage relevant.
-GENERIC_WORDS = 'използвайте безопасно спешни случаи приготвите нужда човек дома вкъщи начин метод'
+GENERIC_WORDS = 'използвайте безопасно спешни случаи приготвите нужда човек дома вкъщи начин метод село селото града квартала пикник'
 SUFFIXES = sorted('ата ята ите ове ета ото ете ът ят та то те ия ии а я и е о у'.split(), key=len, reverse=True)
 SHORT = 300          # a list item or paragraph up to this long is quoted whole
 SHORT_PROC = 700     # characters: a procedure this short is quoted whole rather than one of its steps
@@ -96,7 +96,8 @@ def emergency(question):
         if any(re.search(r'(?<![^\W\d_])' + re.escape(t), q) for t in triggers):
             return name, topics
     return None
-HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя)|какво трябва да|how (do|to|can|should)|what (do|should))\b', re.I)
+MEDICINE = re.compile(r'(какво|какви|кое|кои)\s+лекарств\w*\s+(да|за)|каква\s+доза|колко\s+(таблетки|хапчета|мг)', re.I)
+HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя|има|сложа|взема|имам)|какво трябва да|какви запаси|how (do|to|can|should)|what (do|should))\b', re.I)
 
 
 def words(text):
@@ -260,8 +261,8 @@ def choose(question, pages, top=3):
     question. Then "how do I" questions prefer whole procedures and steps, "how much/long" questions an amount, and a table
     row the amount of water asked about: those only order the passages that already qualify."""
     q = words(question)
-    if not q:
-        return []
+    if not q or MEDICINE.search(question):
+        return []   # which medicine or dose to take is for a doctor; Svesht quotes no answer to it
     urgent = emergency(question)
     extra = set().union(*(ALSO.get(w, set()) for w in q)) - q
     how = bool(HOW.match(question))

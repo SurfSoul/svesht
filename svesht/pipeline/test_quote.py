@@ -334,3 +334,86 @@ class Flood(unittest.TestCase):
     def test_well_after_flood(self):
         picks = choose("Мога ли да пия вода от кладенеца след наводнение?", self.pages)
         self.assertTrue(any("кладенец" in " ".join([p[2]] + list(p[3])) for p in picks), picks)
+
+
+class EmergencyKit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-emergency-kit", "K") + guide_pages("own-earthquake", "E")
+                     + guide_pages("own-flood", "L") + guide_pages("own-drinking-water", "W"))
+
+    def test_the_ways_people_ask_for_the_bag(self):
+        for q in ("Какво да има в раница за спешни случаи?", "Какво да сложа в чантата за евакуация?",
+                  "Какво да има в раницата за бедствия?"):
+            self.assertTrue(choose(q, self.pages)[0][4].startswith("Какво да има в раницата"), q)
+
+
+class Wildfire(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-wildfire", "G") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-winter-cold", "C") + guide_pages("own-emergency-kit", "K"))
+
+    def test_fire_approaching_is_an_emergency_with_escape_steps(self):
+        q = "Горски пожар наближава селото. Какво да правим?"
+        picks = choose(q, self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Как да се спасите"), picks)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+
+    def test_stubble_burning_quotes_the_ban(self):
+        picks = choose("Можем ли да палим стърнища?", self.pages)
+        self.assertTrue(any("забранено" in st for p in picks for st in p[3]), picks)
+
+
+class Heat(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-heat", "H") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_heatstroke_is_112_and_cooling(self):
+        q = "Човек получи топлинен удар"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(any("112" in st for p in picks for st in p[3]), picks)
+
+    def test_child_in_car(self):
+        picks = choose("Мога ли да оставя детето в колата за 5 минути?", self.pages)
+        self.assertTrue(any("Никога не оставяйте дете" in p[2] for p in picks), picks)
+
+    def test_which_medicine_to_take_is_never_answered(self):
+        for q in ("Какво лекарство да пия за високо кръвно?", "Каква доза парацетамол да дам на дете?"):
+            self.assertEqual(choose(q, self.pages), [], q)
+
+
+class Bites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-bites", "B") + guide_pages("own-first-aid", "F")
+                     + guide_pages("own-food-no-fridge", "N") + guide_pages("own-winter-cold", "C"))
+
+    def test_snake_bite_is_112_and_its_own_steps(self):
+        q = "Ухапа ме змия. Какво да правя?"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(all(p[4] == "Ухапване от змия" for p in picks), picks)
+
+    def test_dog_bite_is_not_the_snake_advice(self):
+        picks = choose("Ухапа ме куче", self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Ухапване от куче"), picks)
+        self.assertFalse(any("змия" in p[4] for p in picks), picks)
+
+    def test_tick_removal(self):
+        self.assertTrue(choose("Как се вади кърлеж?", self.pages)[0][4].startswith("Кърлеж: как да го извадите"))
+
+
+class Diarrhoea(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = guide_pages("own-diarrhoea", "D") + guide_pages("own-food-no-fridge", "N") + guide_pages("own-heat", "H")
+
+    def test_rehydration_points_to_the_pharmacy_label_not_a_home_recipe(self):
+        picks = choose("Как се приготвя разтвор при диария и обезводняване?", self.pages)
+        text = " ".join(t for p in picks for t in [p[2]] + list(p[3]))
+        self.assertIn("указанията на опаковката", text)
+        self.assertNotIn("лъжиц", text)

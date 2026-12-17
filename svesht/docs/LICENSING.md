@@ -69,10 +69,34 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - НИГГГ-БАН has no public advice page that I found; worth asking them to read it
   - a specialist (civil protection) review, then fill `reviewed_by`
 - [ ] Own guide `own-flood` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, МЗ/НЦООЗ). Before any public release:
-  - ГДПБЗН allows crossing calm water with a safety rope and driving through water below the axles; the guide leaves both out ("never cross fast-flowing water on foot or by car")
+  - ГДПБЗН allows crossing calm water with a safety rope and driving through water below the axles; the guide leaves both out and adds, from the UK Environment Agency, "do not drive through a flooded road; 30 cm of flowing water can float a car"
   - cleaning a flooded home and disinfecting a well: no Bulgarian step-by-step found; the guide only says a flooded well must be cleaned, disinfected and checked before use
   - a car stuck in water is not covered
+  - children's fever: no official Bulgarian lay advice found (only clinics); left out of every guide
   - a specialist (civil protection, РЗИ) review, then fill `reviewed_by`
+- [ ] Own guide `own-emergency-kit` (LOCAL library, unreviewed, D13). All sources Bulgarian (МВР/ГДПБЗН leaflet, БЧК leaflet). Before any public release:
+  - БЧК checks food every 3 months and the kit once a year; ГДПБЗН checks it twice a year when the clocks change. The guide gives both
+  - over-the-counter medicines in the БЧК list (paracetamol, aspirin and others) are left out on purpose: medicines are for the reader's doctor
+  - a review, then fill `reviewed_by`
+- [ ] Own guide `own-wildfire` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, ИАГ). Before any public release:
+  - a car caught in a wildfire and returning home after one are not covered: no Bulgarian source found
+  - the fire-season ban (until November, 100 m) is from a 2019 ИАГ news item; check the current Forests Act wording
+  - a specialist (fire service) review, then fill `reviewed_by`
+- [ ] Own guide `own-heat` (LOCAL library, unreviewed, D13). Before any public release:
+  - heat stroke: РЗИ Кюстендил gives cold sweetened drinks; the guide gives none (the person may be confused); the doctor decides
+  - hottest hours: МЗ says 12-16 h, NHS 11-15 h; the guide follows МЗ
+  - НИМХ heat warning codes are not explained: only an НЦОЗА interview gives figures; read НИМХ's own page first
+  - the first-aid steps for heat exhaustion and heat stroke come from NHS; РЗИ and БЧК say similar things
+  - a specialist review, then fill `reviewed_by`
+- [ ] Own guide `own-bites` (LOCAL library, unreviewed, D13). Medical: a doctor must read it before any public release.
+  - snake-bite "don'ts" (no sucking, cutting, tight bands, aspirin or ibuprofen) come from the NHS; БЧК does not list them
+  - the anaphylaxis steps (auto-injector in the outer thigh, second dose after 5 minutes) come from ERC/RCUK 2025; no Bulgarian lay source found
+  - washing an animal bite for 15 minutes comes from WHO; no Bulgarian official page found. Bulgaria has declared itself free of rabies in animals (WHO page); the guide still sends every bite to a doctor
+  - tick diseases come from a Burgas municipality page citing РЗИ Бургас (2018); ask НЦЗПБ or an РЗИ to confirm. "Fever with bleeding after a tick bite: call 112" is our rule for CCHF
+  - ice wrapped in a cloth, and "see a doctor the same day" after a bite, are our readings
+- [ ] Own guide `own-diarrhoea` (LOCAL library, unreviewed, D13). Medical: a doctor must read it before any public release.
+  - no home rehydration recipe on purpose: БЧК's recipe (½ teaspoon baking soda "и соли", 3 tablespoons sugar per litre) is unclear and in spoons, not metric; the guide sends readers to pharmacy sachets used as labelled
+  - the signs of dehydration, the "call 112" signs and the advice for children (no juice, do not dilute formula) come from the NHS; no Bulgarian official lay page found
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
