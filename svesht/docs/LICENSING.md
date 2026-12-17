@@ -115,6 +115,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - ПСС 24-hour post numbers (02 963 2000, 0887 100 237) read on pss-bg.bg on 2026-12-17; the old 1470 is not used. Re-check on the day of release
   - avalanche rescue: "call 112 but do not wait" and "dig out the face first and check breathing" are our readings; ask ПСС to read the section
   - getting lost, fog and mountain huts are not covered: no ПСС or БТС page on them read yet
+- [ ] Own guide `own-home-fire` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН on mvr.bg and pojarna.com, its text on a municipal site, БЧК).
+  - pan fires: the ГДПБЗН text says switch off if safe, never water, do not fight it, go out and call 112. Covering the pan with a lid or a fire blanket is NOT in it and is left out
+  - fire blankets are not covered: no Bulgarian source found
+  - high-rise specifics beyond "stairs, not the lift" are not covered
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

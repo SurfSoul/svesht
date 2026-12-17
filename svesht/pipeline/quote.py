@@ -73,7 +73,7 @@ def _groups():
 
 
 GROUPS, ALSO = _groups()
-GENERIC = {stem(w) for w in GENERIC_WORDS.split()} | {'#child'}   # „Детето изпи белина“ is about the bleach, not the child
+GENERIC = {stem(w) for w in GENERIC_WORDS.split()} | {'#child', '#home'}   # „Детето изпи белина“ is about the bleach, not the child
 
 
 def _emergencies():

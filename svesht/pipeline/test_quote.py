@@ -502,3 +502,23 @@ class Mountain(unittest.TestCase):
     def test_lost_quotes_the_rescue_numbers(self):
         picks = choose("Изгубих се в планината", self.pages)
         self.assertTrue(any("02 963 2000" in st for p in picks for st in p[3]), picks)
+
+
+class HomeFire(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-home-fire", "R") + guide_pages("own-wildfire", "G")
+                     + guide_pages("own-power-cut", "P") + guide_pages("own-first-aid", "F"))
+
+    def test_fire_emergencies_are_112_first_with_their_own_steps(self):
+        for q, head in (("Пожар в апартамента! Какво да правя?", "Ако избухне пожар вкъщи"),
+                        ("Запали се тиган с олио", "Ако се запали тиган"),
+                        ("Дрехите ми се запалиха", "Ако дрехите ви се запалят"),
+                        ("В блока е задимено и не можем да излезем", "Ако сте блокирани")):
+            picks = choose(q, self.pages)
+            self.assertTrue(picks and picks[0][4].startswith(head), (q, picks))
+            self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST), q)
+
+    def test_pan_fire_never_water(self):
+        picks = choose("Запали се тиган с олио", self.pages)
+        self.assertTrue(any("Никога не хвърляйте вода" in st for p in picks for st in p[3]), picks)
