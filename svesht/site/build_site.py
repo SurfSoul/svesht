@@ -171,6 +171,45 @@ def guide_footer(g):
             + "</p></div>")
 
 
+def verify_body(cfg, offline, zip_name, zip_size, digest):
+    """How a reader tells a genuine copy from an altered one. Anyone can change a copy they pass on, zipped or not; what
+    they cannot change is the checksum on the official site, nor forge the owner's signature over it."""
+    version, site, key = esc(cfg["version"]), cfg.get("site_url", "").strip(), cfg.get("minisign_public_key", "").strip()
+    where = f'<a href="{esc(site)}" rel="noopener">{esc(site)}</a>' if site else "официалния сайт на Свещ"
+    if offline:   # a copy cannot vouch for itself: whoever changed it could change this page too
+        return (f"<p>Това е офлайн копие на Свещ, версия {version}.</p>"
+                "<p>Всеки може да промени копие, преди да го даде на друг. Затова истинско е само копието, изтеглено от "
+                f"{where}. Ако сте получили Свещ от флашка или от друг сайт и искате да сте сигурни, изтеглете го отново оттам, "
+                "когато имате интернет, или сравнете файла по начина, описан на страницата „Проверка на файла“ в сайта.</p>"
+                "<p>Свещ никога не иска пари, пароли или лични данни. Ако копие ги иска, то не е истинско.</p>")
+    out = (f"<p>Истинският Свещ се изтегля само от {where}. Копие от друго място може да е променено.</p>"
+           "<p>Свещ никога не иска пари, пароли или лични данни. Ако копие ги иска, то не е истинско.</p>"
+           '<h2 id="otpechatak">Отпечатък на файла</h2>'
+           "<p>Всеки файл има отпечатък: дълъг ред от букви и цифри. Ако дори един знак във файла е променен, отпечатъкът е "
+           "съвсем различен.</p>"
+           f'<div class="tbl"><table><tr><th>Версия</th><td>{version}</td></tr><tr><th>Файл</th><td>{esc(zip_name)}</td></tr>'
+           f"<tr><th>Размер</th><td>{size_bg(zip_size)} ({zip_size} байта)</td></tr>"
+           f"<tr><th>Отпечатък (SHA-256)</th><td><code>{digest}</code></td></tr></table></div>"
+           '<h2 id="kak">Как да проверите</h2>'
+           "<p>Отворете папката с изтегления файл и изпълнете командата за вашата система. Сравнете реда, който излезе, с "
+           "отпечатъка по-горе. Трябва да съвпадат напълно. Главни и малки букви са без значение.</p>"
+           "<ul>"
+           f"<li><strong>Windows:</strong> щракнете с десния бутон в папката, изберете „Отваряне в терминал“ и напишете "
+           f"<code>Get-FileHash {esc(zip_name)}</code></li>"
+           f"<li><strong>macOS:</strong> в Терминал напишете <code>shasum -a 256 {esc(zip_name)}</code></li>"
+           f"<li><strong>Linux:</strong> в терминал напишете <code>sha256sum {esc(zip_name)}</code></li>"
+           "</ul>"
+           "<p>Ако не съвпадат, не използвайте файла. Изтеглете го отново оттук.</p>"
+           '<p>Отпечатъкът е и във файла <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>')
+    if key:
+        out += ('<h2 id="podpis">Подпис</h2>'
+                '<p>Файлът с отпечатъка е подписан с ключа на Свещ. Подписът е във файла '
+                '<a href="SHA256SUMS.txt.minisig">SHA256SUMS.txt.minisig</a> и се проверява с програмата minisign:</p>'
+                f"<p><code>minisign -Vm SHA256SUMS.txt -P {esc(key)}</code></p>"
+                "<p>Така се вижда, че отпечатъкът е публикуван от Свещ, а не от друг.</p>")
+    return out
+
+
 def count_bg(n, one, many):
     return f"{n} {one if n == 1 else many}"
 
@@ -188,7 +227,7 @@ def write(path, text):
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0):
+def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_digest=""):
     """One copy of the site into dest. The offline copy has no download buttons: it is the download."""
     version, contact = cfg["version"], cfg.get("contact_email", "").strip()
     base = tpl("base.html")
@@ -213,7 +252,7 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0):
         cta = (f'<a class="btn" href="{esc(zip_name)}" download><b>Изтеглете Свещ</b><small>.zip · {size_bg(zip_size)} · Windows, macOS, Linux</small></a>'
                '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>')
         fine = (f'Версия {esc(version)} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
-                '<a href="SHA256SUMS.txt">проверка на файла</a>')
+                '<a href="proverka.html">проверка на файла</a>')
     mail = (f'<p><a href="mailto:{esc(contact)}">{esc(contact)}</a></p>' if contact else "")   # no address yet: no line
     page("index.html", "Свещ: офлайн библиотека на български", tpl("index.html").substitute(
         cta=cta, fine=fine, titles=titles, count=count_bg(len(guides), "наръчник", "наръчника"), mail=mail,
@@ -244,6 +283,9 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0):
         count=len(guides), s="" if len(guides) == 1 else "s",
         mail=f" Contact: {contact}" if contact else ""), current="en", lang="en",
         description="Svesht is a free offline library in Bulgarian for days without power, water or internet.")
+
+    page("proverka.html", "Проверка на файла · Свещ", tpl("verify.html").substitute(
+        body=verify_body(cfg, offline, zip_name, zip_size, zip_digest)))
 
     assets = dest / "assets"
     for sub in ("fonts", "img"):
@@ -314,9 +356,11 @@ def main():
     make_zip(offline, online / f"{name}.zip")
     digest = hashlib.sha256((online / f"{name}.zip").read_bytes()).hexdigest()
     size = (online / f"{name}.zip").stat().st_size
-    render(online, cfg, guides, offline=False, preview=not args.public, zip_name=f"{name}.zip", zip_size=size)
+    render(online, cfg, guides, offline=False, preview=not args.public, zip_name=f"{name}.zip", zip_size=size, zip_digest=digest)
     check(online, args.public)
     write(online / "SHA256SUMS.txt", f"{digest}  {name}.zip\n")
+    if cfg.get("minisign_public_key", "").strip():
+        print("sign before publishing:  minisign -Sm " + str(online / "SHA256SUMS.txt") + "   (the page links SHA256SUMS.txt.minisig)")
     kind = "release" if args.public else "preview (not for distribution)"
     print(f"{kind}: {len(guides)} guides, {sum(len(g['index']) for g in guides)} searchable sections")
     print(f"site:    {online / 'index.html'}")

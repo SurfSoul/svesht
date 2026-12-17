@@ -75,6 +75,14 @@ class Preview(unittest.TestCase):
         digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
         self.assertEqual((self.out / "online" / "SHA256SUMS.txt").read_text(), f"{digest}  {self.zip.name}\n")
 
+    def test_the_site_shows_the_zip_checksum_and_the_copy_does_not_vouch_for_itself(self):
+        digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
+        self.assertIn(digest, (self.out / "online" / "proverka.html").read_text(encoding="utf-8"))
+        with zipfile.ZipFile(self.zip) as z:
+            inside = z.read(f"{self.zip.stem}/proverka.html").decode("utf-8")
+        self.assertNotRegex(inside, r"\b[0-9a-f]{64}\b")
+        self.assertIn("Всеки може да промени копие", inside)
+
     def test_same_sources_same_zip(self):
         with tempfile.TemporaryDirectory() as again:
             self.assertEqual(build(again).returncode, 0)

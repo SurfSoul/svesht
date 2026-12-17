@@ -1,5 +1,7 @@
 {
   "version": "0.1.0",
   "contact_email": "",
-  "source_url": ""
+  "source_url": "",
+  "site_url": "",
+  "minisign_public_key": ""
 }

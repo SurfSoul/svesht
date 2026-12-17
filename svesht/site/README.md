@@ -21,6 +21,20 @@ Output goes to `build/site/` (ignored by git): `online/` is the website with `sv
   guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. While `site.json` has no contact address, the pages leave the contact lines out.
 - The build stops if any page shows 911 or loads anything from the network.
 
+## Telling a genuine copy from an altered one
+
+Anyone can change a copy before passing it on, zipped or installed. Three things answer that:
+
+- The website's „Проверка на файла“ page shows the zip's version, size and SHA-256, with the one command to check it on
+  Windows, macOS and Linux. The same checksum is in `SHA256SUMS.txt`. The same sources always give the same zip, so
+  anyone can also rebuild it from this repository and compare.
+- The offline copy's own page does not show a checksum (a changed copy could change it too). It says that only the
+  official site's copy is genuine, and names the site once `site.json` has `site_url`.
+- A signature, once the owner has a key. The private key stays with the owner and never enters this repository or a
+  build machine. One time: `minisign -G`, then put the public key in `site.json` as `minisign_public_key`. Each release:
+  build with `--public`, run `minisign -Sm build/site/online/SHA256SUMS.txt`, and upload `SHA256SUMS.txt.minisig`
+  beside it. With a key set, the page explains the signature and links that file.
+
 ## Files
 
 | Path | What |

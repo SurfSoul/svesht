@@ -121,6 +121,7 @@ h1,h2,h3,p{margin:0}
 .doc ul,.doc ol{margin:12px 0;padding-left:1.4em}
 .doc li{margin:6px 0}
 .doc strong{color:#fff}
+.doc code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
 .doc blockquote{margin:16px 0;padding:14px 20px;background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--coral);border-radius:16px;color:var(--soft);font-size:16px}
 .doc blockquote p{margin:6px 0}
 .tbl{overflow-x:auto;margin:16px 0}
