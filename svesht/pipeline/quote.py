@@ -96,7 +96,7 @@ def emergency(question):
         if any(re.search(r'(?<![^\W\d_])' + re.escape(t), q) for t in triggers):
             return name, topics
     return None
-HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя)|какво трябва да|how (do|to|can|should)|what (do|should))\b', re.I)
+HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя|има|сложа|взема|имам)|какво трябва да|какви запаси|how (do|to|can|should)|what (do|should))\b', re.I)
 
 
 def words(text):

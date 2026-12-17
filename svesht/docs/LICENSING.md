@@ -73,6 +73,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - cleaning a flooded home and disinfecting a well: no Bulgarian step-by-step found; the guide only says a flooded well must be cleaned, disinfected and checked before use
   - a car stuck in water is not covered
   - a specialist (civil protection, РЗИ) review, then fill `reviewed_by`
+- [ ] Own guide `own-emergency-kit` (LOCAL library, unreviewed, D13). All sources Bulgarian (МВР/ГДПБЗН leaflet, БЧК leaflet). Before any public release:
+  - БЧК checks food every 3 months and the kit once a year; ГДПБЗН checks it twice a year when the clocks change. The guide gives both
+  - over-the-counter medicines in the БЧК list (paracetamol, aspirin and others) are left out on purpose: medicines are for the reader's doctor
+  - a review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

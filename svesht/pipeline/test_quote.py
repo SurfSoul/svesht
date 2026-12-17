@@ -334,3 +334,15 @@ class Flood(unittest.TestCase):
     def test_well_after_flood(self):
         picks = choose("Мога ли да пия вода от кладенеца след наводнение?", self.pages)
         self.assertTrue(any("кладенец" in " ".join([p[2]] + list(p[3])) for p in picks), picks)
+
+
+class EmergencyKit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-emergency-kit", "K") + guide_pages("own-earthquake", "E")
+                     + guide_pages("own-flood", "L") + guide_pages("own-drinking-water", "W"))
+
+    def test_the_ways_people_ask_for_the_bag(self):
+        for q in ("Какво да има в раница за спешни случаи?", "Какво да сложа в чантата за евакуация?",
+                  "Какво да има в раницата за бедствия?"):
+            self.assertTrue(choose(q, self.pages)[0][4].startswith("Какво да има в раницата"), q)
