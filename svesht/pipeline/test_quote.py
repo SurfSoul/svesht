@@ -304,3 +304,18 @@ class FoodNoFridge(unittest.TestCase):
     def test_storing_food_without_a_fridge_does_not_quote_fridge_hours(self):
         for p in choose("Как да съхранявам храна без хладилник?", self.pages):
             self.assertNotIn("4 часа", " ".join([p[2]] + list(p[3])))
+
+
+class Earthquake(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-earthquake", "E") + guide_pages("own-food-no-fridge", "N")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_trapped_under_rubble_is_not_spoiled_food(self):
+        picks = choose("Затрупан съм под развалини", self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Ако сте затрупани"), picks)
+
+    def test_during_quotes_the_during_steps(self):
+        picks = choose("Какво да правя по време на земетресение?", self.pages)
+        self.assertTrue(any(p[4] == "По време на земетресение" for p in picks), picks)

@@ -64,6 +64,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - parts of the ЦОРХВ document rely on the USDA home-canning guide; only facts ЦОРХВ states itself are used
   - baby food and food that keeps without cooling are left out: no source read yet
   - a specialist review, then fill `reviewed_by`
+- [ ] Own guide `own-earthquake` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, СДПБЗН). Before any public release:
+  - СДПБЗН (Sofia) still lists the doorway as a safe place and leaving within about 10 seconds; the national ГДПБЗН page does not. The guide follows ГДПБЗН
+  - НИГГГ-БАН has no public advice page that I found; worth asking them to read it
+  - a specialist (civil protection) review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
