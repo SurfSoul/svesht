@@ -31,10 +31,10 @@ Done:
 
 Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 
-1. Local library (`~/SveshtData`): seven own guides, all unreviewed (D12, D13): drinking water, power cut, first aid, winter cold, food without a fridge, earthquake, flood. 50-question eval: 25 answered with quotes, 25 refused; emergency checks in `svesht/eval/emergency_checks.txt`.
+1. Local library (`~/SveshtData`): ten own guides, all unreviewed (D12, D13): drinking water, power cut, first aid, winter cold, food without a fridge, earthquake, flood, emergency bag, wildfire, heat. 50-question eval: 28 answered with quotes, 22 refused; emergency and topic checks in `svesht/eval/emergency_checks.txt`. Questions about which medicine or dose to take are always refused.
 2. Before any public release: each guide's open items in LICENSING.md section 4, and a specialist read. First aid must be read by a doctor or first-aid instructor. Volunteers check the guides once there is a product.
 3. Permission letters and the release build/design are handled in other threads.
-4. Next guide topics: wildfire, heat, children's fever and diarrhoea (eval questions still refused).
+4. Next guide topics: snake bites and ticks, diarrhoea and rehydration, phones and news without power, toilets without water. Children's fever: no official Bulgarian lay source found yet.
 
 ## Open questions
 

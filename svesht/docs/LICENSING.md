@@ -69,9 +69,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - НИГГГ-БАН has no public advice page that I found; worth asking them to read it
   - a specialist (civil protection) review, then fill `reviewed_by`
 - [ ] Own guide `own-flood` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, МЗ/НЦООЗ). Before any public release:
-  - ГДПБЗН allows crossing calm water with a safety rope and driving through water below the axles; the guide leaves both out ("never cross fast-flowing water on foot or by car")
+  - ГДПБЗН allows crossing calm water with a safety rope and driving through water below the axles; the guide leaves both out and adds, from the UK Environment Agency, "do not drive through a flooded road; 30 cm of flowing water can float a car"
   - cleaning a flooded home and disinfecting a well: no Bulgarian step-by-step found; the guide only says a flooded well must be cleaned, disinfected and checked before use
   - a car stuck in water is not covered
+  - children's fever: no official Bulgarian lay advice found (only clinics); left out of every guide
   - a specialist (civil protection, РЗИ) review, then fill `reviewed_by`
 - [ ] Own guide `own-emergency-kit` (LOCAL library, unreviewed, D13). All sources Bulgarian (МВР/ГДПБЗН leaflet, БЧК leaflet). Before any public release:
   - БЧК checks food every 3 months and the kit once a year; ГДПБЗН checks it twice a year when the clocks change. The guide gives both
