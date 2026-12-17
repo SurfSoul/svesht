@@ -136,3 +136,12 @@ Deyan, 2026-12-16: look hard for Bulgarian sources, "and if you don't find, use 
 - Units stay metric. Prefer sources that give metric values; never convert a figure by hand.
 - Text is written in Svesht's own words, with facts cited. A passage is translated only where its licence allows (EU CC BY 4.0, UK Open Government Licence), and the licence goes in claims.csv.
 
+### D12 (2026-12-17): own guides in the local library before specialist review
+
+Deyan, 2026-12-17, on a decision card: add the power-cut and first-aid guides to the local library now, "marked unreviewed". He knows no doctor or БЧК instructor: "Once I have a product I will ask some random people to check whoever wants to contribute".
+
+- `own-power-cut` and `own-first-aid` are approved for the LOCAL library only. Every pre-release check in LICENSING.md section 4 stays open.
+- Specialist review will come from volunteers once there is a product. Until a guide has `reviewed_by`, every page of it starts with „Не е проверен от специалист.“ in bold, before anything else.
+- Every own-guide page invites readers to report errors or help check it, with a placeholder address `[ИМЕЙЛ]` to be replaced by the project site's contact. Nothing calls the network.
+- First aid must not be released publicly before a qualified person (doctor or first-aid instructor) has read it.
+

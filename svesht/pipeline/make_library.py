@@ -206,8 +206,11 @@ def load_sources(path):
 
 
 OWN_COLLECTION = "Свещ: собствени наръчници"
-OWN_NOTICE = ("> **Текстът е написан от Свещ.** {review} Не е медицински съвет и не замества помощта на обучен човек. "
-              "При спешен случай се обадете на 112.")
+OWN_NOTICE = ("> **{review}** Текстът е написан от Свещ. Не е медицински съвет и не замества помощта на обучен човек. "
+              "При спешен случай се обадете на 112.{extra}\n>\n"
+              "> Ако видите грешка или искате да помогнете да проверим наръчника, пишете ни на [ИМЕЙЛ]. "
+              "Адресът ще бъде на сайта на проекта.")
+# [ИМЕЙЛ] is a placeholder until the project has a site; nothing here calls the network
 CLAIM_OK = {"verified", "international"}   # claims.csv status a published number may rest on
 
 
@@ -358,9 +361,9 @@ def main():
         if problem:
             sys.exit(problem)
         reviewed = meta.get("reviewed_by", "").strip()
-        notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.")
-        if meta.get("notice", "").strip():   # a guide's own extra warning, on every page (first aid: not a substitute for training)
-            notice += " " + meta["notice"].strip()
+        extra = meta.get("notice", "").strip()   # a guide's own extra warning, on every page (first aid: not a substitute for training)
+        notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.",
+                                   extra=" " + extra if extra else "")
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact
