@@ -113,8 +113,12 @@ def load_guides(public, contact):
         extra = meta.get("notice", "").strip()
         notice = ml.OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.",
                                       extra=" " + extra if extra else "")
-        if contact:   # the notice's placeholder and its "the address will be on the site": here is the site, so give the address
+        # the notice's last paragraph invites reports to an address still to come: give the address once site.json has
+        # one, and until then leave the invitation out rather than show a placeholder (owner, 2026-12-17: no address yet)
+        if contact:
             notice = notice.replace("[ИМЕЙЛ]. Адресът ще бъде на сайта на проекта.", f"{contact}.")
+        else:
+            notice = "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else gid)
         body = re.sub(r"^#\s+.+\n", "", body.lstrip(), count=1)   # the page template writes the title once, above the notice
@@ -210,7 +214,7 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0):
                '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>')
         fine = (f'Версия {esc(version)} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
                 '<a href="SHA256SUMS.txt">проверка на файла</a>')
-    mail = (f'<a href="mailto:{esc(contact)}">{esc(contact)}</a>' if contact else "[ИМЕЙЛ]")
+    mail = (f'<p><a href="mailto:{esc(contact)}">{esc(contact)}</a></p>' if contact else "")   # no address yet: no line
     page("index.html", "Свещ: офлайн библиотека на български", tpl("index.html").substitute(
         cta=cta, fine=fine, titles=titles, count=count_bg(len(guides), "наръчник", "наръчника"), mail=mail,
         size=size_bg(zip_size) if zip_size else "няколко мегабайта",
@@ -237,7 +241,8 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0):
         for g in guides)
     page("izvori.html", "Източници и лицензи · Свещ", tpl("sources.html").substitute(credits=credits), current="src")
     page("en.html", "Svesht: an offline library in Bulgarian", tpl("en.html").substitute(
-        count=len(guides), s="" if len(guides) == 1 else "s", mail=mail), current="en", lang="en",
+        count=len(guides), s="" if len(guides) == 1 else "s",
+        mail=f" Contact: {contact}" if contact else ""), current="en", lang="en",
         description="Svesht is a free offline library in Bulgarian for days without power, water or internet.")
 
     assets = dest / "assets"

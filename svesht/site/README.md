@@ -18,7 +18,7 @@ Output goes to `build/site/` (ignored by git): `online/` is the website with `sv
 - A guide is shown only when its row in `svesht/content/sources.csv` is `approved` and every number stands in a verified
   claim. These are `make_library.py`'s own checks, called from here.
 - A release (`--public`) also needs the guide's id in `public-guides.txt`. The file is empty until the owner clears a
-  guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders (`[ИМЕЙЛ]`).
+  guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. While `site.json` has no contact address, the pages leave the contact lines out.
 - The build stops if any page shows 911 or loads anything from the network.
 
 ## Files

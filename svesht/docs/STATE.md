@@ -42,7 +42,7 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 ## Before the first public release
 
 1. Deyan clears guides for release in `svesht/site/public-guides.txt` (none yet; first aid needs a doctor or instructor first, D12).
-2. A contact address and, if the repo goes public, its link, in `svesht/site/site.json`.
+2. Not blocking: the contact address waits for the domain (Deyan, 2026-12-17); until `svesht/site/site.json` has one, the pages leave the contact lines out.
 3. A place to host the site (a domain is still open below).
 4. The licence of Свещ's own texts (LICENSING.md section 6).
 5. App installers come after: Windows and macOS builds need their own machines and signing; the Linux .deb can be built in a container.
