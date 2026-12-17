@@ -319,3 +319,18 @@ class Earthquake(unittest.TestCase):
     def test_during_quotes_the_during_steps(self):
         picks = choose("Какво да правя по време на земетресение?", self.pages)
         self.assertTrue(any(p[4] == "По време на земетресение" for p in picks), picks)
+
+
+class Flood(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-flood", "L") + guide_pages("own-drinking-water", "W")
+                     + guide_pages("own-earthquake", "E") + guide_pages("own-food-no-fridge", "N"))
+
+    def test_trapped_by_rising_water_gets_roof_and_112(self):
+        picks = choose("Водата наоколо се покачва, не можем да излезем", self.pages)
+        self.assertTrue(any("покрива" in t and "112" in t for p in picks for t in [p[2]] + list(p[3])), picks)
+
+    def test_well_after_flood(self):
+        picks = choose("Мога ли да пия вода от кладенеца след наводнение?", self.pages)
+        self.assertTrue(any("кладенец" in " ".join([p[2]] + list(p[3])) for p in picks), picks)

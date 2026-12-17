@@ -62,12 +62,17 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - reheating home-canned food (toxin destroyed in 10 minutes at 80 °C) is from ЦОРХВ, which calls it „желателно“; the reviewer decides whether lay readers keep it
   - ЦОРХВ gives two bleach ratios for cleaning after a suspicious jar (1:5 in the text, 1:8 in its box); the guide uses 1:5
   - parts of the ЦОРХВ document rely on the USDA home-canning guide; only facts ЦОРХВ states itself are used
-  - baby food and food that keeps without cooling are left out: no source read yet
+  - infant feeding follows the МЗ/НЦООЗ flood instruction (2005, OCR text); formula and rehydration recipes left out. Food that keeps without cooling is left out: no source read yet
   - a specialist review, then fill `reviewed_by`
 - [ ] Own guide `own-earthquake` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, СДПБЗН). Before any public release:
   - СДПБЗН (Sofia) still lists the doorway as a safe place and leaving within about 10 seconds; the national ГДПБЗН page does not. The guide follows ГДПБЗН
   - НИГГГ-БАН has no public advice page that I found; worth asking them to read it
   - a specialist (civil protection) review, then fill `reviewed_by`
+- [ ] Own guide `own-flood` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, МЗ/НЦООЗ). Before any public release:
+  - ГДПБЗН allows crossing calm water with a safety rope and driving through water below the axles; the guide leaves both out ("never cross fast-flowing water on foot or by car")
+  - cleaning a flooded home and disinfecting a well: no Bulgarian step-by-step found; the guide only says a flooded well must be cleaned, disinfected and checked before use
+  - a car stuck in water is not covered
+  - a specialist (civil protection, РЗИ) review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
