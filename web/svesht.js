@@ -153,7 +153,47 @@ window.Svesht = (() => {
     'Delete all chats on this device?': 'Да се изтрият ли всички разговори на това устройство?',
   });
   const MONTHS = { Jan: 'яну', Feb: 'фев', Mar: 'мар', Apr: 'апр', May: 'май', Jun: 'юни', Jul: 'юли', Aug: 'авг', Sep: 'сеп', Oct: 'окт', Nov: 'ное', Dec: 'дек' };
+  // The map (web/map.js). Layer names first: they also appear inside longer lines, which the patterns below take apart.
+  const MAP_LAYERS = {
+    'Hospitals': ['Болници', 'Болница без име'], 'Clinics & doctors': ['Поликлиники и лекари', 'Лекар без име'], 'Dentists': ['Зъболекари', 'Зъболекар без име'],
+    'Pharmacies': ['Аптеки', 'Аптека без име'], 'Fire stations': ['Пожарни', 'Пожарна без име'], 'Police': ['Полиция', 'Полиция без име'],
+    'Shelters (structures)': ['Заслони', 'Заслон без име'], 'Community centers, town halls & libraries': ['Читалища, кметства и библиотеки', 'Без име'],
+    'Drinking-water taps': ['Чешми с питейна вода', 'Чешма без име'], 'Reservoirs & named lakes': ['Язовири и езера', 'Язовир без име'],
+    'Springs (untested water)': ['Извори (непроверена вода)', 'Извор без име'], 'Supermarkets & food shops': ['Супермаркети и хранителни магазини', 'Магазин без име'],
+    'Hardware stores': ['Железарии и строителни магазини', 'Магазин без име'], 'Fuel stations': ['Бензиностанции', 'Бензиностанция без име'], 'Campsites': ['Къмпинги', 'Къмпинг без име'],
+  };
+  const UNNAMED = {}, plain = t => t.replace(/ \(.*\)/, '').toLowerCase().replace(/-/g, ' ').replace(/s$/, '');   // the server says „drinking water tap“, the page „drinking-water taps“
+  for (const [en, [bgName, none]] of Object.entries(MAP_LAYERS)) { TEXT[en] = bgName; UNNAMED[plain(en)] = none }
+  Object.assign(UNNAMED, { doctor: 'Лекар без име', clinic: 'Поликлиника без име' });
+  const COMPASS = { north: 'на север', south: 'на юг', east: 'на изток', west: 'на запад', 'north-east': 'на североизток', 'north-west': 'на северозапад', 'south-east': 'на югоизток', 'south-west': 'на югозапад' };
+  Object.assign(TEXT, {
+    'Map & nearby help': 'Карта и помощ наблизо', 'Layers': 'Слоеве', 'All': 'Всичко', 'None': 'Нищо', '· none': '· няма', 'Nearest to the map center': 'Най-близо до центъра на картата',
+    'Offline: works with no internet. Shows what was mapped by 25 Oct 2026 — not damage, closures or hazards.': 'Работи без интернет. Показва каквото е нанесено на картата към датата на данните, а не щети, затворени пътища или опасности.',
+    'For the layers you have on. Straight-line distance, not by road.': 'За включените слоеве. Разстоянието е по права линия, не по път.',
+    'Find an address, town, ZIP code or place': 'Намерете град, село или място', 'Find an address, town or ZIP': 'Намерете град, село или място',
+    '© OpenStreetMap contributors · Microsoft buildings · USGS · USDA · NOAA · USACE · CDFW · CalGEM · Natural Earth': '© OpenStreetMap и сътрудници (ODbL) · Natural Earth',
+    'Your area': 'Вашият район', 'The home button returns here. Saved on this device only.': 'Бутонът с къщичка връща тук. Пази се само на това устройство.',
+    'Make the map center my area': 'Центърът на картата да е моят район', 'Use my location': 'Използване на моето местоположение', 'What this map covers': 'Какво има на тази карта',
+    'Resource layers are records — fish, wells, mines and crops show where they were recorded or mapped, not proof of what is there now.': 'Картата показва каквото е било нанесено. Това не доказва, че мястото работи или че водата е годна за пиене сега.',
+    'Map. Arrow keys move, plus and minus zoom, Escape closes details. The list beside the map gives the same places as text.': 'Карта. Стрелките местят, плюс и минус приближават и отдалечават, Escape затваря подробностите. Списъкът до картата дава същите места като текст.',
+    'Zoom': 'Мащаб', 'Zoom in': 'Приближаване', 'Zoom out': 'Отдалечаване', 'Go to my area': 'Към моя район', 'My area': 'Моят район', 'Whole map': 'Цялата карта', 'Full screen': 'Цял екран',
+    '3D terrain view': 'Триизмерен изглед на терена', '3D view': 'Триизмерен изглед', 'Zoom here': 'Приближаване тук', 'Copy coordinates': 'Копиране на координатите', 'Close details': 'Затваряне на подробностите',
+    'Mapped tap; may be off in an emergency.': 'Чешма, нанесена на картата. При бедствие може да не работи.', 'Mapped spring — treat the water before drinking.': 'Извор, нанесен на картата. Пречистете водата, преди да пиете.',
+    'Surface water: filter, then boil or disinfect before drinking. Skip water with green scum or discolouration (toxic algae; boiling won’t remove it).': 'Повърхностна вода: прецедете я, после я преварете или дезинфекцирайте, преди да пиете. Не взимайте вода със зелен налеп или променен цвят (отровни водорасли; преваряването не помага).',
+    'Show on map': 'Показване на картата', 'Close layers': 'Затваряне на слоевете', 'Map style': 'Вид на картата', 'Shaded relief (hills & valleys)': 'Релеф (хълмове и долини)', 'Contour lines (from zoom 11)': 'Хоризонтали (при приближаване)',
+    'Emergency help': 'Спешна помощ', 'Water': 'Вода', 'Supplies & camping': 'Запаси и къмпинг', 'Emergency': 'Спешни', 'Food trees': 'Овошки', 'Resources': 'Ресурси', 'Update available': 'Има обновление', 'Supplies': 'Запаси', 'Numbers are places in the current view.': 'Числата са местата в текущия изглед.',
+    'Searching…': 'Търсене…', 'Place finder unavailable.': 'Търсенето на място не работи.', 'Nearby search is unavailable.': 'Търсенето наблизо не работи.', 'Map details unavailable.': 'Няма данни за картата.',
+    'No place by that name in the saved gazetteers. Try a town, county or 5-digit ZIP.': 'Няма място с това име в картата. Опитайте с име на град или село.',
+    'Address not found in your offline data. Check the house number and street.': 'Адресите не се търсят в тази карта. Опитайте с име на град или село.',
+    'Nothing from your layers within about 100 miles of the map center.': 'Няма нищо от включените слоеве на около 160 км от центъра на картата.',
+    'Nothing from your layers in this view — zoom out or turn on more layers.': 'Няма нищо от включените слоеве в този изглед. Отдалечете картата или включете още слоеве.',
+    'Couldn’t load places for this view — move the map to retry.': 'Местата за този изглед не се заредиха. Преместете картата, за да опитате отново.',
+    'Couldn’t load the list. Zoom in to see individual places.': 'Списъкът не се зареди. Приближете, за да видите отделните места.',
+  });
   const PATTERNS = [
+    [/^(.+) · ([\d,]+ (?:м|км)) ([a-z-]+)$/, (all, l, d, c) => TEXT[l] && COMPASS[c] ? `${TEXT[l]} · ${d} ${COMPASS[c]}` : all],
+    [/^Unnamed (.+)$/, (all, l) => UNNAMED[plain(l)] || 'Без име'], [/^([\d,.\s]+) places? in view( \(busiest shown — zoom in for all\))?$/, (_, n, more) => `Места в изгледа: ${n}${more ? ' (показани са най-натоварените; приближете за всички)' : ''}`],
+    [/^(\d+) match(es)?$/, 'Намерени: $1'],
     [/^([A-Z][a-z]{2}) (\d+) · (\d+) questions?$/, (_, m, d, n) => `${d} ${MONTHS[m] || m} · ${n} ${n === '1' ? 'въпрос' : 'въпроса'}`],
     [/^Sources \((\d+)\)$/, 'Източници ($1)'], [/^Also looked at \((\d+), not used\)$/, 'Прегледани още ($1, неизползвани)'], [/^Source (S\d+)$/, 'Източник $1'],
     [/^How it searched \((\d+) steps?, ([\d.]+)s\)$/, 'Как търси ($1 стъпки, $2 сек.)'], [/^Matched (\d+) passages? for your question$/, 'Намерени откъси за въпроса: $1'],
