@@ -103,6 +103,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] Own guide `own-toilet-hygiene` (LOCAL library, unreviewed, D13). Thin on purpose.
   - how to set up and use a bucket toilet, how much bleach to add, and how to get rid of the waste and keep it away from water sources: only American county pages describe it; left out (US only as a last resort, and none of these is a national body)
   - water-saving and camping-toilet points come from the German BBK; the kit items from БЧК
+- [ ] Own guide `own-injuries` (LOCAL library, unreviewed, D13). Medical: a doctor must read it before any public release.
+  - nosebleeds come from the NHS only (no Bulgarian source)
+  - "rest" and "elevation" for sprains are not in БЧК's page and are left out; cooling (at most 20 minutes) is from БЧК
+  - "has lost consciousness → 112" merges two БЧК lists (brief loss of consciousness → doctor); the guide takes the safer reading
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

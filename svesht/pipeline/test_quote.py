@@ -447,3 +447,23 @@ class ToiletHygiene(unittest.TestCase):
 
     def test_hand_washing_with_little_water(self):
         self.assertTrue(choose("Как да си мия ръцете, когато водата е малко?", self.pages)[0][4].startswith("Миене на ръцете"))
+
+
+class Injuries(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-injuries", "I") + guide_pages("own-first-aid", "F")
+                     + guide_pages("own-bites", "B") + guide_pages("own-food-no-fridge", "N"))
+
+    def test_head_injury_with_vomiting_is_112(self):
+        q = "Детето удари главата си и повръща"
+        self.assertTrue(render(choose(q, self.pages), q).startswith(EMERGENCY_FIRST))
+
+    def test_fall_and_cannot_get_up_quotes_do_not_move_and_112(self):
+        q = "Баба ми падна и не може да стане. Боли я бедрото."
+        picks = choose(q, self.pages)
+        self.assertTrue(any("112" in st for p in picks for st in p[3]), picks)
+
+    def test_nosebleed_and_broken_arm(self):
+        self.assertEqual(choose("Тече ми кръв от носа", self.pages)[0][4], "Кървене от носа")
+        self.assertTrue(choose("Мисля, че си счупих ръката", self.pages)[0][4].startswith("Счупена кост"))
