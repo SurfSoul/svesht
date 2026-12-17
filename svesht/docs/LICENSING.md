@@ -111,6 +111,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - beach flags: the БЧК teachers' book gives green, yellow, red; tourist sites also describe white and black flags. The guide follows БЧК; ask the water rescue service for the current scheme
   - ice on lakes and rivers: no Bulgarian source found; left out
   - "within 8 hours of alcohol" and "1-2 hours after a big meal" are БЧК's figures
+- [ ] Own guide `own-mountain` (LOCAL library, unreviewed, D13). All sources Bulgarian (ПСС, ГДПБЗН).
+  - ПСС 24-hour post numbers (02 963 2000, 0887 100 237) read on pss-bg.bg on 2026-12-17; the old 1470 is not used. Re-check on the day of release
+  - avalanche rescue: "call 112 but do not wait" and "dig out the face first and check breathing" are our readings; ask ПСС to read the section
+  - getting lost, fog and mountain huts are not covered: no ПСС or БТС page on them read yet
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

@@ -486,3 +486,19 @@ class Drowning(unittest.TestCase):
         picks = choose(q, self.pages)
         self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
         self.assertTrue(any("реанимация" in st for p in picks for st in p[3]), picks)
+
+
+class Mountain(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-mountain", "M") + guide_pages("own-first-aid", "F")
+                     + guide_pages("own-winter-cold", "C") + guide_pages("own-drowning", "D"))
+
+    def test_lightning_avalanche_and_lost_are_112_first(self):
+        for q in ("Мълния удари човек", "Лавина затрупа приятеля ми", "Изгубих се в планината"):
+            picks = choose(q, self.pages)
+            self.assertTrue(picks and render(picks, q).startswith(EMERGENCY_FIRST), q)
+
+    def test_lost_quotes_the_rescue_numbers(self):
+        picks = choose("Изгубих се в планината", self.pages)
+        self.assertTrue(any("02 963 2000" in st for p in picks for st in p[3]), picks)
