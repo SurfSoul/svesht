@@ -522,3 +522,16 @@ class HomeFire(unittest.TestCase):
     def test_pan_fire_never_water(self):
         picks = choose("Запали се тиган с олио", self.pages)
         self.assertTrue(any("Никога не хвърляйте вода" in st for p in picks for st in p[3]), picks)
+
+
+class GasLeak(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-gas-leak", "S") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-winter-cold", "C") + guide_pages("own-home-fire", "R"))
+
+    def test_gas_smell_prefers_the_dedicated_guide_and_is_112_first(self):
+        q = "Мирише на газ в кухнята"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(picks[0][4].startswith("Ако усетите миризма на газ"), picks)

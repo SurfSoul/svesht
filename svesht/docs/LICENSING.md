@@ -119,6 +119,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - pan fires: the ГДПБЗН text says switch off if safe, never water, do not fight it, go out and call 112. Covering the pan with a lid or a fire blanket is NOT in it and is left out
   - fire blankets are not covered: no Bulgarian source found
   - high-rise specifics beyond "stairs, not the lift" are not covered
+- [ ] Own guide `own-gas-leak` (LOCAL library, unreviewed, D13). Sources Bulgarian (ГДПБЗН, Овергаз Мрежи), plus the NHS line on carbon monoxide.
+  - only Овергаз's emergency line (0800 11 211) is given, read on overgas.bg on 2026-12-17; the other licensed distributors' lines (Ситигаз, Аресгаз and others) are not checked yet, so the guide says "its own emergency line or 112". Re-check on the day of release
+  - natural gas has an added smell too, but only the LPG garlic smell is stated by a source; the guide says so only for LPG
+  - КЕВР and ДАМТН pages were not read; the yearly inspection duty comes from Овергаз's pages
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
