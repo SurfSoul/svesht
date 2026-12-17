@@ -33,8 +33,8 @@ STOP = set('а аз ако би бе в във го да дали до е за �
            'ме ми може мога моля му на не нещо ни ние но от по при с са се си сме сте със съм те ти то тук тя той трябва че ще я '
            'дам правя направя слагат слагам сложа нужно време много малко когато където тогава след преди само още вече '
            'имам нямам има няма моят мой моя някой някого някоя нещо през без себе свой своя искам ако издържа издържи трае '
-           'получи получил получила получих стана случи случило '
-           'ръка ръката ръце ръцете пръст пръста пръстът '   # „Изгорих си ръката“ is about the burn, not the hand
+           'получи получил получила получих стана случи случило използвам използва използваме можем можете можеш наоколо наблизо '
+           'ръка ръката ръце ръцете пръст пръста пръстът пръсти пръстите '   # „Изгорих си ръката“ is about the burn, not the hand
            'a an and are can do does for how i in is it many much of on the to what when which with'.split())
 # Words common to many guides whatever the question ("използвайте", "безопасно", "спешни случаи"): half a point each, so
 # two of them alone do not make a passage relevant.
@@ -73,7 +73,7 @@ def _groups():
 
 
 GROUPS, ALSO = _groups()
-GENERIC = {stem(w) for w in GENERIC_WORDS.split()}
+GENERIC = {stem(w) for w in GENERIC_WORDS.split()} | {'#child'}   # „Детето изпи белина“ is about the bleach, not the child
 
 
 def _emergencies():
@@ -266,6 +266,7 @@ def choose(question, pages, top=3):
     extra = set().union(*(ALSO.get(w, set()) for w in q)) - q
     how = bool(HOW.match(question))
     lists_first = how or bool(urgent)   # in an emergency the reader needs what to do
+    topic = urgent[1] if urgent else set()   # the emergency's own words: a heading about it is about the question
     asks_amount = bool(re.match(r'\s*(колко|каква доза|how (much|many|long))', question, re.I))
     q_water = _water(question)
     items = []
@@ -294,7 +295,9 @@ def choose(question, pages, top=3):
             continue          # a one-word query needs a page or heading about that word, not the word in passing
         shared = q & w
         context = (q & ctx) - shared          # what the page's title and the heading above say, at half weight
-        if not shared or not (len(shared | context) >= 2 or len(q) == 1):
+        core = q - GENERIC
+        if not shared or not (len(shared | context) >= 2 or len(q) == 1
+                              or len(core) == 1 and core <= shared and core <= ctx):   # „генератор безопасно“: one real word, on a page about it
             continue
         cover = (sum(weight(x) for x in shared - rest) + 0.5 * sum(weight(x) for x in context | (extra & w) | (shared & rest))) / total
         if kind == 'proc' and q <= w:
@@ -309,7 +312,7 @@ def choose(question, pages, top=3):
             score += 0.2
         if kind == 'row' and q_water and q_water & _water(text.split('\n')[-1].split('|')[1]):
             score += 0.3     # the row for the amount of water asked about
-        scored.append((score, -i, key, kind, text, steps, heading, bool((q | extra) & words(heading))))   # „Преваряване“ is about „пречистя“
+        scored.append((score, -i, key, kind, text, steps, heading, bool((q | extra | topic) & words(heading))))   # „Преваряване“ is about „пречистя“; „Отравяне“ about „изпи белина“
     # A step from a short procedure is quoted with the whole procedure: "2–3 капки" keeps "с до 5% хлор", and "след наводнение
     # идва от чешмата" keeps its "Не пийте … с вода, която:".
     # Only when the heading above that list is about the question; a step from an off-topic list ("Храни, съхранявани в

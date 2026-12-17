@@ -190,6 +190,16 @@ if __name__ == "__main__":
     unittest.main()
 
 
+def guide_pages(stem, key):
+    """An own guide, one page per section as make_library renders it."""
+    from make_library import front_matter, markdown_to_html, sections
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "own", stem + ".md")
+    with open(path, encoding="utf-8") as f:
+        _, body = front_matter(f.read())
+    return [(f"{key}{n}", f"<html><head><title>{head}</title></head><body>{markdown_to_html(md)}</body></html>")
+            for n, (head, md) in enumerate(sections(body), 1)]
+
+
 class FirstAidDraft(unittest.TestCase):
     """The draft first-aid guide (svesht/content/own/own-first-aid.md), one page per section as make_library renders it.
     Each emergency question must quote its own section's action list, never a side list first (a tourniquet before direct
@@ -230,3 +240,97 @@ class FirstAidDraft(unittest.TestCase):
                         ("Човек получи гърч", "Гърч")):
             for p in choose(q, self.pages):
                 self.assertTrue(p[4].startswith(head), (q, p[4]))
+
+    def test_a_child_who_drank_bleach_gets_the_poisoning_steps(self):
+        picks = choose("Детето изпи белина", self.pages)
+        self.assertTrue(picks and picks[0][4] == "Отравяне", picks)
+        self.assertTrue(render(picks, "Детето изпи белина").startswith(EMERGENCY_FIRST))
+
+
+class PowerCut(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = guide_pages("own-power-cut", "P") + guide_pages("own-first-aid", "F") + guide_pages("own-drinking-water", "W")
+
+    def test_power_out_leads_with_what_to_do(self):
+        self.assertEqual(choose("Какво да правя ако спре токът?", self.pages)[0][4], "Когато токът спре")
+
+    def test_what_to_unplug(self):
+        self.assertEqual(choose("Какво да изключа от контакта при спиране на тока?", self.pages)[0][4], "Когато токът спре")
+
+    def test_generator_safety_quotes_the_carbon_monoxide_steps(self):
+        picks = choose("Как да използвам генератор безопасно?", self.pages)
+        self.assertTrue(picks and any("генератор" in st for st in picks[0][3]), picks)
+
+    def test_bleach_for_water_is_still_the_water_guide(self):
+        self.assertEqual(choose("Колко капки белина се слагат на литър вода?", self.pages)[0][4], "Дезинфекция с белина")
+
+
+class WinterCold(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-winter-cold", "C") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-drinking-water", "W"))
+
+    def test_frostbite_quotes_the_steps_and_says_do_not_rub(self):
+        picks = choose("Измръзнаха ми пръстите", self.pages)
+        self.assertTrue(any("Не разтривайте" in st for p in picks for st in p[3]), picks)
+
+    def test_car_stuck_in_snow(self):
+        self.assertTrue(choose("Колата ни затъна в снега", self.pages)[0][4].startswith("Ако колата ви затъне"))
+
+    def test_car_stuck_in_water_is_not_the_snow_advice(self):
+        self.assertFalse(any("снега" in p[4] for p in choose("Какво да правя, ако колата ми е заседнала във вода?", self.pages)))
+
+    def test_warm_at_home_without_power(self):
+        self.assertTrue(choose("Как да се стоплим у дома, ако токът спре през зимата?", self.pages)[0][4].startswith("Как да се стоплите"))
+
+
+class FoodNoFridge(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-food-no-fridge", "N") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_botulism_is_an_emergency_answered_from_its_section(self):
+        q = "Какви са признаците на ботулизъм?"
+        picks = choose(q, self.pages)
+        self.assertTrue(picks and all(p[4].startswith("Ботулизъм") for p in picks), picks)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+
+    def test_swollen_lid(self):
+        self.assertEqual(choose("Капачката на буркана е издута", self.pages)[0][4], "Консерви и буркани")
+
+    def test_storing_food_without_a_fridge_does_not_quote_fridge_hours(self):
+        for p in choose("Как да съхранявам храна без хладилник?", self.pages):
+            self.assertNotIn("4 часа", " ".join([p[2]] + list(p[3])))
+
+
+class Earthquake(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-earthquake", "E") + guide_pages("own-food-no-fridge", "N")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_trapped_under_rubble_is_not_spoiled_food(self):
+        picks = choose("Затрупан съм под развалини", self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Ако сте затрупани"), picks)
+
+    def test_during_quotes_the_during_steps(self):
+        picks = choose("Какво да правя по време на земетресение?", self.pages)
+        self.assertTrue(any(p[4] == "По време на земетресение" for p in picks), picks)
+
+
+class Flood(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-flood", "L") + guide_pages("own-drinking-water", "W")
+                     + guide_pages("own-earthquake", "E") + guide_pages("own-food-no-fridge", "N"))
+
+    def test_trapped_by_rising_water_gets_roof_and_112(self):
+        picks = choose("Водата наоколо се покачва, не можем да излезем", self.pages)
+        self.assertTrue(any("покрива" in t and "112" in t for p in picks for t in [p[2]] + list(p[3])), picks)
+
+    def test_well_after_flood(self):
+        picks = choose("Мога ли да пия вода от кладенеца след наводнение?", self.pages)
+        self.assertTrue(any("кладенец" in " ".join([p[2]] + list(p[3])) for p in picks), picks)

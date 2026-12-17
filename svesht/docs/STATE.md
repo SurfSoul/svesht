@@ -32,11 +32,12 @@ Done:
 
 ## Next
 
-1. Before release: the pre-release checks for `own-drinking-water` (LICENSING.md section 4).
-2. `own-power-cut` and `own-first-aid` are in the local library since 2026-12-17, unreviewed (D12). Volunteers check them once there is a product.
-3. `own-first-aid` (БЧК first-aid site, МТСП stroke leaflet; ERC 2025 / Resuscitation Council UK 2025 where БЧК is silent) must be read by a doctor or first-aid instructor before any public release; open items in LICENSING.md section 4.
-4. Draft the next own guides from Bulgarian sources (МЗ, НЦОЗА, РЗИ, ГДПБЗН, БЧК): power cuts, cold and warmth, food without a fridge, first aid with 112, earthquakes, floods.
-3. Ask Bulgarian institutions for permission to include their own material (БЧК, ГДПБЗН).
+Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
+
+1. Local library (`~/SveshtData`): seven own guides, all unreviewed (D12, D13): drinking water, power cut, first aid, winter cold, food without a fridge, earthquake, flood. 50-question eval: 25 answered with quotes, 25 refused; emergency checks in `svesht/eval/emergency_checks.txt`.
+2. Before any public release: each guide's open items in LICENSING.md section 4, and a specialist read. First aid must be read by a doctor or first-aid instructor. Volunteers check the guides once there is a product.
+3. Permission letters and the release build/design are handled in other threads.
+4. Next guide topics: wildfire, heat, children's fever and diarrhoea (eval questions still refused).
 
 ## Before the first public release
 
