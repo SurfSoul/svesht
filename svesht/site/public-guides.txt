@@ -1,0 +1,4 @@
+# Guides cleared for PUBLIC release, one id per line. Only the owner adds a line.
+# build_site.py --public builds nothing else; a preview build ignores this file.
+# A guide belongs here once its pre-release checks in svesht/docs/LICENSING.md (section 4) are closed.
+# own-first-aid must first be read by a doctor or a first-aid instructor (D12).

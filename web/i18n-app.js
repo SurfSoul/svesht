@@ -42,7 +42,7 @@
   }
 
   function activate(saved) {
-    selection = saved || 'en';
+    selection = saved || 'bg';   // Svesht: Bulgarian until the person chooses another language
     engine.usePreferredLocales(selection);
     apply();
     document.dispatchEvent(new Event('lastbook:languagechange'));

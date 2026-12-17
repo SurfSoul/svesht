@@ -110,6 +110,10 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `assistant.py` | Quoted answers (`svesht/pipeline/quote.py`, D9): for a question, the best passages of Svesht's pages (sentences, list items, table rows with their header), word for word, each with its page's key. With no model, they are the answer. With a model, they come first and the model's text follows only when the answer check passes it. All of Svesht's pages are scored, not only the search hits, so word forms the keyword search misses ("води") still find their page. `model_status()` adds `quotes: true` when there is no model but Svesht pages exist. | No (depends on D9) |
 | `web/chat.js` | With `quotes` in the status, Chat sends the question even with no model, the status line says „Отговори с цитати от библиотеката — без ИИ модел“, and the "Add the local AI (17 GB)" card is not shown | No |
 | `web/chat.js` | Recognises the three Bulgarian section headings („Няма го в библиотеката:“, „Източниците си противоречат:“, „Мое собствено разсъждение…“) alongside the English ones | Yes |
+| `web/svesht.css`, `web/svesht-Unbounded.woff2`, `web/svesht-GolosText.woff2`, `web/svesht-fonts-OFL.txt`, `web/svesht-icon.svg` | New files: the chosen look (pine green, Unbounded and Golos Text, the pixel star) as an overlay that only sets upstream's CSS tokens for dark and light (2026-12-17) | No |
+| `web/index.html`, `web/setup.html` | Link `svesht.css` after upstream's stylesheets; the star in place of the Lastbook mark; the name „Свещ“ in the title and the three brand labels. Lastbook's name is still in `web/*.js` strings (setup, update) | No |
+| `web/i18n-app.js` | The interface starts in Bulgarian until the person chooses another language (`saved || 'bg'`) | No |
+| `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
 
 Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`).
 

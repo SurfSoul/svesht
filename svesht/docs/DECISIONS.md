@@ -149,3 +149,12 @@ Deyan, 2026-12-17, on a decision card: add the power-cut and first-aid guides to
 
 Deyan asked for more guides and a release as soon as possible. Following his D12 choice ("Yes, both, marked unreviewed"), each new own guide (winter cold, food without a fridge, earthquake, flood) goes into the LOCAL library, unreviewed, once every number in it passes make_library's claims check. Every page starts with „Не е проверен от специалист.“. Each guide's open items stay in LICENSING.md section 4. Deyan can take any of them out by setting its register status back to draft.
 
+
+### D14 (2026-12-17): the first downloadable package is the browser edition; app installers come after
+
+Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
+
+- The first release is the static site built by `svesht/site/build_site.py`, zipped: the own guides, search with word-for-word quotes, 112. It opens in any browser on Windows, macOS, Linux and phones, with no install and no model.
+- The app (the Lastbook fork) is released later with its own installers. It still needs its screens and topics in Bulgarian, Windows and macOS build machines, and signing.
+- The alternative, holding the first release until the app's installers exist, was rejected because it would take weeks.
+- A public release still waits on the owner clearing guides in `svesht/site/public-guides.txt` (D12) and on a place to host the site.

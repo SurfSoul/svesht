@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-15
+Updated: 2026-12-17
 
 ## Where things stand
 
@@ -27,6 +27,9 @@ Done:
 - Five Bulgarian guides (2026-12-16): EPA water disinfection, CDC emergency water supply, FSIS food safety in emergencies, CDC power outage, CDC hypothermia. All five are approved for the local test only. Translated by hand following the prompt and glossary; numcheck passed on all 59 sections; none left in English. Library `~/SveshtData`: 39 section pages, none over the 3200-character page.
 - First Bulgarian guide: EPA emergency water disinfection, in `sources.csv` as approved for the local test only. Its library is `~/SveshtData`, built from the git-ignored `build/` folder.
 
+- Website and browser edition (2026-12-17, `svesht/site/`, see its README): a static site in the chosen pine-green look, built by `build_site.py`. Zipped, it is the first downloadable package: the guides, search with word-for-word quotes (same word handling as Chat's quotes, 112 first for emergencies) and the 112 card, in any browser with no install and no model; 1,5 MB. A preview build marks every page; a release builds only guides listed in `svesht/site/public-guides.txt`, which is empty. Not hosted anywhere and not published.
+- The app has the same look (`web/svesht.css`), the star and the name in its frame, and starts in Bulgarian. Checked in the browser version only (`server.py`), not in the native window. Most of its screens and all of upstream's topic cards are still English and US-centred; the beige ink drawings remain.
+
 ## Next
 
 Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
@@ -35,6 +38,14 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 2. Before any public release: each guide's open items in LICENSING.md section 4, and a specialist read. First aid must be read by a doctor or first-aid instructor. Volunteers check the guides once there is a product.
 3. Permission letters and the release build/design are handled in other threads.
 4. Next guide topics: snake bites and ticks, diarrhoea and rehydration, phones and news without power, toilets without water. Children's fever: no official Bulgarian lay source found yet.
+
+## Before the first public release
+
+1. Deyan clears guides for release in `svesht/site/public-guides.txt` (none yet; first aid needs a doctor or instructor first, D12).
+2. Not blocking: the contact address waits for the domain (Deyan, 2026-12-17); until `svesht/site/site.json` has one, the pages leave the contact lines out.
+3. A place to host the site (a domain is still open below).
+4. The licence of Свещ's own texts (LICENSING.md section 6).
+5. App installers come after: Windows and macOS builds need their own machines and signing; the Linux .deb can be built in a container.
 
 ## Open questions
 

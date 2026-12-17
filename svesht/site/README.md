@@ -1,0 +1,54 @@
+# Свещ: website and browser edition
+
+One static site, built by `build_site.py` (standard library only), in the chosen look: retrofuturist on pine green
+(palette and faces at the top of `src/style.css`). It is both the project's website and, zipped, the first downloadable
+package: guides, search with word-for-word quotes, and 112, in any browser, with no install, no model and no network.
+
+```bash
+python3 svesht/site/build_site.py            # preview: every page says "Предварителна версия за преглед"
+python3 svesht/site/build_site.py --public   # release: only the guides listed in public-guides.txt
+python3 -m unittest svesht/site/test_build_site.py
+```
+
+Output goes to `build/site/` (ignored by git): `online/` is the website with `svesht-<version>.zip` and
+`SHA256SUMS.txt`; `offline/svesht-<version>/` is what the zip holds. The same sources always give the same zip.
+
+## What decides what ships
+
+- A guide is shown only when its row in `svesht/content/sources.csv` is `approved` and every number stands in a verified
+  claim. These are `make_library.py`'s own checks, called from here.
+- A release (`--public`) also needs the guide's id in `public-guides.txt`. The file is empty until the owner clears a
+  guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. While `site.json` has no contact address, the pages leave the contact lines out.
+- The build stops if any page shows 911 or loads anything from the network.
+
+## Telling a genuine copy from an altered one
+
+Anyone can change a copy before passing it on, zipped or installed. Three things answer that:
+
+- The website's „Проверка на файла“ page shows the zip's version, size and SHA-256, with the one command to check it on
+  Windows, macOS and Linux. The same checksum is in `SHA256SUMS.txt`. The same sources always give the same zip, so
+  anyone can also rebuild it from this repository and compare.
+- The offline copy's own page does not show a checksum (a changed copy could change it too). It says that only the
+  official site's copy is genuine, and names the site once `site.json` has `site_url`.
+- A signature, once the owner has a key. The private key stays with the owner and never enters this repository or a
+  build machine. One time: `minisign -G`, then put the public key in `site.json` as `minisign_public_key`. Each release:
+  build with `--public`, run `minisign -Sm build/site/online/SHA256SUMS.txt`, and upload `SHA256SUMS.txt.minisig`
+  beside it. With a key set, the page explains the signature and links that file.
+
+## Files
+
+| Path | What |
+| --- | --- |
+| `site.json` | version, contact address, link to the source code (both empty until they exist) |
+| `public-guides.txt` | ids cleared for public release |
+| `src/pages/` | page templates; `base.html` is the frame |
+| `src/style.css`, `src/search.js` | the look; search (word handling mirrors `svesht/pipeline/quote.py`, data passed in by the build) |
+| `src/fonts/` | Unbounded and Golos Text (SIL OFL 1.1), subset to Latin and Cyrillic from the google/fonts repository |
+| `src/img/retro-poster.jpg` | the owner's poster, byte for byte as he made it; a test checks it ships unchanged |
+
+The app carries the same look through `web/svesht.css` (see `svesht/docs/UPSTREAM.md`).
+
+## Not here yet
+
+Hosting and a domain, the contact address, the licence of Свещ's own texts (LICENSING.md, section 6), Wikipedia, the map,
+and installers for the app itself.
