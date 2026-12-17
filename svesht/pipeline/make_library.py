@@ -39,10 +39,12 @@ import sys
 
 COLLECTION = "Свещ: преведени наръчници"
 EMERGENCY_911 = re.compile(r"(?<!\d)9-?1-?1(?!\d)")
-STYLE = "body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.6 system-ui,sans-serif}" \
-        "blockquote{border-left:4px solid #c80;margin:1rem 0;padding:.5rem 1rem;background:#fff7e6}" \
-        "table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3rem .6rem}" \
-        ".meta{font-size:.9rem;color:#444;border-top:1px solid #ccc;margin-top:2rem;padding-top:1rem}"
+# the chosen look (pine green; no white sheet, no beige notice), so a page reads as part of the app and of the site
+STYLE = "body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.6 system-ui,sans-serif;background:#062B30;color:#ECFAF7}" \
+        "h1,h2,h3{color:#FFD75E;line-height:1.25}a{color:#3DDBB4}strong{color:#fff}" \
+        "blockquote{border-left:4px solid #FF5A3C;margin:1rem 0;padding:.5rem 1rem;background:#0B3C43;border-radius:0 .6rem .6rem 0}" \
+        "table{border-collapse:collapse}td,th{border:1px solid #2F7078;padding:.3rem .6rem}th{background:#0B3C43}" \
+        ".meta{font-size:.9rem;color:#8FC2BE;border-top:1px solid #2F7078;margin-top:2rem;padding-top:1rem}"
 
 
 def front_matter(text):
@@ -367,6 +369,8 @@ def main():
         extra = meta.get("notice", "").strip()   # a guide's own extra warning, on every page (first aid: not a substitute for training)
         notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.",
                                    extra=" " + extra if extra else "")
+        # no address yet (owner, 2026-12-17): leave the invitation out rather than show the [ИМЕЙЛ] placeholder to a reader
+        notice = "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact

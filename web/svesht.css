@@ -32,3 +32,18 @@ html[data-theme="light"],html.plat-win[data-theme="light"],html.plat-mac.in-app[
 /* the wordmark, as on the website */
 .side-brand span,.brand span,.capband span{font-family:var(--display);font-weight:900;letter-spacing:.04em;text-transform:lowercase}
 h1{letter-spacing:-.01em}
+
+/* The Mac window draws the sidebar with the system's own material, which follows the Mac's appearance, not the one chosen
+   here: a light grey panel under light text. Свещ paints the sidebar itself, so it is pine green on every system. */
+html.plat-mac.in-app:not(.side-off),html.plat-mac.in-app:not(.side-off) body{background:var(--bg)}
+html.plat-mac.in-app:not(.side-off) .side{background:var(--side-bg);box-shadow:0 0 0 1px var(--side-line)}
+.side-ok{color:var(--ink2)}
+/* Свещ's own pages (svesht.js): the star in place of upstream's icons and ink drawings */
+.sv-star{width:26px;height:26px;stroke:none}
+.sv-tile{background:var(--paper);border-color:var(--line);color:#FFD75E}
+.sv-guides .need:nth-child(4n+1) .ico{color:#FF5A3C}.sv-guides .need:nth-child(4n+2) .ico{color:#FFD75E}.sv-guides .need:nth-child(4n+3) .ico{color:#3DDBB4}.sv-guides .need:nth-child(4n) .ico{color:#B9A5FF}
+.sv-guides .need .ico{background:transparent}
+.sv-112{display:flex;align-items:center;gap:20px;margin:24px 0;padding:16px 24px;border-radius:24px;background:#FFD75E;color:#062B30;font-size:16px;line-height:1.45}
+.sv-112 b{font:900 44px/1 var(--display)}
+html.svesht .ask-hero .ink-art{display:none}
+html.svesht .hero h1,html.svesht .ask-hero h1{font-family:var(--display);font-weight:900}

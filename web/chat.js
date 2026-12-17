@@ -238,6 +238,8 @@ const Chat = (() => {
     wire(log);
   }
   function homeMore() {
+    const own = window.Svesht && Svesht.chatHome();   // Svesht: questions its own guides answer (svesht.js)
+    if (typeof own === 'string') return own;
     const q = Object.fromEntries(STARTERS), title = id => esc(SHORT[id] || id);
     return `<p class="ask-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.6"/></svg>Runs on this computer. Nothing you ask leaves it.</p>
       <h2 class="ask-h">Start with what matters</h2>
