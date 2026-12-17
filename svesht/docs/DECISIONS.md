@@ -145,3 +145,7 @@ Deyan, 2026-12-17, on a decision card: add the power-cut and first-aid guides to
 - Every own-guide page invites readers to report errors or help check it, with a placeholder address `[ИМЕЙЛ]` to be replaced by the project site's contact. Nothing calls the network.
 - First aid must not be released publicly before a qualified person (doctor or first-aid instructor) has read it.
 
+### D13 (2026-12-17): new own guides follow D12
+
+Deyan asked for more guides and a release as soon as possible. Following his D12 choice ("Yes, both, marked unreviewed"), each new own guide (winter cold, food without a fridge, earthquake, flood) goes into the LOCAL library, unreviewed, once every number in it passes make_library's claims check. Every page starts with „Не е проверен от специалист.“. Each guide's open items stay in LICENSING.md section 4. Deyan can take any of them out by setting its register status back to draft.
+

@@ -264,3 +264,23 @@ class PowerCut(unittest.TestCase):
 
     def test_bleach_for_water_is_still_the_water_guide(self):
         self.assertEqual(choose("Колко капки белина се слагат на литър вода?", self.pages)[0][4], "Дезинфекция с белина")
+
+
+class WinterCold(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-winter-cold", "C") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-drinking-water", "W"))
+
+    def test_frostbite_quotes_the_steps_and_says_do_not_rub(self):
+        picks = choose("Измръзнаха ми пръстите", self.pages)
+        self.assertTrue(any("Не разтривайте" in st for p in picks for st in p[3]), picks)
+
+    def test_car_stuck_in_snow(self):
+        self.assertTrue(choose("Колата ни затъна в снега", self.pages)[0][4].startswith("Ако колата ви затъне"))
+
+    def test_car_stuck_in_water_is_not_the_snow_advice(self):
+        self.assertFalse(any("снега" in p[4] for p in choose("Какво да правя, ако колата ми е заседнала във вода?", self.pages)))
+
+    def test_warm_at_home_without_power(self):
+        self.assertTrue(choose("Как да се стоплим у дома, ако токът спре през зимата?", self.pages)[0][4].startswith("Как да се стоплите"))

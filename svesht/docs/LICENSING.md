@@ -52,6 +52,11 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - confirm the UK pages it relies on (Food Standards Scotland, NHS, Scottish Fire and Rescue) are under the Open Government Licence; we use facts only, in our own words
   - find the МЗ original of the 2025 post-flood advice (now read through a news site) and read the ЕРМ Запад outage page in full (now a search excerpt)
   - a specialist review, then fill `reviewed_by`
+- [ ] Own guide `own-winter-cold` (LOCAL library, unreviewed, D13). Before any public release:
+  - frostbite: БЧК's winter page says rub gently; БЧК's first-aid site and NHS say do not rub. The guide says do not rub
+  - severe hypothermia: БЧК allows a hot-water bottle or warm stones (not on the skin); NHS says no hot-water bottles. Left out
+  - 18 °C at home and the at-risk groups come from NHS only; no Bulgarian source found
+  - a specialist review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

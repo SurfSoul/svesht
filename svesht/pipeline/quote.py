@@ -34,7 +34,7 @@ STOP = set('а аз ако би бе в във го да дали до е за �
            'дам правя направя слагат слагам сложа нужно време много малко когато където тогава след преди само още вече '
            'имам нямам има няма моят мой моя някой някого някоя нещо през без себе свой своя искам ако издържа издържи трае '
            'получи получил получила получих стана случи случило използвам използва използваме '
-           'ръка ръката ръце ръцете пръст пръста пръстът '   # „Изгорих си ръката“ is about the burn, not the hand
+           'ръка ръката ръце ръцете пръст пръста пръстът пръсти пръстите '   # „Изгорих си ръката“ is about the burn, not the hand
            'a an and are can do does for how i in is it many much of on the to what when which with'.split())
 # Words common to many guides whatever the question ("използвайте", "безопасно", "спешни случаи"): half a point each, so
 # two of them alone do not make a passage relevant.
