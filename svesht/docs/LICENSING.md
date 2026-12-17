@@ -97,6 +97,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] Own guide `own-diarrhoea` (LOCAL library, unreviewed, D13). Medical: a doctor must read it before any public release.
   - no home rehydration recipe on purpose: БЧК's recipe (½ teaspoon baking soda "и соли", 3 tablespoons sugar per litre) is unclear and in spoons, not metric; the guide sends readers to pharmacy sachets used as labelled
   - the signs of dehydration, the "call 112" signs and the advice for children (no juice, do not dilute formula) come from the NHS; no Bulgarian official lay page found
+- [ ] Own guide `own-phone-news` (LOCAL library, unreviewed, D13). Sources Bulgarian (МВР, Directorate 112, ГДПБЗН, СДПБЗН, БЧК), plus the NHS carbon monoxide line.
+  - whether 112 works without a SIM card or credit: no Bulgarian official source found; left out
+  - saving phone battery and SMS versus calls: no official source found; left out. bg-alert.bg could not be read (site refused the fetch); the BG-ALERT facts come from ГДПБЗН and an МВР news item
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

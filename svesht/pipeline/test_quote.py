@@ -417,3 +417,20 @@ class Diarrhoea(unittest.TestCase):
         text = " ".join(t for p in picks for t in [p[2]] + list(p[3]))
         self.assertIn("указанията на опаковката", text)
         self.assertNotIn("лъжиц", text)
+
+
+class PhoneNews(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-phone-news", "T") + guide_pages("own-emergency-kit", "K")
+                     + guide_pages("own-power-cut", "P") + guide_pages("own-flood", "L"))
+
+    def test_bg_alert(self):
+        self.assertTrue(choose("Какво е BG-ALERT?", self.pages)[0][4].startswith("Как ще разберете за опасност"))
+
+    def test_112_is_not_for_power_cuts(self):
+        picks = choose("Мога ли да звъня на 112 за спрян ток?", self.pages)
+        self.assertTrue(any("не е телефон за информация" in st for p in picks for st in p[3]), picks)
+
+    def test_storing_food_without_a_fridge_leads_with_supplies(self):
+        self.assertEqual(choose("Как да съхранявам храна без хладилник?", self.pages)[0][4], "Запаси вкъщи")
