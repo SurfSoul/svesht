@@ -17,6 +17,8 @@ standard library. Map data © OpenStreetMap contributors, ODbL 1.0; the credit g
 """
 import argparse
 import json
+import os
+import shutil
 import sqlite3
 import sys
 import time
@@ -212,6 +214,11 @@ def build_places(national, dest, places):
         db.execute("INSERT INTO place_fts(place_fts) VALUES ('rebuild')")
 
 
+def install_member(name):
+    """The files this script owns in derived/geo; SQLite side files and anything else there are not the map set's."""
+    return name in ("national.sqlite", "places.sqlite", "map.sqlite", "national-status.json", "socal-cells.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pbf", type=Path, help="the Bulgaria .osm.pbf extract")
@@ -222,21 +229,30 @@ def main():
         sys.exit(f"{args.pbf}: no such file")
     geo = args.data / "derived" / "geo"
     geo.mkdir(parents=True, exist_ok=True)
-    for name in ("national.sqlite", "places.sqlite", "map.sqlite"):
-        (geo / name).unlink(missing_ok=True)
+    # Build beside the live files and swap in only a finished map: a run that is stopped or fails (no pyosmium, a bad
+    # extract, Ctrl-C) must leave the map the app already shows as it was. The first version deleted it up front.
+    work = geo / ".building"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir()
     source = f"OpenStreetMap via Geofabrik, {args.pbf.name}"
-    with closing(sqlite3.connect(geo / "national.sqlite")) as national:
-        features, places, meta = build(args.pbf, national, args.as_of, source)
-        layers = {r[0] for r in national.execute("SELECT DISTINCT layer FROM feat")}
-        if not {"road", "bldg", "place"} <= layers or not national.execute("SELECT 1 FROM poi LIMIT 1").fetchone():
-            sys.exit("the extract lacks roads, buildings, places or help points")
-        build_places(national, geo / "places.sqlite", places)
-    with closing(sqlite3.connect(geo / "map.sqlite")) as empty, empty:   # tiles need the base schema beside the national layer
-        empty.executescript(bm.MAP_SCHEMA)
-        empty.executemany("INSERT INTO meta VALUES (?,?)", meta.items())
-    (geo / "national-status.json").write_text(json.dumps({"state": "complete", "stage": "ready", "features": features}))
-    (geo / "socal-cells.json").write_text("[]")
-    files = {p.relative_to(args.data).as_posix(): p.stat().st_size for p in sorted(geo.iterdir()) if p.is_file()}
+    try:
+        with closing(sqlite3.connect(work / "national.sqlite")) as national:
+            features, places, meta = build(args.pbf, national, args.as_of, source)
+            layers = {r[0] for r in national.execute("SELECT DISTINCT layer FROM feat")}
+            if not {"road", "bldg", "place"} <= layers or not national.execute("SELECT 1 FROM poi LIMIT 1").fetchone():
+                sys.exit("the extract lacks roads, buildings, places or help points; the map already in the folder is untouched")
+            build_places(national, work / "places.sqlite", places)
+        with closing(sqlite3.connect(work / "map.sqlite")) as empty, empty:   # tiles need the base schema beside the national layer
+            empty.executescript(bm.MAP_SCHEMA)
+            empty.executemany("INSERT INTO meta VALUES (?,?)", meta.items())
+        (work / "national-status.json").write_text(json.dumps({"state": "complete", "stage": "ready", "features": features}))
+        (work / "socal-cells.json").write_text("[]")
+        for f in sorted(work.iterdir()):   # national.sqlite, the big one the app reads most, goes in the middle of a quick run of renames
+            os.replace(f, geo / f.name)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    shutil.rmtree(geo / "tilecache", ignore_errors=True)   # tiles the app drew from the map before this one
+    files = {p.relative_to(args.data).as_posix(): p.stat().st_size for p in sorted(geo.iterdir()) if p.is_file() and install_member(p.name)}
     info = {"name": "eu-bg", "title": "България", "country": "BG", "bounds": BOX, "credit": CREDIT, "data_as_of": args.as_of,
             "files": files, "bytes": sum(files.values())}
     (args.data / "map-set.json").write_text(json.dumps(info, ensure_ascii=False) + "\n", encoding="utf-8")
