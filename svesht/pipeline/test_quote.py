@@ -405,3 +405,15 @@ class Bites(unittest.TestCase):
 
     def test_tick_removal(self):
         self.assertTrue(choose("Как се вади кърлеж?", self.pages)[0][4].startswith("Кърлеж: как да го извадите"))
+
+
+class Diarrhoea(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = guide_pages("own-diarrhoea", "D") + guide_pages("own-food-no-fridge", "N") + guide_pages("own-heat", "H")
+
+    def test_rehydration_points_to_the_pharmacy_label_not_a_home_recipe(self):
+        picks = choose("Как се приготвя разтвор при диария и обезводняване?", self.pages)
+        text = " ".join(t for p in picks for t in [p[2]] + list(p[3]))
+        self.assertIn("указанията на опаковката", text)
+        self.assertNotIn("лъжиц", text)

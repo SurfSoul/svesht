@@ -94,6 +94,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - washing an animal bite for 15 minutes comes from WHO; no Bulgarian official page found. Bulgaria has declared itself free of rabies in animals (WHO page); the guide still sends every bite to a doctor
   - tick diseases come from a Burgas municipality page citing РЗИ Бургас (2018); ask НЦЗПБ or an РЗИ to confirm. "Fever with bleeding after a tick bite: call 112" is our rule for CCHF
   - ice wrapped in a cloth, and "see a doctor the same day" after a bite, are our readings
+- [ ] Own guide `own-diarrhoea` (LOCAL library, unreviewed, D13). Medical: a doctor must read it before any public release.
+  - no home rehydration recipe on purpose: БЧК's recipe (½ teaspoon baking soda "и соли", 3 tablespoons sugar per litre) is unclear and in spoons, not metric; the guide sends readers to pharmacy sachets used as labelled
+  - the signs of dehydration, the "call 112" signs and the advice for children (no juice, do not dilute formula) come from the NHS; no Bulgarian official lay page found
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
