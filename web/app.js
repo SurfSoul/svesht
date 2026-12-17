@@ -162,7 +162,7 @@ const learnTopics = () => LEARN_ORDER.map(topicById).filter(Boolean).concat((TOP
 /* ------------------------------------------------------------ helpers -- */
 const fmtDur = s => { if (!s) return ''; s = Math.round(s); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s` };
 const clock = s => { s = Math.max(0, Math.round(s || 0)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0') };
-const here = () => location.hash || '#/videos';
+const here = () => location.hash || '#/guides';   // Svesht: the guides are the first page; this library may hold no videos
 const fromQ = () => 'from=' + encodeURIComponent(here());
 const pageImg = (id, p, w) => `/api/page/${encodeURIComponent(id)}/${p || 1}.png?w=${w}`;
 const hostOf = u => { try { return new URL(u).host } catch { return u } };   // a web address shown as its site only
@@ -304,7 +304,7 @@ function parse() {
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(qs || '') };
 }
 // The sidebar row each page belongs to. Reading pages stay under Library, articles under Encyclopedias; search results select no row.
-const NAV_OF = { '': 'videos', guides: 'guides', t: 'guides', ask: 'ask', videos: 'videos', watch: 'videos', map: 'map', library: 'library', learn: 'library', browse: 'library', shelf: 'library', collection: 'library', read: 'library', wiki: 'encyclopedias', search: '', saved: 'saved', 'not-found': 'library', encyclopedias: 'encyclopedias', prepare: 'prepare', about: 'about', contribute: 'contribute' };
+const NAV_OF = { '': 'guides', guides: 'guides', t: 'guides', ask: 'ask', videos: 'videos', watch: 'videos', map: 'map', library: 'library', learn: 'library', browse: 'library', shelf: 'library', collection: 'library', read: 'library', wiki: 'encyclopedias', search: '', saved: 'saved', 'not-found': 'library', encyclopedias: 'encyclopedias', prepare: 'prepare', about: 'about', contribute: 'contribute' };
 let routeSeq = 0, leaving = null;  // routeSeq: the newest route; a slower earlier one stops when it sees it has been passed. leaving: cleanup hook for the current view (player, chat stream…)
 const stale = me => me !== routeSeq;   // a view captures `const me = routeSeq` when it starts and asks stale(me) after each wait, before it touches the page
 async function route() {
@@ -327,7 +327,8 @@ async function route() {
   try { sessionStorage.setItem('sg.scroll', JSON.stringify(scrolls)) } catch { }
   current = h;
   const y = typeof at === 'number' ? scrolls[h] : null;   // read now: while the page is rebuilt it scrolls (shorter, then taller), and those scrolls are recorded too
-  const v = parts[0] || 'videos';
+  const v = parts[0] || 'guides';   // Svesht: as here()
+  if (window.Svesht && (await Svesht.closed(v)) === true) { if (seq === routeSeq) location.replace('#/guides'); return }   // Svesht: upstream's US pages (map, topic routes, videos) are not part of this library
   document.body.className = v ? 'v-' + v : 'home';
   const showUpdate = v === 'about' && q.has('updates') && !$('#sideUpdate').hidden;
   const nav = showUpdate ? 'update' : v === 'read' && (q.get('from') || '').startsWith('#/about') ? 'about' : NAV_OF[v] || '';
@@ -509,6 +510,7 @@ function searchBox(id, value, placeholder, buttonLabel) {
 
 /* --------------------------------------------------------------- home -- */
 async function home() {
+  if (window.Svesht && (await Svesht.home({ main, api, setTitle, stale: (me => () => stale(me))(routeSeq) })) === true) return;   // Svesht: its own guides, in Bulgarian (svesht.js)
   setTitle('');
   const tile = t => `<a class="need" href="#/t/${t.id}" ${tcStyle(t.id)}><span class="ico">${ico(t.id)}</span><b>${esc(SHORT[t.id] || t.title)}</b><small>${esc(t.short || '')}</small></a>`;
   const me = routeSeq, cont = await continueItems();
@@ -1575,6 +1577,7 @@ function contributePage() {
 }
 
 async function about(showUpdate) {
+  if (!showUpdate && window.Svesht && (await Svesht.about({ main, api, setTitle, stale: (me => () => stale(me))(routeSeq) })) === true) return;   // Svesht: what this library is (svesht.js)
   setTitle('About this library');
   let dl = {}, st = {};
   LIB = null;   // About shows the counts as they are now

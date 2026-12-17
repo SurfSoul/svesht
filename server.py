@@ -1997,7 +1997,7 @@ class Handler(library.Handler):
             except library.CLIENT_GONE:
                 gone[0] = True  # the person pressed Stop or left; stop calling the model
         st = assistant.model_status()
-        if not st['online']:
+        if not st['online'] and not st.get('quotes'):   # Svesht: with no model, Chat still answers in quotes from the library
             emit({'type': 'error', 'error': 'model_unavailable', 'text': 'The local assistant model is not running right now.'})
             return
         try:
