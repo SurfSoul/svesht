@@ -190,6 +190,16 @@ if __name__ == "__main__":
     unittest.main()
 
 
+def guide_pages(stem, key):
+    """An own guide, one page per section as make_library renders it."""
+    from make_library import front_matter, markdown_to_html, sections
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "own", stem + ".md")
+    with open(path, encoding="utf-8") as f:
+        _, body = front_matter(f.read())
+    return [(f"{key}{n}", f"<html><head><title>{head}</title></head><body>{markdown_to_html(md)}</body></html>")
+            for n, (head, md) in enumerate(sections(body), 1)]
+
+
 class FirstAidDraft(unittest.TestCase):
     """The draft first-aid guide (svesht/content/own/own-first-aid.md), one page per section as make_library renders it.
     Each emergency question must quote its own section's action list, never a side list first (a tourniquet before direct
@@ -230,3 +240,27 @@ class FirstAidDraft(unittest.TestCase):
                         ("Човек получи гърч", "Гърч")):
             for p in choose(q, self.pages):
                 self.assertTrue(p[4].startswith(head), (q, p[4]))
+
+    def test_a_child_who_drank_bleach_gets_the_poisoning_steps(self):
+        picks = choose("Детето изпи белина", self.pages)
+        self.assertTrue(picks and picks[0][4] == "Отравяне", picks)
+        self.assertTrue(render(picks, "Детето изпи белина").startswith(EMERGENCY_FIRST))
+
+
+class PowerCut(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = guide_pages("own-power-cut", "P") + guide_pages("own-first-aid", "F") + guide_pages("own-drinking-water", "W")
+
+    def test_power_out_leads_with_what_to_do(self):
+        self.assertEqual(choose("Какво да правя ако спре токът?", self.pages)[0][4], "Когато токът спре")
+
+    def test_what_to_unplug(self):
+        self.assertEqual(choose("Какво да изключа от контакта при спиране на тока?", self.pages)[0][4], "Когато токът спре")
+
+    def test_generator_safety_quotes_the_carbon_monoxide_steps(self):
+        picks = choose("Как да използвам генератор безопасно?", self.pages)
+        self.assertTrue(picks and any("генератор" in st for st in picks[0][3]), picks)
+
+    def test_bleach_for_water_is_still_the_water_guide(self):
+        self.assertEqual(choose("Колко капки белина се слагат на литър вода?", self.pages)[0][4], "Дезинфекция с белина")
