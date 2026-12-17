@@ -47,3 +47,6 @@ html.plat-mac.in-app:not(.side-off) .side{background:var(--side-bg);box-shadow:0
 .sv-112 b{font:900 44px/1 var(--display)}
 html.svesht .ask-hero .ink-art{display:none}
 html.svesht .hero h1,html.svesht .ask-hero h1{font-family:var(--display);font-weight:900}
+
+/* the map's „whole map“ button holds a Bulgarian word, longer than upstream's „All“ */
+html.svesht #map-us{font-size:11px;letter-spacing:0}

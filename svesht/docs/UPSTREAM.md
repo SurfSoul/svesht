@@ -78,6 +78,7 @@ Data folder layout (from `pack-spec.json`): `library-data/{catalog.json, search.
 - Publishing a country is opt-in through `packaging/country-publication.json`, which is empty: `packaging/state_maps.py` refuses a country whose set lacks detailed roads, help and water points, terrain, buildings, crops or place names, and those detail layers are US-only today.
 - Address indexes are US-only.
 - How the map is put together: `docs/MAPS.md`.
+- Свещ's own map of Bulgaria: `svesht/pipeline/build_map_bg.py <bulgaria.osm.pbf> --data <data folder> --as-of <date>` reads the raw Geofabrik extract with pyosmium and writes the region files the server already reads (`derived/geo/national.sqlite`, `places.sqlite`, an empty `map.sqlite`, `map-set.json`), using upstream's own packing and schema from `tools/build_map.py`. About 2.5 minutes and 480 MB for the 16 Dec 2026 extract. Upstream's builders need Geofabrik's GeoPackage instead. The map's Bulgarian wording is in `web/svesht.js`.
 
 ## Network and trust
 
@@ -117,6 +118,9 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `web/app.js` | The first page is `#/guides`, not `#/videos` (`here()`, `route()`, `NAV_OF`). Three one-line hooks into `svesht.js`: `route()` sends closed pages (upstream's US topic routes, the map with no map set, videos with no videos) to the guides; `home()` and `about()` hand over to Свещ's own Bulgarian pages. Each hook acts only on a strict `true`, so upstream's test stand-ins pass through | No |
 | `web/chat.js` | `homeMore()` shows Свещ's own Bulgarian starter questions when `svesht.js` gives them | No |
 | `server.py` | `/api/chat` answers with quotes when there is no model (`not st['online'] and not st.get('quotes')`); before, the no-model app refused the question although quote mode needs no model | No |
+| `server.py` | `map_info()`: a region map built straight into the data folder (no `pack.json`) reports its own layers, bounds and dataset list from the `datasets` row of its `meta` table, so the map opens on its own area and lists no US data | Yes |
+| `web/map.js` | Distances and the scale bar are metric only (м, км; no feet or miles); the place finder's zoom also knows the Bulgarian kind names (град, село, квартал, махала) | No (upstream would want a per-locale unit) |
+| `translations/desktop/bg.json`, `web/i18n-locales.js` | The name Свещ in place of Lastbook in the Bulgarian messages; regenerated | No |
 | `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
 
 Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`).

@@ -1660,6 +1660,12 @@ def map_info():
     if pack:
         extra.update(map_contents())
         geo = pack_datasets(extra)
+    elif meta.get('datasets'):   # Svesht: a region map built straight into the data folder (svesht/pipeline/build_map_bg.py) says what it holds itself, so the map opens on its own area and lists no US data
+        extra.update(map_contents())
+        try:
+            geo = json.loads(meta['datasets'])
+        except ValueError:
+            geo = []
     return {**extra, 'meta': meta, 'datasets': geo, 'national': {k: v for k, v in national_status().items() if k not in ('source', 'database')}, 'version': data_version(), 'aerial_detail': detail, 'aerial_rev': rev, 'terrain_circle': tdetail}
 
 
