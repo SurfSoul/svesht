@@ -15,6 +15,7 @@ Versions are the pins in `packaging/requirements*.txt`, `packaging/llm/*.sh`, `p
 | Component | Version | Licence | Source | Checked |
 |---|---|---|---|---|
 | Nunito (`web/Nunito-Variable.woff2`, the Ask page's headings; the same file as `website-next/fonts/`), copied into the app with `web/` | variable, as in `website-next/fonts/` | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito | Checked: `web/Nunito-OFL.txt` |
+| Unbounded and Golos Text (`web/svesht-Unbounded.woff2`, `web/svesht-GolosText.woff2`, Свещ's faces; the same files as `svesht/site/src/fonts/`), copied into the app with `web/` | variable, subset to Latin and Cyrillic from the google/fonts repository on 2026-12-17 | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded and https://github.com/googlefonts/golos-text | Checked: `web/svesht-fonts-OFL.txt` |
 | pypdfium2 (Mac source fallback and app bundle) | 5.15.2 | Apache-2.0 or BSD-3-Clause. Data files CC-BY-4.0 | https://github.com/pypdfium2-team/pypdfium2/releases/tag/5.15.2 | Checked: `engine/vendor-macos/pypdfium2-5.15.2.dist-info/licenses/` |
 | PDFium and its bundled libraries (Mac) | 159.0.8149.0 | BSD-3-Clause (The PDFium Authors). Each bundled library has its own licence | https://pdfium.googlesource.com/pdfium | Checked: `engine/vendor-macos/pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/` |
 

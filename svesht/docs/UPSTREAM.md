@@ -113,6 +113,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `web/svesht.css`, `web/svesht-Unbounded.woff2`, `web/svesht-GolosText.woff2`, `web/svesht-fonts-OFL.txt`, `web/svesht-icon.svg` | New files: the chosen look (pine green, Unbounded and Golos Text, the pixel star) as an overlay that only sets upstream's CSS tokens for dark and light (2026-12-17) | No |
 | `web/index.html`, `web/setup.html` | Link `svesht.css` after upstream's stylesheets; the star in place of the Lastbook mark; the name „Свещ“ in the title and the three brand labels. Lastbook's name is still in `web/*.js` strings (setup, update) | No |
 | `web/i18n-app.js` | The interface starts in Bulgarian until the person chooses another language (`saved || 'bg'`) | No |
+| `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
 
 Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`).
 
