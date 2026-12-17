@@ -81,6 +81,12 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - a car caught in a wildfire and returning home after one are not covered: no Bulgarian source found
   - the fire-season ban (until November, 100 m) is from a 2019 ИАГ news item; check the current Forests Act wording
   - a specialist (fire service) review, then fill `reviewed_by`
+- [ ] Own guide `own-heat` (LOCAL library, unreviewed, D13). Before any public release:
+  - heat stroke: РЗИ Кюстендил gives cold sweetened drinks; the guide gives none (the person may be confused); the doctor decides
+  - hottest hours: МЗ says 12-16 h, NHS 11-15 h; the guide follows МЗ
+  - НИМХ heat warning codes are not explained: only an НЦОЗА interview gives figures; read НИМХ's own page first
+  - the first-aid steps for heat exhaustion and heat stroke come from NHS; РЗИ and БЧК say similar things
+  - a specialist review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides

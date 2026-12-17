@@ -96,6 +96,7 @@ def emergency(question):
         if any(re.search(r'(?<![^\W\d_])' + re.escape(t), q) for t in triggers):
             return name, topics
     return None
+MEDICINE = re.compile(r'(какво|какви|кое|кои)\s+лекарств\w*\s+(да|за)|каква\s+доза|колко\s+(таблетки|хапчета|мг)', re.I)
 HOW = re.compile(r'\s*(как да|как се|как мога|какво да (правя|направя|има|сложа|взема|имам)|какво трябва да|какви запаси|how (do|to|can|should)|what (do|should))\b', re.I)
 
 
@@ -260,8 +261,8 @@ def choose(question, pages, top=3):
     question. Then "how do I" questions prefer whole procedures and steps, "how much/long" questions an amount, and a table
     row the amount of water asked about: those only order the passages that already qualify."""
     q = words(question)
-    if not q:
-        return []
+    if not q or MEDICINE.search(question):
+        return []   # which medicine or dose to take is for a doctor; Svesht quotes no answer to it
     urgent = emergency(question)
     extra = set().union(*(ALSO.get(w, set()) for w in q)) - q
     how = bool(HOW.match(question))

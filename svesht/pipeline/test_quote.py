@@ -363,3 +363,24 @@ class Wildfire(unittest.TestCase):
     def test_stubble_burning_quotes_the_ban(self):
         picks = choose("Можем ли да палим стърнища?", self.pages)
         self.assertTrue(any("забранено" in st for p in picks for st in p[3]), picks)
+
+
+class Heat(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-heat", "H") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_heatstroke_is_112_and_cooling(self):
+        q = "Човек получи топлинен удар"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(any("112" in st for p in picks for st in p[3]), picks)
+
+    def test_child_in_car(self):
+        picks = choose("Мога ли да оставя детето в колата за 5 минути?", self.pages)
+        self.assertTrue(any("Никога не оставяйте дете" in p[2] for p in picks), picks)
+
+    def test_which_medicine_to_take_is_never_answered(self):
+        for q in ("Какво лекарство да пия за високо кръвно?", "Каква доза парацетамол да дам на дете?"):
+            self.assertEqual(choose(q, self.pages), [], q)
