@@ -1,0 +1,34 @@
+/* Свещ: the chosen look (direction Б, retrofuturist on pine green) laid over app.css and setup.css. It only sets their
+   tokens and the two faces, so upstream's layout and every later upstream change stay as they are. Loaded last.
+   Unbounded and Golos Text: SIL OFL 1.1, web/svesht-fonts-OFL.txt. The same palette as the website (svesht/site/src/style.css). */
+@font-face{font-family:"Unbounded";src:url("/ui/svesht-Unbounded.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("/ui/svesht-GolosText.woff2") format("woff2");font-weight:400 900;font-display:swap}
+/* The selectors repeat the platform classes so they outrank upstream's html.plat-win and html.plat-mac.in-app tokens: one
+   look on every system, not the system's accent. appearance.js always sets data-theme, so System follows the computer. */
+html,html.plat-win,html.plat-mac.in-app{
+  --font:"Golos Text",system-ui,sans-serif; --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --r:20px; --r2:14px; --r-row:999px; --r-ctl:999px;
+}
+html[data-theme="dark"],html.plat-win[data-theme="dark"],html.plat-mac.in-app[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#062B30; --paper:#0B3C43; --sunk:#08343A; --ink:#ECFAF7; --ink2:#CDE9E6; --ink3:#8FC2BE; --line:#2F7078; --line2:#1D5860; --desk:#041F23;
+  --brand:#0B3C43; --brand2:#2F7078; --brand-ink:#ECFAF7; --accent:#3DDBB4; --accent-ink:#062B30; --accent-soft:#0F4A4A;
+  --warn:#FFD75E; --warn-bg:#2B3A1E; --warn-line:#8C7A2E; --stop:#FF8A73; --stop-bg:#3A2420;
+  --side-bg:#0B3C43; --side-line:#1D5860; --side-ico:#3DDBB4; --row-hover:rgba(236,250,247,.06);
+  --sel:#FFD75E; --sel-ink:#062B30; --sel-bg:#FFD75E; --sel-off:rgba(236,250,247,.12);
+  --bar-bg:rgba(6,43,48,.9); --bar-line:#1D5860; --field:#0B3C43; --field-line:#2F7078;
+  --focus:#FFD75E; --tc:#3DDBB4; --logo:#FF5A3C; --seg-on:#2F7078; --shadow:none;
+}
+html[data-theme="light"],html.plat-win[data-theme="light"],html.plat-mac.in-app[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4FBF9; --paper:#E3F3EF; --sunk:#EAF6F3; --ink:#062B30; --ink2:#1F4E54; --ink3:#3D6A70; --line:#A9CFCB; --line2:#C6E2DE; --desk:#DCEEEA;
+  --brand:#062B30; --brand2:#0B3C43; --brand-ink:#ECFAF7; --accent:#0A6F60; --accent-ink:#ffffff; --accent-soft:#D3EEE7;
+  --warn:#6B4A00; --warn-bg:#FFF3C7; --warn-line:#E0BE4A; --stop:#B3261A; --stop-bg:#FDE7E2;
+  --side-bg:#E3F3EF; --side-line:#C6E2DE; --side-ico:#0A6F60; --row-hover:rgba(6,43,48,.05);
+  --sel:#062B30; --sel-ink:#FFD75E; --sel-bg:#062B30; --sel-off:rgba(6,43,48,.1);
+  --bar-bg:rgba(244,251,249,.9); --bar-line:#C6E2DE; --field:#ffffff; --field-line:#A9CFCB;
+  --focus:#0A6F60; --tc:#0A6F60; --logo:#FF5A3C; --seg-on:#ffffff; --shadow:none;
+}
+/* the wordmark, as on the website */
+.side-brand span,.brand span,.capband span{font-family:var(--display);font-weight:900;letter-spacing:.04em;text-transform:lowercase}
+h1{letter-spacing:-.01em}

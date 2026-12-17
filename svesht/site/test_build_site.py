@@ -1,0 +1,104 @@
+"""python3 -m unittest svesht/site/test_build_site.py"""
+import hashlib
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BUILD = [sys.executable, str(HERE / "build_site.py")]
+
+
+def build(out, *more):
+    return subprocess.run(BUILD + ["--out", str(out), *more], capture_output=True, text=True)
+
+
+class Preview(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        run = build(cls.out)
+        assert run.returncode == 0, run.stderr
+        cls.zip = next((cls.out / "online").glob("svesht-*.zip"))
+        cls.pages = sorted((cls.out / "online").rglob("*.html"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_only_112(self):
+        for page in self.pages:
+            seen = re.sub(r"<[^>]+>", " ", page.read_text(encoding="utf-8"))
+            self.assertNotRegex(seen, r"(?<!\d)9-?1-?1(?!\d)", page.name)
+        self.assertIn("112", (self.out / "online" / "index.html").read_text(encoding="utf-8"))
+
+    def test_nothing_loads_from_the_network(self):
+        for path in list(self.pages) + sorted((self.out / "online").rglob("*.css")) + sorted((self.out / "online").rglob("*.js")):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r'<(?:link|script|img|source|iframe)\b[^>]*\b(?:src|href)="(?:https?:)?//', path.name)
+            self.assertNotRegex(text, r"url\(\s*[\"']?(?:https?:)?//", path.name)
+            self.assertNotRegex(text, r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\b", path.name)
+
+    def test_every_guide_starts_with_the_notice_and_ends_with_its_sources(self):
+        guides = [p for p in self.pages if p.parent.name == "biblioteka" and p.name != "index.html"]
+        self.assertTrue(guides)
+        for page in guides:
+            text = page.read_text(encoding="utf-8")
+            article = text[text.index('<article class="doc">'):]
+            self.assertRegex(article, r"(?s)^<article class=\"doc\">\s*<h1>[^<]+</h1>\s*<blockquote><p><strong>Не е проверен от специалист\.</strong>", page.name)
+            self.assertIn("Числата и мерките за безопасност са проверени спрямо български източници:", article, page.name)
+            self.assertIn("обадете на 112", article, page.name)
+
+    def test_preview_says_so_on_every_page(self):
+        for page in self.pages:
+            self.assertIn("Предварителна версия за преглед", page.read_text(encoding="utf-8"), page.name)
+
+    def test_every_local_link_leads_somewhere(self):
+        for root in (self.out / "online", next((self.out / "offline").iterdir())):
+            for page in sorted(root.rglob("*.html")):
+                for target in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', page.read_text(encoding="utf-8")):
+                    self.assertTrue((page.parent / target).exists(), f"{page.relative_to(root)} -> {target}")
+
+    def test_zip_is_the_offline_copy_with_its_checksum_and_no_download_button(self):
+        with zipfile.ZipFile(self.zip) as z:
+            names = z.namelist()
+            top = self.zip.stem
+            self.assertTrue(all(n.startswith(top + "/") for n in names))
+            for needed in ("index.html", "PROCHETI.txt", "LICENSE.txt", "biblioteka/index.html", "assets/search-index.js",
+                           "assets/fonts/Unbounded-OFL.txt", "assets/fonts/GolosText-OFL.txt"):
+                self.assertIn(f"{top}/{needed}", names)
+            self.assertFalse(re.search(r'href="[^"]*\.zip"', z.read(f"{top}/index.html").decode("utf-8")), "the offline copy offers a download")
+        digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
+        self.assertEqual((self.out / "online" / "SHA256SUMS.txt").read_text(), f"{digest}  {self.zip.name}\n")
+
+    def test_same_sources_same_zip(self):
+        with tempfile.TemporaryDirectory() as again:
+            self.assertEqual(build(again).returncode, 0)
+            self.assertEqual(self.zip.read_bytes(), next((Path(again) / "online").glob("svesht-*.zip")).read_bytes())
+
+    def test_poster_ships_unchanged(self):
+        src = HERE / "src" / "img" / "retro-poster.jpg"
+        self.assertEqual((self.out / "online" / "assets" / "img" / "retro-poster.jpg").read_bytes(), src.read_bytes())
+
+
+class Release(unittest.TestCase):
+    def test_a_release_holds_only_cleared_guides(self):
+        """public-guides.txt decides; while it is empty, a release refuses to build rather than ship unreviewed guides."""
+        cleared = [l for l in (HERE / "public-guides.txt").read_text(encoding="utf-8").split() if l and not l.startswith("#")
+                   and re.fullmatch(r"[a-z0-9-]+", l)]
+        with tempfile.TemporaryDirectory() as out:
+            run = build(out, "--public")
+            if not cleared:
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("public-guides.txt", run.stderr)
+                return
+            shown = {p.stem for p in (Path(out) / "online" / "biblioteka").glob("own-*.html")}
+            self.assertTrue(run.returncode != 0 or shown <= set(cleared))
+
+
+if __name__ == "__main__":
+    unittest.main()
