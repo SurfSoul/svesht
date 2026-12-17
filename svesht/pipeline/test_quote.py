@@ -346,3 +346,20 @@ class EmergencyKit(unittest.TestCase):
         for q in ("Какво да има в раница за спешни случаи?", "Какво да сложа в чантата за евакуация?",
                   "Какво да има в раницата за бедствия?"):
             self.assertTrue(choose(q, self.pages)[0][4].startswith("Какво да има в раницата"), q)
+
+
+class Wildfire(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-wildfire", "G") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-winter-cold", "C") + guide_pages("own-emergency-kit", "K"))
+
+    def test_fire_approaching_is_an_emergency_with_escape_steps(self):
+        q = "Горски пожар наближава селото. Какво да правим?"
+        picks = choose(q, self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Как да се спасите"), picks)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+
+    def test_stubble_burning_quotes_the_ban(self):
+        picks = choose("Можем ли да палим стърнища?", self.pages)
+        self.assertTrue(any("забранено" in st for p in picks for st in p[3]), picks)

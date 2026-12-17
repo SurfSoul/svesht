@@ -77,6 +77,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - БЧК checks food every 3 months and the kit once a year; ГДПБЗН checks it twice a year when the clocks change. The guide gives both
   - over-the-counter medicines in the БЧК list (paracetamol, aspirin and others) are left out on purpose: medicines are for the reader's doctor
   - a review, then fill `reviewed_by`
+- [ ] Own guide `own-wildfire` (LOCAL library, unreviewed, D13). All sources Bulgarian (ГДПБЗН, ИАГ). Before any public release:
+  - a car caught in a wildfire and returning home after one are not covered: no Bulgarian source found
+  - the fire-season ban (until November, 100 m) is from a 2019 ИАГ news item; check the current Forests Act wording
+  - a specialist (fire service) review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
