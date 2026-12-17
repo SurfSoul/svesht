@@ -384,3 +384,24 @@ class Heat(unittest.TestCase):
     def test_which_medicine_to_take_is_never_answered(self):
         for q in ("Какво лекарство да пия за високо кръвно?", "Каква доза парацетамол да дам на дете?"):
             self.assertEqual(choose(q, self.pages), [], q)
+
+
+class Bites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-bites", "B") + guide_pages("own-first-aid", "F")
+                     + guide_pages("own-food-no-fridge", "N") + guide_pages("own-winter-cold", "C"))
+
+    def test_snake_bite_is_112_and_its_own_steps(self):
+        q = "Ухапа ме змия. Какво да правя?"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(all(p[4] == "Ухапване от змия" for p in picks), picks)
+
+    def test_dog_bite_is_not_the_snake_advice(self):
+        picks = choose("Ухапа ме куче", self.pages)
+        self.assertTrue(picks and picks[0][4].startswith("Ухапване от куче"), picks)
+        self.assertFalse(any("змия" in p[4] for p in picks), picks)
+
+    def test_tick_removal(self):
+        self.assertTrue(choose("Как се вади кърлеж?", self.pages)[0][4].startswith("Кърлеж: как да го извадите"))
