@@ -467,3 +467,22 @@ class Injuries(unittest.TestCase):
     def test_nosebleed_and_broken_arm(self):
         self.assertEqual(choose("Тече ми кръв от носа", self.pages)[0][4], "Кървене от носа")
         self.assertTrue(choose("Мисля, че си счупих ръката", self.pages)[0][4].startswith("Счупена кост"))
+
+
+class Drowning(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-drowning", "D") + guide_pages("own-first-aid", "F")
+                     + guide_pages("own-flood", "L") + guide_pages("own-injuries", "I"))
+
+    def test_someone_drowning_is_112_and_throw_do_not_jump(self):
+        q = "Човек се дави в реката"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(picks[0][4].startswith("Ако видите човек да се дави"), picks)
+
+    def test_not_breathing_after_rescue_is_112_and_cpr(self):
+        q = "Извадихме дете от водата и не диша"
+        picks = choose(q, self.pages)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+        self.assertTrue(any("реанимация" in st for p in picks for st in p[3]), picks)

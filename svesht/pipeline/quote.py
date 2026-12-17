@@ -38,7 +38,7 @@ STOP = set('а аз ако би бе в във го да дали до е за �
            'a an and are can do does for how i in is it many much of on the to what when which with'.split())
 # Words common to many guides whatever the question ("използвайте", "безопасно", "спешни случаи"): half a point each, so
 # two of them alone do not make a passage relevant.
-GENERIC_WORDS = 'използвайте безопасно спешни случаи приготвите нужда човек дома вкъщи начин метод село селото града квартала пикник'
+GENERIC_WORDS = 'използвайте безопасно спешни случаи приготвите нужда човек дома вкъщи начин метод село селото града квартала пикник река реката морето язовира'
 SUFFIXES = sorted('ата ята ите ове ета ото ете ът ят та то те ия ии а я и е о у'.split(), key=len, reverse=True)
 SHORT = 300          # a list item or paragraph up to this long is quoted whole
 SHORT_PROC = 700     # characters: a procedure this short is quoted whole rather than one of its steps

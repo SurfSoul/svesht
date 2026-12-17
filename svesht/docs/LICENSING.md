@@ -107,6 +107,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - nosebleeds come from the NHS only (no Bulgarian source)
   - "rest" and "elevation" for sprains are not in БЧК's page and are left out; cooling (at most 20 minutes) is from БЧК
   - "has lost consciousness → 112" merges two БЧК lists (brief loss of consciousness → doctor); the guide takes the safer reading
+- [ ] Own guide `own-drowning` (LOCAL library, unreviewed, D13). Sources БЧК (water rescue service), ERC 2025 for "rescue breaths first".
+  - beach flags: the БЧК teachers' book gives green, yellow, red; tourist sites also describe white and black flags. The guide follows БЧК; ask the water rescue service for the current scheme
+  - ice on lakes and rivers: no Bulgarian source found; left out
+  - "within 8 hours of alcohol" and "1-2 hours after a big meal" are БЧК's figures
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
