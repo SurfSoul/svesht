@@ -434,3 +434,16 @@ class PhoneNews(unittest.TestCase):
 
     def test_storing_food_without_a_fridge_leads_with_supplies(self):
         self.assertEqual(choose("Как да съхранявам храна без хладилник?", self.pages)[0][4], "Запаси вкъщи")
+
+
+class ToiletHygiene(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-toilet-hygiene", "Y") + guide_pages("own-drinking-water", "W")
+                     + guide_pages("own-food-no-fridge", "N") + guide_pages("own-emergency-kit", "K"))
+
+    def test_toilet_without_water(self):
+        self.assertEqual(choose("Как да си направя тоалетна, ако няма вода?", self.pages)[0][4], "Тоалетна без течаща вода")
+
+    def test_hand_washing_with_little_water(self):
+        self.assertTrue(choose("Как да си мия ръцете, когато водата е малко?", self.pages)[0][4].startswith("Миене на ръцете"))
