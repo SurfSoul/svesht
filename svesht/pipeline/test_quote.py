@@ -284,3 +284,23 @@ class WinterCold(unittest.TestCase):
 
     def test_warm_at_home_without_power(self):
         self.assertTrue(choose("Как да се стоплим у дома, ако токът спре през зимата?", self.pages)[0][4].startswith("Как да се стоплите"))
+
+
+class FoodNoFridge(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = (guide_pages("own-food-no-fridge", "N") + guide_pages("own-power-cut", "P")
+                     + guide_pages("own-first-aid", "F") + guide_pages("own-winter-cold", "C"))
+
+    def test_botulism_is_an_emergency_answered_from_its_section(self):
+        q = "Какви са признаците на ботулизъм?"
+        picks = choose(q, self.pages)
+        self.assertTrue(picks and all(p[4].startswith("Ботулизъм") for p in picks), picks)
+        self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
+
+    def test_swollen_lid(self):
+        self.assertEqual(choose("Капачката на буркана е издута", self.pages)[0][4], "Консерви и буркани")
+
+    def test_storing_food_without_a_fridge_does_not_quote_fridge_hours(self):
+        for p in choose("Как да съхранявам храна без хладилник?", self.pages):
+            self.assertNotIn("4 часа", " ".join([p[2]] + list(p[3])))

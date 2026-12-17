@@ -57,6 +57,13 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - severe hypothermia: БЧК allows a hot-water bottle or warm stones (not on the skin); NHS says no hot-water bottles. Left out
   - 18 °C at home and the at-risk groups come from NHS only; no Bulgarian source found
   - a specialist review, then fill `reviewed_by`
+- [ ] Own guide `own-food-no-fridge` (LOCAL library, unreviewed, D13). Before any public release:
+  - the temperatures (2 hours, 5 °C, 60 °C, 70 °C) come from EFSA only; no Bulgarian consumer page with figures was found (БАБХ, МЗ, РЗИ)
+  - reheating home-canned food (toxin destroyed in 10 minutes at 80 °C) is from ЦОРХВ, which calls it „желателно“; the reviewer decides whether lay readers keep it
+  - ЦОРХВ gives two bleach ratios for cleaning after a suspicious jar (1:5 in the text, 1:8 in its box); the guide uses 1:5
+  - parts of the ЦОРХВ document rely on the USDA home-canning guide; only facts ЦОРХВ states itself are used
+  - baby food and food that keeps without cooling are left out: no source read yet
+  - a specialist review, then fill `reviewed_by`
 - [ ] Own guide `own-first-aid` (in the LOCAL library since 2026-12-17, unreviewed, D12; not for release). The highest-risk text in the project. Before any public release:
   - it must be read and corrected by a doctor or a БЧК first-aid instructor; put their name in `reviewed_by`
   - aspirin for chest pain: ERC 2025 and Resuscitation Council UK advise it (RCUK: 300 mg, adults, not if allergic); БЧК says never give medicines yourself. Left out; the reviewer decides
