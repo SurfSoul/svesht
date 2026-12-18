@@ -474,12 +474,19 @@ def choose(question, pages, top=3):
         shared = q & w
         context = (q & ctx) - shared          # what the page's title and the heading above say, at half weight
         core = q - GENERIC
-        if not shared or not (len(shared | context) >= 2 or len(q) == 1
+        # a list right under a heading that has every word of the question is the answer, whatever its items say:
+        # „…тока… хладилника?“ is „Храната в хладилника, когато токът спре“ before a list that only mentions both
+        titled = kind == 'proc' and text == heading and len(q) >= 2 and q <= words(heading)
+        if titled:
+            pass
+        elif not shared or not (len(shared | context) >= 2 or len(q) == 1
                               or len(core) == 1 and core <= shared and core <= ctx):   # „генератор безопасно“: one real word, on a page about it
             continue
         cover = (sum(weight(x) for x in shared - rest) + 0.5 * sum(weight(x) for x in context | (extra & w) | (shared & rest))) / total
         if kind == 'proc' and q <= w:
             cover = max(cover, MIN_COVER)   # a procedure with every word of the question in it is about the question
+        if titled:
+            cover = 1.0
         cover = min(cover, 1.0)
         if cover < MIN_COVER:
             continue
