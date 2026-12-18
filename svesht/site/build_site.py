@@ -111,14 +111,8 @@ def load_guides(public, contact):
             sys.exit(problem)
         reviewed = meta.get("reviewed_by", "").strip()
         extra = meta.get("notice", "").strip()
-        notice = ml.OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.",
-                                      extra=" " + extra if extra else "")
-        # the notice's last paragraph invites reports to an address still to come: give the address once site.json has
-        # one, and until then leave the invitation out rather than show a placeholder (owner, 2026-12-17: no address yet)
-        if contact:
-            notice = notice.replace("[ИМЕЙЛ]. Адресът ще бъде на сайта на проекта.", f"{contact}.")
-        else:
-            notice = "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
+        # the notice's last paragraph invites reports to the contact address; with none set, the invitation is left out
+        notice = ml.own_notice(f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.", extra, contact)
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else gid)
         body = re.sub(r"^#\s+.+\n", "", body.lstrip(), count=1)   # the page template writes the title once, above the notice
@@ -164,7 +158,7 @@ def source_links(group):
 
 def guide_footer(g):
     return ('<div class="meta"><p>Текст: Свещ (собствен текст), ' + esc(g["written_on"]) + "."
-            + "<br>Лиценз: собствен текст на Свещ"
+            + ml.OWN_LICENSE_HTML
             + "<br>Числата и мерките за безопасност са проверени спрямо български източници: " + source_links(g["cited"]["verified"])
             + ("<br>Където не намерихме български източник, използвахме: " + source_links(g["cited"]["international"])
                if g["cited"]["international"] else "")
@@ -281,7 +275,7 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
     page("izvori.html", "Източници и лицензи · Свещ", tpl("sources.html").substitute(credits=credits), current="src")
     page("en.html", "Svesht: an offline library in Bulgarian", tpl("en.html").substitute(
         count=len(guides), s="" if len(guides) == 1 else "s",
-        mail=f" Contact: {contact}" if contact else ""), current="en", lang="en",
+        mail=f' Contact: <a href="mailto:{esc(contact)}">{esc(contact)}</a>.' if contact else ""), current="en", lang="en",
         description="Svesht is a free offline library in Bulgarian for days without power, water or internet.")
 
     page("proverka.html", "Проверка на файла · Свещ", tpl("verify.html").substitute(

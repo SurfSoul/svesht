@@ -147,3 +147,24 @@ class OwnGuidesInTheRepo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnNoticeAndLicence(unittest.TestCase):
+    """D16: own texts are CC BY 4.0 and the notice gives the contact address, or leaves the invitation out."""
+
+    def test_notice_gives_the_address_and_never_a_placeholder(self):
+        import make_library as ml
+        with_address = ml.own_notice("Не е проверен от специалист.", "", "info@svesht.bg")
+        self.assertIn("пишете ни на info@svesht.bg.", with_address)
+        without = ml.own_notice("Не е проверен от специалист.", "", "")
+        for text in (with_address, without):
+            self.assertNotIn("[ИМЕЙЛ]", text)
+            self.assertNotIn("Адресът ще бъде", text)
+            self.assertIn("112", text)
+        self.assertNotIn("пишете ни", without)
+
+    def test_licence_line_names_cc_by_and_links_it(self):
+        import make_library as ml
+        self.assertIn("CC BY 4.0", ml.OWN_LICENSE_HTML)
+        self.assertIn(ml.OWN_LICENSE_URL, ml.OWN_LICENSE_HTML)
+        self.assertEqual(ml.contact_email(), "info@svesht.bg")
