@@ -158,3 +158,11 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - The app (the Lastbook fork) is released later with its own installers. It still needs its screens and topics in Bulgarian, Windows and macOS build machines, and signing.
 - The alternative, holding the first release until the app's installers exist, was rejected because it would take weeks.
 - A public release still waits on the owner clearing guides in `svesht/site/public-guides.txt` (D12) and on a place to host the site.
+
+### D15 (2026-12-18): all nineteen own guides are cleared for public release, unreviewed, behind a stronger notice
+
+- The owner cleared every guide in the library for the first public release, including the medical ones (first aid, bites, injuries, diarrhoea). This replaces the part of D12 that held first aid back until a doctor or instructor had read it.
+- His condition: every page says that Свещ is not a medical body, that the text is not medical advice, and that the reader should always see a doctor. The notice is in `OWN_NOTICE` (`make_library.py`, used by the app's pages and the site's), on the site's home, library and sources pages and `PROCHETI.txt`, and on the app's guides page and About.
+- Each guide still says „Не е проверен от специалист“ until a named specialist has read it; the owner will look for doctors after release.
+- Put to him before he decided: three groups by risk, with the recommendation to release only the eight civil-protection guides first, because the others carry doses, temperatures or treatment steps no specialist has read. He chose all nineteen.
+- The open points per guide in `LICENSING.md` section 4 remain open and are not closed by this decision.

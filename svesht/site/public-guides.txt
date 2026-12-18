@@ -1,4 +1,26 @@
 # Guides cleared for PUBLIC release, one id per line. Only the owner adds a line.
 # build_site.py --public builds nothing else; a preview build ignores this file.
-# A guide belongs here once its pre-release checks in svesht/docs/LICENSING.md (section 4) are closed.
-# own-first-aid must first be read by a doctor or a first-aid instructor (D12).
+#
+# Owner's decision, 2026-12-18 (D15): all nineteen guides are cleared, unreviewed, with the notice on every page that
+# Свещ is not a medical body, that this is not medical advice, and to always see a doctor. This replaces D12's hold on
+# own-first-aid. The open points per guide in svesht/docs/LICENSING.md (section 4) stay open; a specialist's read is
+# recorded in the guide's `reviewed_by` when it happens. A new guide is not cleared until the owner adds its line.
+own-bites
+own-diarrhoea
+own-drinking-water
+own-drowning
+own-earthquake
+own-emergency-kit
+own-first-aid
+own-flood
+own-food-no-fridge
+own-gas-leak
+own-heat
+own-home-fire
+own-injuries
+own-mountain
+own-phone-news
+own-power-cut
+own-toilet-hygiene
+own-wildfire
+own-winter-cold
