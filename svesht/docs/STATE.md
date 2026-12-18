@@ -44,9 +44,9 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 ## Before the first public release
 
 1. Done 2026-12-18 (D15): Deyan cleared all nineteen guides, unreviewed, behind the notice that Свещ is not a medical body and to always see a doctor. `build_site.py --public` now builds (19 guides, 135 sections, 1,6 MB zip). He will look for doctors to review after release.
-2. Not blocking: the contact address waits for the domain (Deyan, 2026-12-17); until `svesht/site/site.json` has one, the pages leave the contact lines out.
+2. Done 2026-12-18 (D16): the contact address is `info@svesht.bg` (`svesht/site/site.json`, read by the site builder and by `make_library.py`; also on the app's About page). The owner sets up Cloudflare Email Routing to forward it to his own inbox; do not upload the site before a test message arrives.
 3. Hosting chosen 2026-12-18: `svesht.bg` (registered at Superhosting.bg) served by Cloudflare Pages; steps in `svesht/site/README.md`. The owner creates the Cloudflare account, changes the nameservers and uploads. Not published yet.
-4. The licence of Свещ's own texts (LICENSING.md section 6).
+4. Done 2026-12-18 (D16): Свещ's own guide texts are CC BY 4.0, stated on every guide page, the sources page, the English page, the package's readme and the app's About page. Code stays MIT.
 5. App installers come after: Windows and macOS builds need their own machines and signing; the Linux .deb can be built in a container.
 
 ## Open questions

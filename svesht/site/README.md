@@ -18,7 +18,7 @@ Output goes to `build/site/` (ignored by git): `online/` is the website with `sv
 - A guide is shown only when its row in `svesht/content/sources.csv` is `approved` and every number stands in a verified
   claim. These are `make_library.py`'s own checks, called from here.
 - A release (`--public`) also needs the guide's id in `public-guides.txt`. The file is empty until the owner clears a
-  guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. While `site.json` has no contact address, the pages leave the contact lines out.
+  guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. The contact address comes from `site.json` (`info@svesht.bg`); with none set, the pages leave the contact lines out.
 - The build stops if any page shows 911 or loads anything from the network.
 
 ## Telling a genuine copy from an altered one
@@ -50,7 +50,7 @@ The app carries the same look through `web/svesht.css` (see `svesht/docs/UPSTREA
 
 ## Not here yet
 
-Hosting and a domain, the contact address, the licence of Свещ's own texts (LICENSING.md, section 6), Wikipedia, the map,
+Wikipedia, the map,
 and installers for the app itself.
 
 ## Hosting (svesht.bg on Cloudflare Pages)

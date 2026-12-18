@@ -139,7 +139,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] OpenStreetMap (ODbL): the attribution text on the map and credits page; share-alike for derived databases.
 - [ ] Geofabrik extracts: follow their terms for the download.
 
-## 6. The translations themselves
+## 6. Свещ's own texts and the translations
+
+- [x] Свещ's own guide texts are licensed CC BY 4.0 (owner, 2026-12-18, D16): reuse and changes are allowed, commercial too, with the credit „Свещ, svesht.bg“, the licence named and changes marked. Stated by `OWN_LICENSE_HTML` in `make_library.py` on every guide page, on the site's sources page and in the register's `own-*` rows. The licence covers the guide texts only: code is MIT, fonts are OFL, the poster and photo are not under it, map data is ODbL.
 
 - [ ] Decide and state the licence of Свещ's translations. Where the source is share-alike, the translation takes the same licence. Elsewhere, CC BY-SA 4.0 keeps them open and reusable.
 - [ ] State on every translated page: machine-translated, not reviewed by a specialist, with the original linked.

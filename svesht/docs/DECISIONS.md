@@ -166,3 +166,10 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - Each guide still says „Не е проверен от специалист“ until a named specialist has read it; the owner will look for doctors after release.
 - Put to him before he decided: three groups by risk, with the recommendation to release only the eight civil-protection guides first, because the others carry doses, temperatures or treatment steps no specialist has read. He chose all nineteen.
 - The open points per guide in `LICENSING.md` section 4 remain open and are not closed by this decision.
+
+### D16 (2026-12-18): own guide texts are CC BY 4.0; the contact address is info@svesht.bg
+
+- The owner chose Creative Commons Attribution 4.0 International for Свещ's own guide texts, so anyone (a читалище, a school, a newspaper) may copy, translate and change them with the credit „Свещ, svesht.bg“. CC BY 4.0 cannot be withdrawn from copies already released.
+- It covers the guide texts only. The code stays MIT (as Lastbook), the fonts OFL, the map data ODbL; the poster and the photo are not under it.
+- The contact address is `info@svesht.bg`, forwarded by Cloudflare Email Routing to the owner's own inbox, which is never shown. It lives in `svesht/site/site.json`; `make_library.py` reads it from there so the app's pages and the site agree.
+

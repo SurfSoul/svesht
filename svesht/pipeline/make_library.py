@@ -212,7 +212,32 @@ OWN_NOTICE = ("> **{review}** Текстът е написан от Свещ. С
               "При спешен случай се обадете на 112.{extra}\n>\n"
               "> Ако видите грешка или искате да помогнете да проверим наръчника, пишете ни на [ИМЕЙЛ]. "
               "Адресът ще бъде на сайта на проекта.")
-# [ИМЕЙЛ] is a placeholder until the project has a site; nothing here calls the network
+# [ИМЕЙЛ] is filled from svesht/site/site.json by own_notice(); nothing here calls the network
+SITE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "site.json")
+# Свещ's own guide texts are CC BY 4.0 (owner, 2026-12-18, D16). The code stays MIT; fonts, images and map data keep their own licences.
+OWN_LICENSE = "CC BY 4.0"
+OWN_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+OWN_LICENSE_HTML = ('<br>Лиценз: <a href="' + OWN_LICENSE_URL + '" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. '
+                    "Можете да копирате, разпространявате и променяте текста, ако посочите „Свещ, svesht.bg“ и лиценза и отбележите промените си.")
+
+
+def contact_email():
+    """The address readers write to: one place (the site's settings), so the app's pages and the site never disagree."""
+    try:
+        with open(SITE_JSON, encoding="utf-8") as f:
+            return (json.load(f).get("contact_email") or "").strip()
+    except (OSError, ValueError):
+        return ""
+
+
+def own_notice(review, extra, contact):
+    """The block quote on every own page. With no address the invitation is left out rather than show a placeholder."""
+    notice = OWN_NOTICE.format(review=review, extra=" " + extra if extra else "")
+    if contact:
+        return notice.replace("[ИМЕЙЛ]. Адресът ще бъде на сайта на проекта.", f"{contact}.")
+    return "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
+
+
 CLAIM_OK = {"verified", "international"}   # claims.csv status a published number may rest on
 
 
@@ -351,6 +376,7 @@ def main():
                     "Машинен превод на български; не е проверяван от специалист." + (" Някои раздели са оставени на английски." if failed else ""),
                     row, source_url, license_name)
 
+    contact = contact_email()
     for name in sorted(os.listdir(args.own)) if args.own else []:
         if not name.endswith(".md") or name == "README.md":
             continue
@@ -367,10 +393,7 @@ def main():
             sys.exit(problem)
         reviewed = meta.get("reviewed_by", "").strip()
         extra = meta.get("notice", "").strip()   # a guide's own extra warning, on every page (first aid: not a substitute for training)
-        notice = OWN_NOTICE.format(review=f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.",
-                                   extra=" " + extra if extra else "")
-        # no address yet (owner, 2026-12-17): leave the invitation out rather than show the [ИМЕЙЛ] placeholder to a reader
-        notice = "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
+        notice = own_notice(f"Проверен от специалист ({reviewed})." if reviewed else "Не е проверен от специалист.", extra, contact)
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact
@@ -386,14 +409,14 @@ def main():
                              + (f" ({html.escape(p)})" if p else "") for t, u, p in group)
         footer = (
             '<div class="meta"><p>Текст: Свещ (собствен текст), ' + html.escape(meta.get("written_on", "")) + "."
-            + "<br>Лиценз: собствен текст на Свещ"
+            + OWN_LICENSE_HTML
             + "<br>Числата и мерките за безопасност са проверени спрямо български източници: " + links(cited["verified"])
             + ("<br>Където не намерихме български източник, използвахме: " + links(cited["international"])
                if cited["international"] else "")
             + "</p></div>"
         )
         write_guide(library, docs, records, source_id, title, notice, notice + "\n\n" + body.lstrip(), footer, OWN_COLLECTION,
-                    "Собствен текст на Свещ." + ("" if reviewed else " Не е проверен от специалист."), row, "", row.get("license", ""))
+                    "Собствен текст на Свещ." + ("" if reviewed else " Не е проверен от специалист."), row, "", row.get("license") or OWN_LICENSE)
 
     with open(os.path.join(library, "manifests", "svesht.json"), "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
