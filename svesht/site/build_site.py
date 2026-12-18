@@ -333,6 +333,17 @@ def make_zip(folder, target):
             z.writestr(info, path.read_bytes())
 
 
+# Response headers for the hosted site, in the `_headers` format Cloudflare Pages and Netlify read. The policy matches
+# what the pages are: their own files only, no script or style from anywhere else, nothing sent anywhere, no framing.
+HEADERS = """/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=()
+"""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(ROOT / "build" / "site"), help="output folder (default build/site)")
@@ -359,6 +370,7 @@ def main():
     render(online, cfg, guides, offline=False, preview=not args.public, zip_name=f"{name}.zip", zip_size=size, zip_digest=digest)
     check(online, args.public)
     write(online / "SHA256SUMS.txt", f"{digest}  {name}.zip\n")
+    write(online / "_headers", HEADERS)   # for the host only (Cloudflare Pages reads it); not a page, not in the zip
     if cfg.get("minisign_public_key", "").strip():
         print("sign before publishing:  minisign -Sm " + str(online / "SHA256SUMS.txt") + "   (the page links SHA256SUMS.txt.minisig)")
     kind = "release" if args.public else "preview (not for distribution)"

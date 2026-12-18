@@ -52,3 +52,14 @@ The app carries the same look through `web/svesht.css` (see `svesht/docs/UPSTREA
 
 Hosting and a domain, the contact address, the licence of Свещ's own texts (LICENSING.md, section 6), Wikipedia, the map,
 and installers for the app itself.
+
+## Hosting (svesht.bg on Cloudflare Pages)
+
+The owner registered `svesht.bg` at Superhosting.bg on 2026-12-18. Cloudflare's registrar does not take `.bg`, so the name stays registered there and only its nameservers point to Cloudflare, which serves the site from Pages.
+
+- `site.json` has `site_url: https://svesht.bg`; the verification page names it as the only genuine source.
+- `python3 svesht/site/build_site.py --public` writes `build/site/online/`. That folder is the upload: Workers & Pages, Create application, Drag and drop your files (limits read 2026-12-18: 1,000 files, 25 MiB a file; the site is under 40 files and 4 MB).
+- `online/_headers` sets the response headers on Pages: a content policy that allows the site's own files only, no framing, no referrer. It is not in the zip.
+- An apex domain on Pages must be a zone in the same Cloudflare account, so the order is: add `svesht.bg` to Cloudflare, change the nameservers at Superhosting to the two Cloudflare names, wait until the zone is active, then add `svesht.bg` under the Pages project's Custom domains.
+- A new release is a new upload of the whole folder to the same project. Publishing is the owner's step; nothing here uploads.
+
