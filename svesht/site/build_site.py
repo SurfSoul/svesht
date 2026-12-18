@@ -289,9 +289,12 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
     write(assets / "star.svg", star(45).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""))
     index = {
         "sections": [s for g in guides for s in g["index"]],
-        "stop": sorted(quote.STOP), "suffixes": quote.SUFFIXES, "groups": quote.GROUPS,
+        "stop": sorted(quote.STOP), "endings": quote.ENDINGS, "derived": quote.DERIVED, "vowels": "".join(sorted(quote.VOWELS)),
+        "exact": quote.EXACT, "groups": quote.GROUPS, "phrases": [[phrase, means] for _, means, phrase in quote.PHRASES],
         "also": {k: sorted(v) for k, v in quote.ALSO.items() if v},
-        "emergencies": [{"name": n, "triggers": t, "topics": sorted(w)} for n, t, w in quote.EMERGENCIES],
+        # only the life-threatening ones: an injury that is not always 112 (call "no") is found by the search itself
+        "emergencies": [{"name": n, "triggers": t, "topics": sorted(w), "section": sect}
+                        for n, t, w, call, sect in quote.EMERGENCIES if call],
         "text": {"call": "Обадете се на 112. При опасност за живота първо се обадете на 112.",
                  "none": quote.NOT_FOUND, "urgentNone": quote.EMERGENCY_NOT_FOUND},
     }

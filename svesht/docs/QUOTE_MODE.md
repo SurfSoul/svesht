@@ -34,7 +34,7 @@ The page link is always there, so the full steps are one tap away: stir, wait 30
 
 ## Word groups (`svesht/pipeline/word_groups.csv`)
 
-Columns: `group`, `forms` (space-separated words, any form; each is stemmed), `also` (groups a question about this group may
+Columns: `group`, `forms` (space-separated words, any form; each is matched as written and by its stem), `also` (groups a question about this group may
 also be answered by, at half a point: a question about purifying water is answered by boiling it), `note`. Keep it small and
 read every line by eye: a wrong form joins unrelated questions. Add a row only for a question that fails without it.
 
@@ -91,6 +91,45 @@ title or heading must contain), `note`.
 - A further quote is dropped when its heading is about another task than the question, while the best quote's heading is about it (the can-sanitising "…ври 2 минути" under a boiling question).
 - A procedure's own line counts in full, its steps at half (the fires list is not an answer about storing food).
 - A one-word query needs a page or heading about that word ("изгаряния" no longer finds burns from petrol vapours).
+
+## Everyday wording (2026-12-18, D17)
+
+People do not ask in the guides' words. „Мъжът ми припадна“, „Спряха ни тока“, „kak da spra karvene“ were all refused, because
+every word of a question had to be found in a passage. What changed in `quote.py`:
+
+- **Stemming.** One ending off (article, plural, a verb's person), an adjective's fleeting „е“ (мътен, мътна), then one derived
+  ending when four letters stay (чистене, чистя). Still crude; what it cannot join goes in `word_groups.csv`.
+- **Word groups** are looked up by the word as written first, then by its stem; where two rows share a stem, the first row has it.
+- **Words no page has** („Дядо“, „навън“) count half as much as the rarest word (`UNKNOWN`), so a spoken sentence is not refused for
+  its filler. A name (a capital inside the sentence: „до Пловдив“) still counts in full: the library cannot answer about it.
+- **Phrases** (`svesht/pipeline/phrases.csv`: `phrase`, `means`): „земята се тресе“ is read as „по време на земетресение“, „няма
+  ток“ as „спиране на тока“. For what single words do not carry.
+- **Emergencies described, not named** (`emergencies.csv`): more triggers („лицето се изкриви“, „хвана се за гърдите“); `a+b` needs
+  both parts in any order; the longest trigger that matches wins („ужили+задушава“ is the allergic reaction, not choking). When a
+  trigger matches and no passage carries the question's words, the first procedure of the section about that emergency is
+  quoted (`section` names the heading where two guides have one, as for fire at home and in the forest). Not for a pet.
+- **Injuries that are not always 112** (`call` = `no`: a scald, a sprain, a tick, a cut, a nosebleed, heat exhaustion): no 112
+  line, but the same rule that only their own section answers. Where a section is headed by the condition, the rest of a guide
+  whose title names it too does not answer.
+- **Before, during, after.** „след наводнението“ is not answered from „Подгответе се преди наводнение“.
+- **A second guide** is quoted beside the first only when it scores as high and its heading is as much about the question.
+- **"How much" questions** are answered only by passages with an amount, when the best one has one.
+- **Bulgarian in Latin letters** is read as Cyrillic word by word (`reading()`): „q“ and „ya“ are я, „4“ is ч, „6“ is ш; where no page
+  has the plain reading, ъ is tried for „a“/„u“ and ж for „j“. English words listed in `word_groups.csv` stay as they are.
+- **Refused on purpose:** a dose („Колко … да пия/дам“), fever (no guide), first aid for a pet.
+
+Measured with `svesht/eval/run_eval.py` on the nineteen guides: the 50 questions 36 → 42 (the other 8 have no page and are
+refused), the 92 checks unchanged except where noted in the commit, `everyday.bg.txt` 173 of 217 (the old code: 52). Its last
+50 lines were written after the tuning and never tuned on: 31 answered (old code: 15). `must_refuse.bg.txt`: 0 of 41 quoted.
+
+The browser edition's search (`svesht/site/src/search.js`) takes the same endings, groups, phrases and triggers through its
+index, and orders an emergency's sections by the one that fits; on `everyday.bg.txt` it finds something for 155 of 217 (was 68).
+Its ranking is its own and simpler than Chat's.
+
+Weak picks that remain, each shown under its own heading so the reader sees what it is: „Трябва ли да преварявам водата от чешмата
+след авария?“ quotes hand washing; „Колко белина на кофа вода?“ quotes saving water; „Колко време издържа мляко без хладилник?“
+quotes the infant-formula section; „На кой номер да звъня при авария с газта?“ quotes the yearly check before the emergency
+numbers; „Змия ухапа кучето“ quotes the dog-bite steps for people. Add to `everyday.bg.txt` when a real question fails.
 
 ## Known weak spots (five-guide library, 2026-12-16)
 

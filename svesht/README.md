@@ -39,6 +39,9 @@ Prepared on 15 December 2026 from Lastbook at commit `fd72652` (app version 1.1.
 | `svesht/content/candidates.md` | Sources worth vetting first |
 | `svesht/content/emergency/BG.draft.json` | Draft emergency numbers in upstream's format |
 | `svesht/eval/questions.bg.jsonl` | 50 Bulgarian test questions |
+| `svesht/eval/everyday.bg.txt`, `must_refuse.bg.txt` | Everyday wordings Chat should answer, and questions it must refuse |
+| `svesht/eval/run_eval.py` | Runs the quoted-answer mode over any of these lists, with no model |
+| `svesht/pipeline/word_groups.csv`, `phrases.csv`, `emergencies.csv` | Word forms and synonyms, everyday phrases, and emergency triggers for Chat |
 | `translations/desktop/bg.json` | Bulgarian interface catalogue, all 171 messages |
 | `NOTICE.gemma.txt` | Placeholder for the notice the Gemma terms require |
 

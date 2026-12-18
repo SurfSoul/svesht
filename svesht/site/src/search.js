@@ -12,11 +12,20 @@
   D.stop.forEach(function (w) { STOP[w] = 1; });
   var MIN_COVER = 0.65;   // as quote.py: a passage must carry this share of what the question is about
 
-  function stem(word) {
-    var w = word.toLowerCase();
-    for (var i = 0; i < D.suffixes.length; i++) {
-      var s = D.suffixes[i];
-      if (w.length - s.length >= 3 && w.slice(-s.length) === s) { w = w.slice(0, -s.length); break; }
+  function ends(w, s) { return w.length >= s.length && w.slice(-s.length) === s; }
+  function stem(word) {   // as quote.py stem(): one ending off, an adjective's fleeting "е", then one derived ending
+    var w = word.toLowerCase(), cut = false, i, s;
+    for (i = 0; i < D.endings.length; i++) {
+      s = D.endings[i];
+      if (ends(w, s) && w.length - s.length >= 3) { w = w.slice(0, -s.length); cut = true; break; }
+    }
+    if (ends(w, 'ен') && w.length >= 5) w = w.slice(0, -2);
+    else if (cut && w.length >= 4 && w.slice(-1) === 'н' && D.vowels.indexOf(w.charAt(w.length - 2)) < 0) w = w.slice(0, -1);
+    else {
+      for (i = 0; i < D.derived.length; i++) {
+        s = D.derived[i];
+        if (ends(w, s) && w.length - s.length >= 4) { w = w.slice(0, -s.length); break; }
+      }
     }
     return w.slice(0, 6);
   }
@@ -24,22 +33,36 @@
     var seen = Object.create(null), list = [];
     (text.toLowerCase().match(/[a-zа-яѝё]{3,}/g) || []).forEach(function (w) {
       if (STOP[w]) return;
-      var st = stem(w), key = D.groups[st] || st;
+      var st = stem(w), key = D.exact[w] || D.groups[st] || st;   // a listed form as written, then its stem
       if (!seen[key]) { seen[key] = 1; list.push(key); }
     });
     return list;
   }
-  function emergency(question) {
-    var q = ' ' + question.toLowerCase();
-    for (var i = 0; i < D.emergencies.length; i++) {
-      var e = D.emergencies[i];
-      for (var j = 0; j < e.triggers.length; j++) {
-        for (var at = q.indexOf(e.triggers[j]); at > 0; at = q.indexOf(e.triggers[j], at + 1)) {
-          if (!/[a-zа-яѝё]/.test(q.charAt(at - 1))) return e;   // a trigger starts a word
-        }
-      }
+  function startsWord(q, t) {   // a trigger starts a word
+    for (var at = q.indexOf(t); at > 0; at = q.indexOf(t, at + 1)) {
+      if (!/[a-zа-яѝё]/.test(q.charAt(at - 1))) return true;
     }
-    return null;
+    return false;
+  }
+  function emergency(question) {
+    // "a+b" needs both parts, in any order; the longest trigger that matches is the most exact, as in quote.py
+    var q = ' ' + question.toLowerCase(), best = null, len = 0;
+    D.emergencies.forEach(function (e) {
+      e.triggers.forEach(function (t) {
+        if (t.length > len && t.split('+').every(function (part) { return startsWord(q, part); })) { best = e; len = t.length; }
+      });
+    });
+    return best;
+  }
+  function plain(question) {   // everyday phrases read as the guides' words for them: "няма ток" -> "спиране на тока"
+    var q = ' ' + question.toLowerCase().replace(/\s+/g, ' ') + ' ';
+    D.phrases.forEach(function (p) {
+      var at = q.indexOf(p[0]);
+      if (at > 0 && !/[a-zа-яѝё]/.test(q.charAt(at - 1)) && !/[a-zа-яѝё]/.test(q.charAt(at + p[0].length))) {
+        q = q.slice(0, at) + p[1] + q.slice(at + p[0].length);
+      }
+    });
+    return q;
   }
 
   // every passage once: its words, and those of its heading and guide, which say what it is about
@@ -54,10 +77,11 @@
       passages.push({ sec: n, line: line, own: own, has: has });
     });
   });
-  function rarity(w) { return Math.log(1 + passages.length / (1 + (seenIn[w] || 0))); }
+  // a word no guide has ("дядо", "навън" in a spoken question) counts half, as quote.py UNKNOWN
+  function rarity(w) { return Math.log(1 + passages.length / (1 + (seenIn[w] || 0))) * (seenIn[w] ? 1 : 0.5); }
 
   function search(question) {
-    var q = words(question);
+    var q = words(plain(question));
     if (!q.length) return [];
     var total = 0;
     q.forEach(function (w) { total += rarity(w); });
@@ -99,10 +123,19 @@
       // 112 first. Under it, only sections about that emergency, whatever other words the question has: their best
       // lines when the question matched some, otherwise how the section starts.
       out.appendChild(el('p', 'call', D.text.call));
+      // The section the emergency names goes first (fire at home, not fire in the forest), then those whose own heading
+      // has more of its words („Удар в главата“ before „Топлинен удар“), in the guides' order.
       var topics = urgent.topics, found = hits;
+      var rank = function (sec) {
+        var head = words(sec.h || ''), named = urgent.section && (sec.h || '').toLowerCase().indexOf(urgent.section) === 0;
+        return (named ? 100 : 0) + topics.filter(function (w) { return head.indexOf(w) >= 0; }).length;
+      };
       hits = D.sections.filter(function (sec) {
         return sec.about.some(function (w) { return topics.indexOf(w) >= 0; });
-      }).slice(0, 3).map(function (sec) {
+      }).map(function (sec, i) { return { sec: sec, rank: rank(sec), i: i }; }).sort(function (a, b) {
+        return b.rank - a.rank || a.i - b.i;
+      }).slice(0, 3).map(function (r) {
+        var sec = r.sec;
         var hit = found.filter(function (h) { return h.sec === sec; })[0];
         return hit || { sec: sec, lines: sec.x.slice(0, 3).map(function (line) { return { line: line }; }) };
       });
