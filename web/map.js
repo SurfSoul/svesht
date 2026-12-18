@@ -185,7 +185,10 @@ const MapView = (() => {
       if (st !== view) return;
       if (st.ver === '' && info.version) renew(info.version);   // drawn while the details stalled: ask again by version
       st.national = info.national; st.ver = info.version || ''; st.aerialDetail = info.aerial_detail; st.aerialRev = info.aerial_rev; st.terrainCircle = info.terrain_circle;
-      describe(info); if (openWhole) fit(wholeMap(), 0.92, true); coverage(); draw();
+      describe(info);
+      // Svesht: a remembered view (where the map was left, or the home area) that lies outside this map's own area is from another map, e.g. the US base map this folder showed before: open on the whole of this map instead
+      const b = st.bounds, away = place && b && (st.lon < b[0] || st.lon > b[2] || st.lat < b[1] || st.lat > b[3]);
+      if (openWhole || away) fit(wholeMap(), 0.92, true); coverage(); draw();
       $('mdata').innerHTML = info.datasets.map(d => `<li class="row" style="display:block"><b>${escH(d.label)}</b><span class="muted">${escH(d.status)}</span>${d.bytes ? ` · ${(d.bytes / 1073741824).toFixed(1)} GB` : ''}</li>`).join('') +
         (st.have && !st.have.size ? '' : `<li class="row small muted" style="display:block">${st.have ? '' : 'Not drawn yet: forest types. '}Resource layers are records — fish, wells, mines and crops show where they were recorded or mapped, not proof of what is there now.</li>`);
     }).catch(() => { if (st !== view) return; st.ver = ''; $('mdata').innerHTML = '<li class="muted">Map details unavailable.</li>'; if (openWhole && st) { st.guess = true; fit(US, 0.92, true); st.guess = { lat: st.lat, lon: st.lon, z: st.z } } draw() });   // guess: a stand-in for the whole map, not a place to come back to
