@@ -120,6 +120,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `server.py` | `/api/chat` answers with quotes when there is no model (`not st['online'] and not st.get('quotes')`); before, the no-model app refused the question although quote mode needs no model | No |
 | `server.py` | `map_info()`: a region map built straight into the data folder (no `pack.json`) reports its own layers, bounds and dataset list from the `datasets` row of its `meta` table, so the map opens on its own area and lists no US data | Yes |
 | `web/map.js` | Distances and the scale bar are metric only (м, км; no feet or miles); the place finder's zoom also knows the Bulgarian kind names (град, село, квартал, махала) | No (upstream would want a per-locale unit) |
+| `web/map.js` | A remembered view (last position or home area) outside the map's own bounds no longer wins on a bare `#/map`: the map opens on its whole area. A data folder that once showed the US base map opened a Bulgaria map on the US | Yes |
 | `translations/desktop/bg.json`, `web/i18n-locales.js` | The name Свещ in place of Lastbook in the Bulgarian messages; regenerated | No |
 | `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
 

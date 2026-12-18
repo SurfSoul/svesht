@@ -50,3 +50,6 @@ html.svesht .hero h1,html.svesht .ask-hero h1{font-family:var(--display);font-we
 
 /* the map's „whole map“ button holds a Bulgarian word, longer than upstream's „All“ */
 html.svesht #map-us{font-size:11px;letter-spacing:0}
+
+/* upstream's „Map downloads“ leads to its own US state maps; Свещ's map is built into the data folder */
+html.svesht .maphead .btn{display:none}
