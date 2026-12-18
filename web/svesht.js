@@ -201,7 +201,7 @@ window.Svesht = (() => {
     [/^(\d+) match(es)?$/, 'Намерени: $1'],
     [/^([A-Z][a-z]{2}) (\d+) · (\d+) questions?$/, (_, m, d, n) => `${d} ${MONTHS[m] || m} · ${n} ${n === '1' ? 'въпрос' : 'въпроса'}`],
     [/^Sources \((\d+)\)$/, 'Източници ($1)'], [/^Also looked at \((\d+), not used\)$/, 'Прегледани още ($1, неизползвани)'], [/^Source (S\d+)$/, 'Източник $1'],
-    [/^How it searched \((\d+) steps?, ([\d.]+)s\)$/, 'Как търси ($1 стъпки, $2 сек.)'], [/^Matched (\d+) passages? for your question$/, 'Намерени откъси за въпроса: $1'],
+    [/^How it searched \((\d+) steps?, ([\d.]+)s\)$/, (_, n, t) => `Как търси (${n} ${n === '1' ? 'стъпка' : 'стъпки'}, ${t} сек.)`], [/^Matched (\d+) passages? for your question$/, 'Намерени откъси за въпроса: $1'],
     [/^(.*) · Lastbook$/, (_, t) => `${TEXT[t] || t} · Свещ`], [/^Lastbook$/, 'Свещ'],
     [/^Search: (.*)$/, 'Търсене: $1'], [/^Results for “(.*)”$/, 'Резултати за „$1“'], [/^No results for “(.*)”$/, 'Няма резултати за „$1“'],
     [/^From “(.*)” ·$/, 'От „$1“ ·'], [/^(.*) · Reference$/, '$1 · Справка'], [/^Saves “(.*)” on this computer only, under Library →$/, 'Запазва „$1“ само на този компютър, в „Библиотека“ →'],
@@ -225,13 +225,26 @@ window.Svesht = (() => {
       for (const a of ['placeholder', 'aria-label', 'title']) { const v = el.getAttribute && el.getAttribute(a); const t = v && bg(v); if (t) el.setAttribute(a, t) }
     }
   }
+  // An answer made only of quotes from the library has no words of a model in it: its legend does not speak of them, and
+  // its own fixed lines (the 112 line, „Прочетете цялата страница…“) are not marked as a model's unsourced wording.
+  function quotesOnly(root) {
+    if (!root || root.nodeType !== 1) return;
+    for (const legend of [...(root.matches('.legend') ? [root] : []), ...root.querySelectorAll('.legend')]) {
+      const answer = legend.parentElement && legend.parentElement.querySelector('.answer');
+      if (!answer || !answer.textContent.includes('дословни цитати') || answer.textContent.includes('ИИ модела')) continue;
+      const own = legend.querySelector('.lg-u');
+      if (own && own.parentElement !== legend) own.parentElement.hidden = true;
+      answer.querySelectorAll('.uncited').forEach(el => el.classList.remove('uncited'));
+    }
+  }
   function watch() {
     translate(document.body);
+    quotesOnly(document.body);
     new MutationObserver(list => {
       for (const m of list) {
         if (m.type === 'characterData') translate(m.target);
         else if (m.type === 'attributes') { const el = m.target, v = el.getAttribute(m.attributeName), t = v && !el.closest(SKIP) && bulgarian() && bg(v); if (t) el.setAttribute(m.attributeName, t) }   // a translated value matches nothing in the dictionary, so this cannot loop
-        else m.addedNodes.forEach(translate);
+        else m.addedNodes.forEach(n => { translate(n); quotesOnly(n.nodeType === 1 && n.closest('.msg, .bubble, body') || n) });
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
     document.addEventListener('lastbook:languagechange', () => translate(document.body));

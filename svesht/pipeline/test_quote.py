@@ -649,6 +649,10 @@ class EverydayWording(unittest.TestCase):
         heads = [p[4] for p in choose("Повръщам и не мога да задържа вода", self.pages)]
         self.assertEqual(heads, ["Какво да пиете при диария и повръщане"])
 
+    def test_a_list_under_a_heading_with_every_word_of_the_question_leads(self):
+        # food before medicines: „Лекарства, които се пазят в хладилник“ only mentions the power going off
+        self.assertEqual(self.heading("Спряха ни тока, какво да правя с хладилника?"), "Храната в хладилника, когато токът спре")
+
     def test_questions_with_no_page_stay_refused(self):
         for q in eval_lines("must_refuse.bg.txt"):
             self.assertEqual(choose(q, self.pages), [], q)
