@@ -535,3 +535,130 @@ class GasLeak(unittest.TestCase):
         picks = choose(q, self.pages)
         self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST))
         self.assertTrue(picks[0][4].startswith("Ако усетите миризма на газ"), picks)
+
+
+def all_guides():
+    """Every own guide, one page per section as make_library.write_guide renders it: the guide's name is each page's <h1>
+    and the start of its <title>, which is how quote.py tells one guide's sections from another guide's."""
+    import re
+    from make_library import front_matter, markdown_to_html, sections
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "own")
+    pages = []
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".md") or name == "README.md":
+            continue
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            _, body = front_matter(f.read())
+        title = re.search(r"(?m)^#\s+(.+)$", body).group(1).strip()
+        for n, (head, md) in enumerate(sections(body), 1):
+            text = md if n == 1 else f"# {title}\n\n{md}"
+            pages.append((f"{name[:-3]}/{n:02d}", f"<html><head><title>{title if n == 1 else title + ': ' + head}</title></head>"
+                                                  f"<body>{markdown_to_html(text)}</body></html>"))
+    return pages
+
+
+def eval_lines(name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "eval", name)
+    with open(path, encoding="utf-8") as f:
+        return [x.strip() for x in f if x.strip() and not x.startswith("#")]
+
+
+class EverydayWording(unittest.TestCase):
+    """Questions as people say them: other word forms, synonyms, a description instead of the name of the emergency,
+    Bulgarian typed in Latin letters. Each must be answered from the section named, across all the guides."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = all_guides()
+
+    def heading(self, question):
+        picks = choose(question, self.pages)
+        self.assertTrue(picks, question)
+        return picks[0][4]
+
+    def test_word_forms_the_old_suffix_list_missed(self):
+        self.assertEqual(stem("мътен"), stem("мътна"))
+        self.assertEqual(stem("чистене"), stem("чистя"))
+        self.assertEqual(stem("тиган"), stem("тигана"))
+        self.assertEqual(stem("объркан"), stem("объркване"))
+
+    def test_synonyms_and_spoken_forms(self):
+        for q, head in (("Колко минути трябва да заври водата?", "Преваряване"),
+                        ("Водата е кална, става ли за пиене?", "Мътна вода"),
+                        ("Спряха ни тока, какво се прави?", "Когато токът спре"),
+                        ("Куче ме захапа за ръката", "Ухапване от куче"),
+                        ("Имам разстройство от два дни", "Диария"),
+                        ("Как се чисти рана?", "Рани: почистване"),
+                        ("Как да сваля кърлеж?", "Кърлеж: как да го извадите"),
+                        ("Гърми и сме на върха", "Гръмотевична буря"),
+                        ("Как се гаси с пожарогасител?", "Как да използвате пожарогасител"),
+                        ("Какво да нося при евакуация?", "Какво още е добре да вземете"),
+                        ("Как да се предпазя от слънцето?", "Как да се пазите в жегата"),
+                        ("Какво да направя с боклука?", "Отпадъци")):
+            self.assertTrue(self.heading(q).startswith(head), (q, self.heading(q)))
+
+    def test_everyday_phrases(self):
+        for q, head in (("Земята се тресе, къде да застана?", "По време на земетресение"),
+                        ("Реката преля и влиза вода в къщата", "По време на наводнение"),
+                        ("Токът го няма от сутринта", "Когато токът спре"),
+                        ("Главата ме боли от печката", "Отравяне с въглероден оксид")):
+            self.assertTrue(self.heading(q).startswith(head), (q, self.heading(q)))
+
+    def test_an_emergency_described_not_named_is_112_and_its_section(self):
+        for q, head in (("Лицето на жена ми се изкриви и говори неясно", "Инсулт"),
+                        ("Колежката се хвана за гърдите и пребледня", "Инфаркт"),
+                        ("Мъжът ми припадна", "Безсъзнание"),
+                        ("Синът ми изпи таблетки на баба си", "Отравяне"),
+                        ("Съседът се тресе и има пяна на устата", "Гърч"),
+                        ("Порязах се дълбоко и тече много кръв", "Силно кървене"),
+                        ("Гори ми фурната", "Ако избухне пожар вкъщи"),
+                        ("Гори гората до нас", "Ако видите пожар в гората"),
+                        ("Мъжът ми е горещ, червен и не се поти", "Топлинен удар"),
+                        ("Пчела ужили детето и то се задушава", "Тежка алергична реакция")):
+            picks = choose(q, self.pages)
+            self.assertTrue(picks and picks[0][4].startswith(head), (q, picks[:1]))
+            self.assertTrue(render(picks, q).startswith(EMERGENCY_FIRST), q)
+
+    def test_an_injury_that_is_not_always_112_has_no_112_line_and_stays_in_its_section(self):
+        for q, head in (("Попарих се с вряла вода", "Изгаряне"),            # not „Преваряване“
+                        ("Навехнах си китката при падане", "Изкълчване и навяхване"),   # not „Травма на врата или гърба“
+                        ("Кърлеж ми се е забил в крака", "Кърлеж"),
+                        ("Срязах си пръста с нож", "Рани"),
+                        ("От носа ми шурти кръв", "Кървене от носа"),
+                        ("На баба ѝ прилоша от жегата", "Топлинно изтощение")):
+            picks = choose(q, self.pages)
+            self.assertTrue(picks and picks[0][4].startswith(head), (q, picks[:1]))
+            self.assertFalse(render(picks, q).startswith(EMERGENCY_FIRST), q)
+
+    def test_before_during_and_after_are_kept_apart(self):
+        self.assertTrue(self.heading("Какво да правя след наводнението?").startswith("Връщане у дома след наводнение"))
+        self.assertTrue(self.heading("Какво да направя след земетресение?").startswith("След първия трус"))
+        self.assertTrue(self.heading("Какво да закрепя вкъщи преди земетресение?").startswith("Подгответе се преди"))
+
+    def test_bulgarian_typed_in_latin_letters(self):
+        for q, head in (("kak da prechistya voda", "Дезинфекция с белина"),
+                        ("kak da spra karvene", "Силно кървене"),          # „a“ for ъ
+                        ("kakvo da pravq pri pojar", "Ако избухне пожар"),  # „q“ for я, „j“ for ж
+                        ("kak da izvadq kurlej", "Кърлеж"),                 # „u“ for ъ
+                        ("uhapa me zmiq", "Ухапване от змия")):
+            self.assertTrue(self.heading(q).startswith(head), (q, self.heading(q)))
+        self.assertTrue(render(choose("chovek ne disha", self.pages), "chovek ne disha").startswith(EMERGENCY_FIRST))
+        self.assertTrue(self.heading("How do I purify water?").startswith("Дезинфекция с белина"))
+
+    def test_a_second_guide_is_quoted_only_when_its_heading_is_about_the_question(self):
+        heads = [p[4] for p in choose("Повръщам и не мога да задържа вода", self.pages)]
+        self.assertEqual(heads, ["Какво да пиете при диария и повръщане"])
+
+    def test_questions_with_no_page_stay_refused(self):
+        for q in eval_lines("must_refuse.bg.txt"):
+            self.assertEqual(choose(q, self.pages), [], q)
+
+    def test_first_aid_is_for_people_and_a_dose_is_for_a_doctor(self):
+        for q in ("Котката ми не диша", "Колко капки йод да пия за щитовидната жлеза?", "Имам температура 39",
+                  "Колко аспирин да изпия при инфаркт?"):
+            self.assertEqual(choose(q, self.pages), [], q)
+        self.assertTrue(choose("Колко вода да пия при жега?", self.pages))
+
+    def test_everyday_list_does_not_fall_back(self):
+        answered = sum(bool(choose(q, self.pages)) for q in eval_lines("everyday.bg.txt"))
+        self.assertGreaterEqual(answered, 165, "everyday.bg.txt: fewer answered than when the list was written (173 of 217)")

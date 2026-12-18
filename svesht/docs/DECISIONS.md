@@ -173,3 +173,9 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - It covers the guide texts only. The code stays MIT (as Lastbook), the fonts OFL, the map data ODbL; the poster and the photo are not under it.
 - The contact address is `info@svesht.bg`, forwarded by Cloudflare Email Routing to the owner's own inbox, which is never shown. It lives in `svesht/site/site.json`; `make_library.py` reads it from there so the app's pages and the site agree.
 
+### D17 (2026-12-18): Chat reads everyday wording; filler words no longer refuse a question
+
+- The owner asked for Chat to recognise more word forms and synonyms. Tried on 75 everyday phrasings, the quoted-answer mode answered 15: one word the pages lack („Дядо“, „навън“) was enough to refuse.
+- A word no page has now counts half; names count in full. Emergencies described in plain words are matched by triggers and answered from their own section. Injuries that are not always 112 get their section without the 112 line. Bulgarian typed in Latin letters is read. Details in `QUOTE_MODE.md`, "Everyday wording".
+- The price: a looser match can quote a neighbouring section. Each quote stands under its heading, cross-guide quotes are gated, doses and fever stay refused, and `must_refuse.bg.txt` is a test. Measured: 42 of 50 (was 36); 31 of 50 on phrasings never tuned on (was 15); five weak picks listed in `QUOTE_MODE.md`.
+- Still no model, no network and no data beyond three small CSV files.
