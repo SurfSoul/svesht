@@ -43,7 +43,7 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 
 ## Before the first public release
 
-1. Deyan clears guides for release in `svesht/site/public-guides.txt` (none yet; first aid needs a doctor or instructor first, D12).
+1. Done 2026-12-18 (D15): Deyan cleared all nineteen guides, unreviewed, behind the notice that Свещ is not a medical body and to always see a doctor. `build_site.py --public` now builds (19 guides, 135 sections, 1,6 MB zip). He will look for doctors to review after release.
 2. Not blocking: the contact address waits for the domain (Deyan, 2026-12-17); until `svesht/site/site.json` has one, the pages leave the contact lines out.
 3. A place to host the site (a domain is still open below).
 4. The licence of Свещ's own texts (LICENSING.md section 6).
