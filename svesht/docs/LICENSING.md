@@ -170,6 +170,8 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] `own-drinking-water`, section „Вода от река, извор или кладенец“ (added 2026-12-20, D18): from WECF's Bulgarian compendium, module Б1. Rainwater, filters and how to disinfect a well are NOT covered: modules Б2 and Б8 of the same compendium were not read yet, and РЗИ should be asked for its well-disinfection instructions.
 
+- [ ] `own-drinking-water` „Дъждовна вода…“ and `own-toilet-hygiene` „Външна тоалетна с яма…“ (added 2026-12-20, D18): from WECF's Bulgarian compendium. РЗИ should confirm the 10 m and 1,5 m figures against Bulgarian rules for pit toilets and wells. How to build the pit, sewage backing up in a house, filters and well disinfection are NOT covered: no source read.
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
