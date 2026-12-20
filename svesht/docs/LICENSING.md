@@ -172,6 +172,8 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] `own-drinking-water` „Дъждовна вода…“ and `own-toilet-hygiene` „Външна тоалетна с яма…“ (added 2026-12-20, D18): from WECF's Bulgarian compendium. РЗИ should confirm the 10 m and 1,5 m figures against Bulgarian rules for pit toilets and wells. How to build the pit, sewage backing up in a house, filters and well disinfection are NOT covered: no source read.
 
+- [ ] `own-food-no-fridge`, sections „Кои домашни консерви носят риск от ботулизъм“ and „Мед за бебе под 1 година“ (added 2026-12-20, D18): from the WHO fact sheet on botulism. A canning method (sterilising times and temperatures for jars) is NOT written: no institutional source was found; ask НЦЗПБ or БАБХ.
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
