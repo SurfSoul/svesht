@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-17
+Updated: 2026-12-20
 
 ## Where things stand
 
@@ -31,6 +31,8 @@ Done:
 - The app has the same look (`web/svesht.css`), the star and the name in its frame, and starts in Bulgarian. Checked in the browser version only (`server.py`), not in the native window. Most of its screens and all of upstream's topic cards are still English and US-centred; the beige ink drawings remain.
 
 ## Next
+
+0. Content gaps against Lastbook (D18, 2026-12-20). Batch 1 is written: `own-radiation`, `own-chemical-accident`, `own-landslide`, `own-storm`, `own-evacuation` (24 guides, 176 section pages; approved for the local library, not yet in `public-guides.txt`). Chat has triggers for radiation, a toxic-gas accident and a landslide. Still to write, in order: an explosion nearby (no source yet); life in an apartment block; health beyond first aid (assessing a sick person, child fever, chronic illness, teeth, birth, stress, care of older people, shock); water sources and storage, outdoor toilet, sewage; long-term skills (growing, preserving, repairs, power, radio, map and compass); then Bulgarian Wikipedia and videos.
 
 Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 

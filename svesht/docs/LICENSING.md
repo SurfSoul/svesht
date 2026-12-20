@@ -133,6 +133,20 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - infants under 1 (choking, CPR) are left out on purpose; add only from a source the reviewer approves
   - the БЧК first-aid site shows no date; confirm with БЧК that it is current
 
+- [ ] Own guide `own-radiation` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources Bulgarian: the two leaflets ГДПБЗН links from its radiation page (its own, and АЕЦ „Козлодуй“'s emergency-readiness instruction).
+  - both leaflets are undated and old (they name „Хоризонт“ and „Канал 1“); confirm with ГДПБЗН and АЕЦ „Козлодуй“ that the shelter, iodine and evacuation steps and the monthly siren test (third Tuesday, 11:00) still stand
+  - no iodine dose is given, on purpose; the guide says only "after an order of the Ministry of Health, by the scheme given"
+  - left out: gas masks, the meat-soaking recipe, the list of "safer" foods, the evacuation pass for private cars in the 30 km zone
+- [ ] Own guide `own-chemical-accident` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources Bulgarian: ГДПБЗН's page, and Община Брезник's rules for the vehicle and after-the-accident lines.
+  - left out until a specialist reads them: which floor to go to (chlorine sinks, ammonia rises), cloths soaked in soda or citric acid, first aid for chlorine or ammonia poisoning
+- [ ] Own guide `own-landslide` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Source: the MVR text on landslides (ОДМВР Благоевград; the same text in municipal rules).
+  - the warning signs of a moving slope and sudden mudflows or rockfalls are not in any Bulgarian source read; left out. Ask МРРБ's geoprotection companies („Геозащита“) for a public text
+- [ ] Own guide `own-storm` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Source: ГДПБЗН „При други опасности“, two details from Община Брезник.
+  - "switch off mobile phones" is in the ГДПБЗН text and left out; hail is not covered; the line on a person struck by lightning points to the first-aid guide and needs an instructor's read
+- [ ] Own guide `own-evacuation` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources: the Kozloduy instruction and ГДПБЗН leaflet, Община Брезник.
+  - the steps are generalised from the Kozloduy and flood rules; helping neighbours, calling 112 when one cannot leave, and not returning until allowed are our own lines. Ask ГДПБЗН how people who cannot walk are evacuated
+  - an explosion nearby (Lastbook has a page) is not covered: no Bulgarian source read yet
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.

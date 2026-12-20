@@ -179,3 +179,9 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - A word no page has now counts half; names count in full. Emergencies described in plain words are matched by triggers and answered from their own section. Injuries that are not always 112 get their section without the 112 line. Bulgarian typed in Latin letters is read. Details in `QUOTE_MODE.md`, "Everyday wording".
 - The price: a looser match can quote a neighbouring section. Each quote stands under its heading, cross-guide quotes are gated, doses and fever stay refused, and `must_refuse.bg.txt` is a test. Measured: 42 of 50 (was 36); 31 of 50 on phrasings never tuned on (was 15); five weak picks listed in `QUOTE_MODE.md`.
 - Still no model, no network and no data beyond three small CSV files.
+
+### D18 (2026-12-20): close the content gaps against Lastbook, in order
+
+- The owner asked for a comparison with lastbook.org and then said to add everything on the gap list ("Let's go and add of them", read as "all of them").
+- Order: (1) emergencies not covered (radiation, industrial accident, landslide, storm, evacuation; explosion when a source is found), (2) life in an apartment block, (3) health beyond first aid, (4) water sources, storage and sanitation depth, (5) long-term skills, then Bulgarian Wikipedia and videos. Lastbook's tsunami, hurricane, tornado and volcano pages are skipped.
+- Each new guide follows D11 and D13: Bulgarian sources first, every number in claims.csv, in the LOCAL library unreviewed. A new guide is not in `public-guides.txt` until the owner adds its line.
