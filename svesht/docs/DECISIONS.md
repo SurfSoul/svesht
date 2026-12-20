@@ -190,3 +190,8 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 
 - The owner merged PR 11 and answered "yes" to making its five guides public (radiation, industrial accident, landslide, storm, evacuation), on the same terms as D15: unreviewed, behind the notice that Свещ is not a medical body.
 - Their open points in `LICENSING.md` section 4 stay open. `own-apartment-block` and later guides are not covered by this answer; each batch is asked for separately.
+
+### D20 (2026-12-20): the apartment-block guide is cleared for public release; Chat does not quote the child-fever guide
+
+- The owner merged PR 12 and answered "yes" when asked whether `own-apartment-block` should be public. It is in `public-guides.txt`. Whether the answer covers later guides is unclear, so each batch is still asked for.
+- `own-child-fever` is written from the NHS page (no Bulgarian institution's text found). D17 keeps fever questions refused in Chat, and the guide's 112 list was answering „Детето има обрив“, so `quote.py` (`UNQUOTED`) keeps this guide out of Chat's quotes. It is read in the library. Proposed, not decided: let Chat quote it for questions about a child's fever.
