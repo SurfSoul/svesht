@@ -1,0 +1,10 @@
+# Guides cleared for the DOWNLOAD only, one id per line. Only the owner adds a line.
+# A guide listed here is whole in the offline copy (the zip). The website shows its title and first line and says the
+# full text is in the download; it has no page there and the website's search does not quote it.
+# A guide listed in public-guides.txt is readable on the website too; do not list a guide in both.
+#
+# Owner's decision, 2026-12-20 (D22): new guides go in the download, not on svesht.bg itself, so that people install.
+# The guides already on the site stay there. Same terms as D15: unreviewed, with the notice on every page.
+own-child-fever
+own-stress
+own-teeth

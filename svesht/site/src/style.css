@@ -111,6 +111,7 @@ h1,h2,h3,p{margin:0}
 .guides b{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.2}
 .guides span{font-size:15px;color:var(--soft)}
 .guides li:nth-child(4n+1) b{color:var(--coral)} .guides li:nth-child(4n+2) b{color:var(--yellow)} .guides li:nth-child(4n+3) b{color:var(--mint)} .guides li:nth-child(4n) b{color:var(--lilac)}
+.guides .held a{border-style:dashed} .guides .held span:last-child{color:var(--yellow)}
 
 /* a guide: long reading, so a narrow column and a larger size */
 .doc{max-width:46rem;font-size:18px;line-height:1.65}

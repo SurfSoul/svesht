@@ -107,6 +107,26 @@ class Release(unittest.TestCase):
             shown = {p.stem for p in (Path(out) / "online" / "biblioteka").glob("own-*.html")}
             self.assertTrue(run.returncode != 0 or shown <= set(cleared))
 
+    def test_a_download_only_guide_is_whole_in_the_zip_and_only_named_on_the_website(self):
+        """download-guides.txt (D22): the website names the guide and points at the download; it has no page and no search text."""
+        held = [l for l in (HERE / "download-guides.txt").read_text(encoding="utf-8").split() if re.fullmatch(r"own-[a-z0-9-]+", l)]
+        if not held:
+            return
+        with tempfile.TemporaryDirectory() as out:
+            run = build(out, "--public")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            online = Path(out) / "online"
+            library = (online / "biblioteka" / "index.html").read_text(encoding="utf-8")
+            search = (online / "assets" / "search-index.js").read_text(encoding="utf-8")
+            self.assertIn("Пълният текст е в Свещ за изтегляне.", library)
+            with zipfile.ZipFile(next(online.glob("svesht-*.zip"))) as z:
+                names = z.namelist()
+                for gid in held:
+                    self.assertFalse((online / "biblioteka" / f"{gid}.html").exists(), gid)
+                    self.assertNotIn(f"{gid}.html", library)
+                    self.assertNotIn(f"{gid}.html", search)
+                    self.assertTrue(any(n.endswith(f"biblioteka/{gid}.html") for n in names), gid)
+
 
 if __name__ == "__main__":
     unittest.main()

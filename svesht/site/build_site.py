@@ -87,8 +87,12 @@ def plain(md):
 def load_guides(public, contact):
     """Every own guide that may be shown: (id, title, html, toc, search sections, sources, reviewed)."""
     sources = ml.load_sources(str(ROOT / "svesht" / "content" / "sources.csv"))
-    cleared = {l.strip() for l in (HERE / "public-guides.txt").read_text(encoding="utf-8").splitlines()
-               if l.strip() and not l.startswith("#")}
+    listed = lambda name: {l.strip() for l in (HERE / name).read_text(encoding="utf-8").splitlines()
+                           if l.strip() and not l.startswith("#")}
+    # two lists, both the owner's (D22): readable on the website and in the download, or in the download only
+    cleared, download = listed("public-guides.txt"), listed("download-guides.txt")
+    if cleared & download:
+        sys.exit("listed in both public-guides.txt and download-guides.txt: " + ", ".join(sorted(cleared & download)))
     own = ROOT / "svesht" / "content" / "own"
     guides = []
     for path in sorted(own.glob("*.md")):
@@ -102,8 +106,8 @@ def load_guides(public, contact):
         if row.get("status", "").strip().lower() != "approved":
             print(f"left out: {gid} (status {row.get('status')!r})")
             continue
-        if public and gid not in cleared:
-            print(f"left out of the release: {gid} (not in public-guides.txt)")
+        if public and gid not in cleared | download:
+            print(f"left out of the release: {gid} (not in public-guides.txt or download-guides.txt)")
             continue
         claims = ml.load_claims(str(own / (path.stem + ".claims.csv")))
         problem = ml.check_own(path.name, body, claims)
@@ -147,7 +151,8 @@ def load_guides(public, contact):
                 group.append(key)
         intro = next((l for l in plain(parts[0][1])), "")
         guides.append({"id": gid, "title": title, "html": page, "notice": ml.markdown_to_html(notice), "toc": toc, "index": index, "cited": cited,
-                       "reviewed": reviewed, "written_on": meta.get("written_on", ""), "intro": intro, "sections": len(toc)})
+                       "reviewed": reviewed, "written_on": meta.get("written_on", ""), "intro": intro, "sections": len(toc),
+                       "download_only": gid in download})
     return guides
 
 
@@ -255,11 +260,16 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
         star_mint=star(60, COLOURS["mint"]), star_lilac=star(60, COLOURS["lilac"])),
         description="Практически наръчници на български за дните без ток, вода или интернет. Работи без интернет, без акаунт и без пари.")
 
+    # the website has no page for a download-only guide (D22): a card with no link that points at the download instead
+    held = [] if offline else [g for g in guides if g["download_only"]]
+    shown = [g for g in guides if g not in held]
     cards = "".join(f'<li><a href="{g["id"]}.html"><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
                     f'<span>{count_bg(g["sections"], "раздел", "раздела")} · '
-                    + ("проверен от специалист" if g["reviewed"] else "не е проверен от специалист") + "</span></a></li>" for g in guides)
+                    + ("проверен от специалист" if g["reviewed"] else "не е проверен от специалист") + "</span></a></li>" for g in shown)
+    cards += "".join(f'<li class="held"><a href="../index.html"><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
+                     "<span>Пълният текст е в Свещ за изтегляне.</span></a></li>" for g in held)
     page("biblioteka/index.html", "Библиотека · Свещ", tpl("library.html").substitute(cards=cards), current="lib")
-    for g in guides:
+    for g in shown:
         toc = "".join(f'<li><a href="#{a}">{esc(h)}</a></li>' for a, h in g["toc"])
         page(f"biblioteka/{g['id']}.html", f"{g['title']} · Свещ",
              tpl("guide.html").substitute(title=esc(g["title"]), toc=toc, notice=g["notice"], html=g["html"], footer=guide_footer(g)), current="lib")
@@ -288,7 +298,7 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
         shutil.copyfile(SRC / name, assets / name)
     write(assets / "star.svg", star(45).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""))
     index = {
-        "sections": [s for g in guides for s in g["index"]],
+        "sections": [s for g in shown for s in g["index"]],
         "stop": sorted(quote.STOP), "endings": quote.ENDINGS, "derived": quote.DERIVED, "vowels": "".join(sorted(quote.VOWELS)),
         "exact": quote.EXACT, "groups": quote.GROUPS, "phrases": [[phrase, means] for _, means, phrase in quote.PHRASES],
         "also": {k: sorted(v) for k, v in quote.ALSO.items() if v},

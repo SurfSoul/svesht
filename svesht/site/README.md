@@ -19,6 +19,8 @@ Output goes to `build/site/` (ignored by git): `online/` is the website with `sv
   claim. These are `make_library.py`'s own checks, called from here.
 - A release (`--public`) also needs the guide's id in `public-guides.txt`. The file is empty until the owner clears a
   guide, and a release with nothing cleared refuses to build. A release also refuses unfilled placeholders. The contact address comes from `site.json` (`info@svesht.bg`); with none set, the pages leave the contact lines out.
+- `download-guides.txt` (D22) is the owner's second list: a guide in it is whole in the zip, and the website only names it
+  and points at the download (no page, no search text). A guide may not be in both lists.
 - The build stops if any page shows 911 or loads anything from the network.
 
 ## Telling a genuine copy from an altered one
@@ -41,6 +43,7 @@ Anyone can change a copy before passing it on, zipped or installed. Three things
 | --- | --- |
 | `site.json` | version, contact address, link to the source code (both empty until they exist) |
 | `public-guides.txt` | ids cleared for public release |
+| `download-guides.txt` | ids cleared for the download only (D22) |
 | `src/pages/` | page templates; `base.html` is the frame |
 | `src/style.css`, `src/search.js` | the look; search (word handling mirrors `svesht/pipeline/quote.py`, data passed in by the build) |
 | `src/fonts/` | Unbounded and Golos Text (SIL OFL 1.1), subset to Latin and Cyrillic from the google/fonts repository |
