@@ -146,6 +146,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] Own guide `own-evacuation` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources: the Kozloduy instruction and ГДПБЗН leaflet, Община Брезник.
   - the steps are generalised from the Kozloduy and flood rules; helping neighbours, calling 112 when one cannot leave, and not returning until allowed are our own lines. Ask ГДПБЗН how people who cannot walk are evacuated
   - an explosion nearby (Lastbook has a page) is not covered: no Bulgarian source read yet
+- [ ] Own guide `own-apartment-block` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources Bulgarian: РДПБЗН Велико Търново, ГДПБЗН, ДАМТН's lift instruction, and a newspaper report quoting the Българска асансьорна асоциация.
+  - the stuck-lift steps rest on a 2018 press report, not an institution's page; ask ДАМТН or the association for a public text
+  - water on upper floors in a power cut is written as a condition ("if your block uses a pump"); no ВиК source read
+  - heating (топлофикация) failures and heat on upper floors are not covered yet
 
 ## 5. Data
 
