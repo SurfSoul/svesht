@@ -206,6 +206,6 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 
 - The owner, asked whether the fever and stress guides should be public: "on the app that they install yes, on svesht.bg itself not really..we need to make users install". On the decision card that followed he chose "New guides only in the download" (the other options: all guides only in the download; keep every guide on the site too).
 - `svesht/site/download-guides.txt` is a second owner's list. A guide in it is whole in the offline copy (the zip); the website shows its title and first line with „Пълният текст е в Свещ за изтегляне.“, has no page for it, and its search does not quote it. The guides already in `public-guides.txt` stay readable on the site. A guide may not be in both lists.
-- In it now: `own-child-fever`, `own-stress`, and `own-teeth` (written the same day; the card's option said "fever, stress and later guides"). Same terms as D15: unreviewed, with the notice on every page.
+- In it now: `own-child-fever`, `own-stress`, and `own-teeth` and `own-chronic-care` (written the same day; the card's option said "fever, stress and later guides"). Same terms as D15: unreviewed, with the notice on every page.
 - The installed app is not affected: it shows every `approved` guide.
 

@@ -161,6 +161,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - no Bulgarian institution's text was found; ask Българският зъболекарски съюз whether they have or would review one
   - names paracetamol and ibuprofen with no dose; a dentist should read the guide
 
+- [ ] Own guide `own-chronic-care` (unreviewed, D13/D18; in `download-guides.txt`, D22: in the download, not on the website). Source: the British Red Cross page on preparing a household for 72 hours (its site terms were not checked for reuse; facts only, own wording).
+  - nothing illness-specific (diabetes, dialysis, oxygen, heart) is in it: no source was read for those; a doctor should say what to add
+  - the 112 line for a person whose life depends on a powered device is ours
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
