@@ -116,7 +116,7 @@ every word of a question had to be found in a passage. What changed in `quote.py
 - **"How much" questions** are answered only by passages with an amount, when the best one has one.
 - **Bulgarian in Latin letters** is read as Cyrillic word by word (`reading()`): „q“ and „ya“ are я, „4“ is ч, „6“ is ш; where no page
   has the plain reading, ъ is tried for „a“/„u“ and ж for „j“. English words listed in `word_groups.csv` stay as they are.
-- **Refused on purpose:** a dose („Колко … да пия/дам“), fever (no guide), first aid for a pet.
+- **Refused on purpose:** a dose („Колко … да пия/дам“), an adult's fever (no guide), first aid for a pet. A child's fever (`FEVER` and `CHILD` both match) is quoted from `own-child-fever` and from nothing else, and no other question reaches that guide (D21).
 
 Measured with `svesht/eval/run_eval.py` on the nineteen guides: the 50 questions 36 → 42 (the other 8 have no page and are
 refused), the 92 checks unchanged except where noted in the commit, `everyday.bg.txt` 173 of 217 (the old code: 52). Its last

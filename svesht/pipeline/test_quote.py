@@ -663,6 +663,20 @@ class EverydayWording(unittest.TestCase):
             self.assertEqual(choose(q, self.pages), [], q)
         self.assertTrue(choose("Колко вода да пия при жега?", self.pages))
 
+    def test_a_childs_fever_is_answered_only_from_its_own_guide(self):
+        """D21: a child's fever is quoted from own-child-fever and nothing else; an adult's fever, a dose and a rash
+        without fever stay refused, and no other question reaches that guide."""
+        for q in ("Детето има температура 39, какво да правя?", "Бебето е с температура",
+                  "Кога високата температура при дете е опасна?", "Синът ми вдигна температура и получи гърч"):
+            got = choose(q, self.pages)
+            self.assertTrue(got, q)
+            self.assertTrue(all(key.startswith("own-child-fever/") for key, *_ in got), (q, got))
+        for q in ("Имам температура 39", "Колко парацетамол да дам на дете с температура?", "Детето има обрив",
+                  "Баба е с висока температура"):
+            self.assertEqual(choose(q, self.pages), [], q)
+        for q in ("Детето се задави", "Как да сваля кърлеж?", "Бебето има диария"):
+            self.assertFalse(any(key.startswith("own-child-fever/") for key, *_ in choose(q, self.pages)), q)
+
     def test_everyday_list_does_not_fall_back(self):
         answered = sum(bool(choose(q, self.pages)) for q in eval_lines("everyday.bg.txt"))
         self.assertGreaterEqual(answered, 165, "everyday.bg.txt: fewer answered than when the list was written (173 of 217)")
