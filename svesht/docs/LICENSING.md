@@ -168,6 +168,8 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] `own-first-aid`, section „Как да прецените състоянието на пострадал или болен човек“ (added 2026-12-20, D18): from БЧК's training book (consciousness, breathing check, normal rates). The book dates from the 2008 programme; an instructor should confirm the rates and the advice not to look for a pulse.
 - [ ] Childbirth before help arrives: NOT written. No Bulgarian institution's text and no European institutional page was found (searched МЗ, БЧК, NHS, British Red Cross, St John Ambulance); needs a source from a midwife or obstetric body.
 
+- [ ] `own-drinking-water`, section „Вода от река, извор или кладенец“ (added 2026-12-20, D18): from WECF's Bulgarian compendium, module Б1. Rainwater, filters and how to disinfect a well are NOT covered: modules Б2 and Б8 of the same compendium were not read yet, and РЗИ should be asked for its well-disinfection instructions.
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
