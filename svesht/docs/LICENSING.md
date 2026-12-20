@@ -174,6 +174,8 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] `own-food-no-fridge`, sections „Кои домашни консерви носят риск от ботулизъм“ and „Мед за бебе под 1 година“ (added 2026-12-20, D18): from the WHO fact sheet on botulism. A canning method (sterilising times and temperatures for jars) is NOT written: no institutional source was found; ask НЦЗПБ or БАБХ.
 
+- [ ] `own-mountain`, section „Ако се загубите в планината“ (added 2026-12-20, D18): from a 2016 press report quoting ПСС's director; ask ПСС to confirm it and whether they have a text on finding the way with map and compass (none was found, so none is written).
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
