@@ -185,3 +185,8 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - The owner asked for a comparison with lastbook.org and then said to add everything on the gap list ("Let's go and add of them", read as "all of them").
 - Order: (1) emergencies not covered (radiation, industrial accident, landslide, storm, evacuation; explosion when a source is found), (2) life in an apartment block, (3) health beyond first aid, (4) water sources, storage and sanitation depth, (5) long-term skills, then Bulgarian Wikipedia and videos. Lastbook's tsunami, hurricane, tornado and volcano pages are skipped.
 - Each new guide follows D11 and D13: Bulgarian sources first, every number in claims.csv, in the LOCAL library unreviewed. A new guide is not in `public-guides.txt` until the owner adds its line.
+
+### D19 (2026-12-20): the five guides of PR 11 are cleared for public release
+
+- The owner merged PR 11 and answered "yes" to making its five guides public (radiation, industrial accident, landslide, storm, evacuation), on the same terms as D15: unreviewed, behind the notice that Свещ is not a medical body.
+- Their open points in `LICENSING.md` section 4 stay open. `own-apartment-block` and later guides are not covered by this answer; each batch is asked for separately.

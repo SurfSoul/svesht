@@ -24,3 +24,9 @@ own-power-cut
 own-toilet-hygiene
 own-wildfire
 own-winter-cold
+# Owner's decision, 2026-12-20 (D19): the five guides of PR 11 are cleared on the same terms as D15.
+own-chemical-accident
+own-evacuation
+own-landslide
+own-radiation
+own-storm

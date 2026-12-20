@@ -32,7 +32,7 @@ Done:
 
 ## Next
 
-0. Content gaps against Lastbook (D18, 2026-12-20). Batch 1 is written: `own-radiation`, `own-chemical-accident`, `own-landslide`, `own-storm`, `own-evacuation` (24 guides, 176 section pages; approved for the local library, not yet in `public-guides.txt`). Chat has triggers for radiation, a toxic-gas accident and a landslide. Still to write, in order: an explosion nearby (no source yet); life in an apartment block; health beyond first aid (assessing a sick person, child fever, chronic illness, teeth, birth, stress, care of older people, shock); water sources and storage, outdoor toilet, sewage; long-term skills (growing, preserving, repairs, power, radio, map and compass); then Bulgarian Wikipedia and videos.
+0. Content gaps against Lastbook (D18, 2026-12-20). Batch 1 is written: `own-radiation`, `own-chemical-accident`, `own-landslide`, `own-storm`, `own-evacuation`; batch 2 is `own-apartment-block` (25 guides; the five of batch 1 are cleared for public release, D19; `own-apartment-block` is in the local library only). Chat has triggers for radiation, a toxic-gas accident and a landslide. Still to write, in order: an explosion nearby (no source yet); health beyond first aid (assessing a sick person, child fever, chronic illness, teeth, birth, stress, care of older people, shock); water sources and storage, outdoor toilet, sewage; long-term skills (growing, preserving, repairs, power, radio, map and compass); then Bulgarian Wikipedia and videos.
 
 Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 
