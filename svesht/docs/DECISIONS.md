@@ -195,3 +195,9 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 
 - The owner merged PR 12 and answered "yes" when asked whether `own-apartment-block` should be public. It is in `public-guides.txt`. Whether the answer covers later guides is unclear, so each batch is still asked for.
 - `own-child-fever` is written from the NHS page (no Bulgarian institution's text found). D17 keeps fever questions refused in Chat, and the guide's 112 list was answering „Детето има обрив“, so `quote.py` (`UNQUOTED`) keeps this guide out of Chat's quotes. It is read in the library. Proposed, not decided: let Chat quote it for questions about a child's fever.
+
+### D21 (2026-12-20): Chat quotes the child-fever guide for a child's fever
+
+- The owner chose "Let Chat quote it" on a decision card. The recommendation put to him was to keep refusing, because the guide rests on the NHS and no paediatrician has read it.
+- A question that names a child and a fever is answered from `own-child-fever` only, with the 112 line when a seizure or another emergency is named. An adult's fever, any dose question and a rash without fever stay refused; no other question is answered from that guide. This replaces the "not quoted" part of D20 and narrows D17's "fever stays refused" to adults.
+- The guide is still not in `public-guides.txt`.

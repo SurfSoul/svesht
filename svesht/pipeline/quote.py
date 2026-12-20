@@ -184,7 +184,8 @@ def condition(question):
 MEDICINE = re.compile(r'(какво|какви|кое|кои)\s+лекарств\w*\s+(да|за)|каква\s+доза|колко\s+(таблетки|хапчета|мг)'
                       r'|колко\s+(?!вода|течност)\w+(\s+\w+)?\s+да\s+(пия|изпия|взема|вземам|дам|давам)\b', re.I)   # „Колко капки йод да пия за…“
 FEVER = re.compile(r'(имам|има|вдигна|вдига|вдигнал|вдигнала|висока|високата|с)\s+температура|температура\s+(от\s+)?\d|треска', re.I)   # no guide on fever
-UNQUOTED = ('own-child-fever/',)   # read in the library, never quoted by Chat: fever questions are refused (FEVER), and its 112 list must not answer „Детето има обрив“. The owner decides whether Chat may quote it
+CHILD = re.compile(r'\b(дете\w*|деца\w*|бебе\w*|кърмаче\w*|син\w{0,2}|дъщеря\w*|внуч\w+|малки\w+)\b', re.I)
+CHILD_FEVER = ('own-child-fever/',)   # quoted only for a child's fever (D21): an adult's fever stays refused, and its 112 list must not answer „Детето има обрив“
 BEFORE = re.compile(r'\b(преди|предварително|подгот\w+)\b', re.I)
 DURING = re.compile(r'\b(по време|докато)\b', re.I)
 AFTER = re.compile(r'\bслед\b', re.I)
@@ -423,7 +424,8 @@ def choose(question, pages, top=3):
     for pattern, means, _ in PHRASES:
         question = pattern.sub(means, question)
     q = words(question)
-    if not q or MEDICINE.search(question) or FEVER.search(question):
+    child_fever = bool(FEVER.search(question) and CHILD.search(question))
+    if not q or MEDICINE.search(question) or (FEVER.search(question) and not child_fever):
         return []   # which medicine or dose to take is for a doctor; Svesht quotes no answer to it
     urgent = condition(typed)      # an emergency, or an injury or illness with a section of its own
     calls = bool(urgent and urgent[2])
@@ -438,8 +440,8 @@ def choose(question, pages, top=3):
     q_water = _water(question)
     items, guide = [], {}
     for key, page in pages:
-        if any(g in key for g in UNQUOTED):
-            continue
+        if any(g in key for g in CHILD_FEVER) != child_fever:
+            continue   # a child's fever is answered from its own guide and nothing else; no other question reaches that guide
         guide[key], blocks, _ = _parsed(page)
         for kind, text, steps, heading, w, ctx, rest in blocks:
             items.append((key, kind, text, list(steps), heading, w, ctx, rest))
