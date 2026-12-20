@@ -184,6 +184,7 @@ def condition(question):
 MEDICINE = re.compile(r'(какво|какви|кое|кои)\s+лекарств\w*\s+(да|за)|каква\s+доза|колко\s+(таблетки|хапчета|мг)'
                       r'|колко\s+(?!вода|течност)\w+(\s+\w+)?\s+да\s+(пия|изпия|взема|вземам|дам|давам)\b', re.I)   # „Колко капки йод да пия за…“
 FEVER = re.compile(r'(имам|има|вдигна|вдига|вдигнал|вдигнала|висока|високата|с)\s+температура|температура\s+(от\s+)?\d|треска', re.I)   # no guide on fever
+UNQUOTED = ('own-child-fever/',)   # read in the library, never quoted by Chat: fever questions are refused (FEVER), and its 112 list must not answer „Детето има обрив“. The owner decides whether Chat may quote it
 BEFORE = re.compile(r'\b(преди|предварително|подгот\w+)\b', re.I)
 DURING = re.compile(r'\b(по време|докато)\b', re.I)
 AFTER = re.compile(r'\bслед\b', re.I)
@@ -437,6 +438,8 @@ def choose(question, pages, top=3):
     q_water = _water(question)
     items, guide = [], {}
     for key, page in pages:
+        if any(g in key for g in UNQUOTED):
+            continue
         guide[key], blocks, _ = _parsed(page)
         for kind, text, steps, heading, w, ctx, rest in blocks:
             items.append((key, kind, text, list(steps), heading, w, ctx, rest))

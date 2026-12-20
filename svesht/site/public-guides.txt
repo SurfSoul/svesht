@@ -30,3 +30,5 @@ own-evacuation
 own-landslide
 own-radiation
 own-storm
+# Owner's decision, 2026-12-20 (D20): the apartment-block guide is cleared on the same terms.
+own-apartment-block

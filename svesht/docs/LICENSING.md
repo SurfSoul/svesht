@@ -150,6 +150,12 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - the stuck-lift steps rest on a 2018 press report, not an institution's page; ask ДАМТН or the association for a public text
   - water on upper floors in a power cut is written as a condition ("if your block uses a pump"); no ВиК source read
   - heating (топлофикация) failures and heat on upper floors are not covered yet
+- [ ] Own guide `own-child-fever` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`; not quoted by Chat, D20). Source: NHS „High temperature (fever) in children“ (Open Government Licence); no Bulgarian institution's page found.
+  - a paediatrician must read it before release: the age limits for paracetamol and ibuprofen, and "GP or out-of-hours practice the same day" as the Bulgarian reading of NHS 111
+  - no dose is given, on purpose
+- [ ] Own guide `own-stress` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources: NHS leaflet „Coping with stress following a major incident“ (Open Government Licence) and БЧК's news page for the support line 0800 11 466.
+  - confirm with БЧК that the line is permanent and its hours; re-check the number on the day of release
+  - the line on someone who may take their own life (112, do not leave them alone) is ours; a psychologist should read the guide
 
 ## 5. Data
 
