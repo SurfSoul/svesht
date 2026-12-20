@@ -165,6 +165,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - nothing illness-specific (diabetes, dialysis, oxygen, heart) is in it: no source was read for those; a doctor should say what to add
   - the 112 line for a person whose life depends on a powered device is ours
 
+- [ ] `own-first-aid`, section „Как да прецените състоянието на пострадал или болен човек“ (added 2026-12-20, D18): from БЧК's training book (consciousness, breathing check, normal rates). The book dates from the 2008 programme; an instructor should confirm the rates and the advice not to look for a pulse.
+- [ ] Childbirth before help arrives: NOT written. No Bulgarian institution's text and no European institutional page was found (searched МЗ, БЧК, NHS, British Red Cross, St John Ambulance); needs a source from a midwife or obstetric body.
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
