@@ -150,12 +150,20 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - the stuck-lift steps rest on a 2018 press report, not an institution's page; ask ДАМТН or the association for a public text
   - water on upper floors in a power cut is written as a condition ("if your block uses a pump"); no ВиК source read
   - heating (топлофикация) failures and heat on upper floors are not covered yet
-- [ ] Own guide `own-child-fever` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`; quoted by Chat only for a child's fever, D21). Source: NHS „High temperature (fever) in children“ (Open Government Licence); no Bulgarian institution's page found.
+- [ ] Own guide `own-child-fever` (unreviewed, D13/D18; in `download-guides.txt`, D22: in the download, not on the website; quoted by Chat only for a child's fever, D21). Source: NHS „High temperature (fever) in children“ (Open Government Licence); no Bulgarian institution's page found.
   - a paediatrician must read it before release: the age limits for paracetamol and ibuprofen, and "GP or out-of-hours practice the same day" as the Bulgarian reading of NHS 111
   - no dose is given, on purpose
-- [ ] Own guide `own-stress` (LOCAL library, unreviewed, D13/D18; not in `public-guides.txt`). Sources: NHS leaflet „Coping with stress following a major incident“ (Open Government Licence) and БЧК's news page for the support line 0800 11 466.
+- [ ] Own guide `own-stress` (unreviewed, D13/D18; in `download-guides.txt`, D22: in the download, not on the website). Sources: NHS leaflet „Coping with stress following a major incident“ (Open Government Licence) and БЧК's news page for the support line 0800 11 466.
   - confirm with БЧК that the line is permanent and its hours; re-check the number on the day of release
   - the line on someone who may take their own life (112, do not leave them alone) is ours; a psychologist should read the guide
+
+- [ ] Own guide `own-teeth` (unreviewed, D13/D18; in `download-guides.txt`, D22: in the download, not on the website). Sources: NHS pages on toothache, dental abscess and a knocked-out tooth (Open Government Licence).
+  - no Bulgarian institution's text was found; ask Българският зъболекарски съюз whether they have or would review one
+  - names paracetamol and ibuprofen with no dose; a dentist should read the guide
+
+- [ ] Own guide `own-chronic-care` (unreviewed, D13/D18; in `download-guides.txt`, D22: in the download, not on the website). Source: the British Red Cross page on preparing a household for 72 hours (its site terms were not checked for reuse; facts only, own wording).
+  - nothing illness-specific (diabetes, dialysis, oxygen, heart) is in it: no source was read for those; a doctor should say what to add
+  - the 112 line for a person whose life depends on a powered device is ours
 
 ## 5. Data
 
