@@ -134,7 +134,7 @@ Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any
 - Upstream reads every `*.zim` in `library-data/collections/` (`engine/encyclopedias.py`, `/zim/<file>/<article>` in `engine/library.py`, full-text search through the file's own Xapian index at `/api/collection-search`). Articles are served with scripts off (`ZIM_CSP` in `server.py`). `/api/library` lists the files as `zims`.
 - `svesht/pipeline/add_wikipedia.py <file> --data <data folder>` checks a downloaded `wikipedia_bg_*.zim` and copies it there (no network; `--replace` swaps an older copy; `--sha256` compares with Kiwix's published checksum).
 - `web/svesht.js` adds the Уикипедия sidebar row, the page with the licence, the banner on the guides page and the paragraph in About, only when `zims` is not empty. Without a file the pages stay closed.
-- Search inside the file matches whole words: Kiwix's index has no Bulgarian word forms („планина“ does not find „планини“). The app's top search shows Wikipedia's results under the guides', headed „В Уикипедия“.
+- Search inside the file probably matches whole words only: in a test file built with libzim, „планини“ did not find „планина“. Not checked with a real Kiwix file. The app's top search shows Wikipedia's results under the guides', headed „В Уикипедия“.
 
 ## Merging from upstream
 
