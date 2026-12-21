@@ -92,6 +92,7 @@ Data folder layout (from `pack-spec.json`): `library-data/{catalog.json, search.
 
 - macOS: Apple Silicon, macOS 14 or later; needs `uv`; CPython 3.11.18 exactly. `bash packaging/llm/build_llm_macos.sh`, then `bash packaging/build_app_macos.sh`. Output is ad-hoc signed; Developer ID signing and notarisation are a separate release step with keys kept outside the repo.
 - Свещ's own Mac build: `bash svesht/packaging/build_macos.sh` makes `Svesht.app` and `Svesht-<version>-mac-arm64.dmg` (`svesht/packaging/svesht_macos.spec`, a copy of upstream's spec with the guides inside and no AI runner, setup manifest or Sparkle; keep it in step with upstream's). `.github/workflows/svesht-installers.yml` runs it on GitHub's Mac machines.
+- Свещ's own Windows build: `svesht/packaging/build_windows.sh` makes `Svesht.exe` (upstream's PyInstaller command with the guides inside, no AI runner or setup manifest) and an Inno Setup installer (`svesht_windows.iss`) instead of upstream's own setup program.
 - Windows: 64-bit, in Git Bash; CPython 3.14; WebView2 files from NuGet; per-user installer; signing through SignTool with Azure Artifact Signing.
 - Linux: Ubuntu 24.04 or 26.04, or Debian 13; `.deb` packages built per release.
 
@@ -128,9 +129,10 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `engine/encyclopedias.py` | `LABELS`: `wikipedia_bg` is „Уикипедия на български“, ahead of the plain `wikipedia` prefix that would call it "Wikipedia (text only)" in search results | Yes, as per-language labels |
 | `assistant.py` | In a library with Свещ's pages, Chat gets no encyclopedia articles in its first search and the model gets no `search_encyclopedia` / `read_encyclopedia` tools (D23). Other libraries behave as upstream | No |
 | `app/main.py` | Installers (2026-12-21): `APP_DIR = 'Svesht'` names the app's settings and data folders (was `Lastbook`), so Свещ and a Lastbook on the same computer never open each other's library; the folder inside is still `LastbookData`, which `engine/setup/install.py` expects. `svesht_seed()` and four lines in `main()`: with no library found, the guides bundled in the package are copied to the app's own data folder and opened (`svesht/packaging/seed.py`), so Setup and its downloads from Lastbook's server never show; a newer app refreshes those guides. A run from source has no bundled guides and behaves as upstream. Start-up error messages are in Bulgarian | No |
-| `app/shell_macos.py`, `app/shell_windows.py` | The window title, the alert title and the Mac app menu say „Свещ“; the Mac menu has no "Check for Updates…" (`engine/update.py` asks Lastbook's server). The other Mac menus are still English | No |
+| `app/shell_macos.py`, `app/shell_windows.py` | The window title, the alert title and the Mac app menu say „Свещ“; the Mac menu has no "Check for Updates…" (`engine/update.py` asks Lastbook's server). The other Mac menus are still English. The Windows window's own error messages are in Bulgarian | No |
 | `app/tests/test_data_folder.py` | Expects the `Svesht` folders and the Bulgarian "not a library" message | No |
 | `packaging/scan_package_macos.py` | Reads the program's name from the bundle's `CFBundleExecutable` instead of assuming `Lastbook` | Yes |
+| `packaging/scan_app_package.py` | `--exe` names the program (default `Lastbook.exe`); `--no-llm` drops the requirement for the AI runner and the setup manifest, for a build without them | Yes |
 | `web/svesht.css` | Hides the sidebar's Settings link (`#sideSettings`): upstream's "Library and local AI" page offers Lastbook's packs, its 17 GB model and its update notices | No |
 
 Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`; its Wikipedia cases need libzim and are skipped without it).

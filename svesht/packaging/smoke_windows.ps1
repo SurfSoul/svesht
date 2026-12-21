@@ -8,7 +8,7 @@ if ($p.ExitCode -ne 0) { throw "the installer ended with $($p.ExitCode)" }
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\Svesht\Svesht.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw "not installed: $exe" }
 $data = Join-Path $env:LOCALAPPDATA 'Svesht\LastbookData'
-if (Test-Path -LiteralPath $data) { throw "a library is already at $data: this check wants a clean first start" }
+if (Test-Path -LiteralPath $data) { throw "a library is already at ${data}: this check wants a clean first start" }
 $app = Start-Process -FilePath $exe -PassThru
 $log = Join-Path $data 'derived\logs\lastbook.log'
 foreach ($i in 1..60) {

@@ -3,7 +3,7 @@
 # data folder, the engine opens them, and nothing fails in the log.   bash svesht/packaging/smoke_macos.sh <Svesht.app>
 set -euo pipefail
 APP="$1"
-FAKE="$(mktemp -d)"
+FAKE="$(cd "$(mktemp -d)" && pwd -P)"   # the real path: the log names the folder as the system resolves it
 export HOME="$FAKE"            # the app's folders are under ~/Library/Application Support: a clean first start, and nothing of the user's is touched
 DATA="$FAKE/Library/Application Support/Svesht/LastbookData"
 "$APP/Contents/MacOS/Svesht" &
