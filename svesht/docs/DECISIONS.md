@@ -230,3 +230,10 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - Signing is not decided. Costs found on 2026-12-21: Apple Developer Program 99 USD a year (Developer ID and notarisation); Microsoft's Artifact Signing takes private persons only in the US and Canada; Certum's open-source certificate is 49 EUR a year; SignPath Foundation is free for open-source projects with a public repository. He decides after trying the builds.
 - Proposed, not confirmed by the owner: the first installers carry no AI runner or model (Chat answers with quotes), and the map and Wikipedia stay add-ons outside the installer.
 - The installers carry the guides (`svesht/packaging/`), so the first start downloads nothing. The Windows installer is Inno Setup's, not upstream's own setup program.
+
+### D26 (2026-12-21): Voice starts as Read aloud with the computer's own Bulgarian voice
+
+- The owner asked whether voice can be used in the app and chose, of four options on a decision card, reading aloud with the computer's voice (the others: a bundled Piper voice, reading aloud plus spoken questions, nothing for now).
+- Upstream already has Read aloud (`web/speak.js`) with local system voices only. Свещ makes it pick a Bulgarian voice („Daria“ on a Mac, „Ivan“ on Windows) and, where there is none, shows how to add one in the system's settings. Windows does not install „Ivan“ by itself; adding it needs the internet once and is done by the person, not by the app.
+- A guide is read through, section after section. The notice is spoken first, once; later sections leave out only the block at their top and at their end that was already heard.
+- No voice or engine ships with Свещ, so nothing is added to the size or the licences. Assessed and set aside for now: Piper's `bg_BG-dimitar-medium` (63 MB; the voice is CC0/MIT, the engine `piper1-gpl` is GPL-3 and would ship as a separate add-on) and spoken questions through whisper.cpp (MIT; the smallest model worth using for Bulgarian is 547 MB, and it needs microphone recording in both windows).

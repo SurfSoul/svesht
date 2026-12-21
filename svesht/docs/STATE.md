@@ -37,6 +37,8 @@ Done:
 - Website and browser edition (2026-12-17, `svesht/site/`, see its README): a static site in the chosen pine-green look, built by `build_site.py`. Zipped, it is the first downloadable package: the guides, search with word-for-word quotes (same word handling as Chat's quotes, 112 first for emergencies) and the 112 card, in any browser with no install and no model; 1,5 MB. A preview build marks every page; a release builds only guides listed in `svesht/site/public-guides.txt`, which is empty. Not hosted anywhere and not published.
 - The app has the same look (`web/svesht.css`), the star and the name in its frame, and starts in Bulgarian. Checked in the browser version only (`server.py`), not in the native window. Most of its screens and all of upstream's topic cards are still English and US-centred; the beige ink drawings remain.
 
+- Read aloud (2026-12-21, D26): the „Четене на глас“ button on a guide page reads with the computer's own Bulgarian voice and goes on through the guide's sections; with no Bulgarian voice it shows how to add one. Checked in the browser version with a stand-in voice only: the text handed to the voice, the voice picked (local Bulgarian, never an online one), the page turns. Not yet heard: no real voice has read a guide, on a Mac or on Windows. Listen for how numbers and units are read (1,5 л, 25 °C, 112) before telling people about it. Chat's answers have no such button.
+
 ## Next
 
 0. Content gaps against Lastbook (D18, 2026-12-20). Batch 1 is written: `own-radiation`, `own-chemical-accident`, `own-landslide`, `own-storm`, `own-evacuation`; batch 2 is `own-apartment-block` (25 guides; the five of batch 1 are cleared for public release, D19; `own-apartment-block` too, D20). Batch 3 so far: a shock section in `own-first-aid`, `own-stress` (local library only) and `own-child-fever` (local library only; Chat quotes it only for a child's fever, D21. Chat has triggers for radiation, a toxic-gas accident and a landslide. Still to write, in order: an explosion nearby (no source yet); health beyond first aid (assessing a sick person, chronic illness, teeth, birth, care of older people); water sources and storage, outdoor toilet, sewage; long-term skills (growing, preserving, repairs, power, radio, map and compass); then Bulgarian Wikipedia and videos.
@@ -78,3 +80,4 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 - The licence notes in `content/candidates.md` come from general knowledge.
 - Whether the legacy numbers 150, 160 and 166 still operate alongside 112.
 - Cost and hour estimates.
+- Read aloud in the native windows: whether WKWebView lists the Mac's Bulgarian voice (Safari is said to hide voices that were downloaded), and whether WebView2 lists „Ivan“ once added.

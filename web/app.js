@@ -1003,8 +1003,9 @@ async function reader(id, page, from, view) {
       catch { toast('This page could not be read aloud. Try again.'); return '' }   // shown, not only spoken: the sound may be off
       hadText = !!(t.text || '').trim();
       if (!hadText) toast('This page has no text that can be read aloud.');
-      return hadText ? (isPdf ? `Page ${page}. ` : '') + t.text : 'This page has no text that can be read aloud.';
-    }, isPdf && page < total ? () => { if (!hadText) return; try { sessionStorage.setItem('sg.speakOn', id) } catch { } location.hash = go(page + 1) } : null);
+      return hadText ? (isPdf ? `Page ${page}. ` : '') + (window.Svesht && Svesht.readText ? Svesht.readText(id, t.text) : t.text) : 'This page has no text that can be read aloud.';   // Svesht: a section read after the one before it does not repeat the lines they share
+    }, isPdf && page < total ? () => { if (!hadText) return; try { sessionStorage.setItem('sg.speakOn', id) } catch { } location.hash = go(page + 1) }
+      : window.Svesht && Svesht.readOn ? () => { if (hadText) Svesht.readOn({ id, api, from }) } : null);   // Svesht: a guide is one page per section; reading goes on to the next section (svesht.js)
     let goingOn = null;
     try { goingOn = sessionStorage.getItem('sg.speakOn'); sessionStorage.removeItem('sg.speakOn') } catch { }
     // Reading went on to this page by itself: keyboard focus goes back to Stop when route() has finished and put it on the page's
