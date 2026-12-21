@@ -76,6 +76,17 @@ class Preview(unittest.TestCase):
         digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
         self.assertEqual((self.out / "online" / "SHA256SUMS.txt").read_text(), f"{digest}  {self.zip.name}\n")
 
+    def test_a_guide_without_an_official_source_says_so(self):
+        """D24: claims with status unofficial are named as trade and specialist sites, never as checked against institutions."""
+        with zipfile.ZipFile(self.zip) as z:
+            top = self.zip.stem
+            solar = z.read(f"{top}/biblioteka/own-solar-power.html").decode("utf-8")
+            water = z.read(f"{top}/biblioteka/own-drinking-water.html").decode("utf-8")
+        self.assertIn("не намерихме официален източник. Използвахме текстове на търговци", solar)
+        self.assertNotIn("проверени спрямо български източници", solar)
+        self.assertIn("проверени спрямо български източници", water)
+        self.assertNotIn("текстове на търговци", water)
+
     def test_the_site_shows_the_zip_checksum_and_the_copy_does_not_vouch_for_itself(self):
         digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
         self.assertIn(digest, (self.out / "online" / "proverka.html").read_text(encoding="utf-8"))

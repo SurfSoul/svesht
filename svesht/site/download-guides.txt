@@ -16,3 +16,4 @@ own-cucumbers
 own-green-beans
 own-map-compass
 own-home-plumbing
+own-solar-power

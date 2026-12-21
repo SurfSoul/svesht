@@ -44,14 +44,14 @@ reviewed_by:              (empty until a specialist has read it)
 | `statement` | the sentence it supports, shortened |
 | `source_title`, `source_publisher`, `source_url` | where it was checked |
 | `checked_on`, `checked_by` | when and by whom |
-| `status` | `verified` (a Bulgarian institution says it), `international` (no Bulgarian institution says it after a real search; a European or international public body does, cited on the page, D11), or `unverified` (not found; the figure must not be in the guide) |
+| `status` | `verified` (a Bulgarian institution says it), `international` (no Bulgarian institution says it after a real search; a European or international public body does, cited on the page, D11), or `unverified` (not found; the figure must not be in the guide), or `unofficial` (D24, the owner's call per guide: no institution says it; a trade or specialist site does, and the page says so under the guide). |
 | `note` | anything a reviewer should know |
 
 ## What the build checks
 
 `make_library.py --own svesht/content/own` builds a guide only when:
 - its register row is `approved`
-- every quantity in the guide (read with `numcheck.extract`) appears in the `value` of a `verified` or `international` claim
+- every quantity in the guide (read with `numcheck.extract`) appears in the `value` of a `verified`, `international` or `unofficial` claim
 
 A draft is left out. A number with no claim stops the build.
 
