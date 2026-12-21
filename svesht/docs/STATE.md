@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 
 ## Where things stand
 
@@ -48,6 +48,8 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 4. Next guide topics: a car stuck in water and children's fever (no acceptable source yet), getting lost and fog in the mountains, ice on lakes, other gas distributors' emergency lines.
 - App in Bulgarian (2026-12-17, `web/svesht.js`, `web/svesht.css`): the app opens on Свещ's own guides page (112 card, one card per guide), Chat starts with Bulgarian questions and answers in quotes with no model, About is Свещ's. Upstream's US pages (topic routes, sources, ink drawings) are closed, and Videos and Map stay hidden until the library has videos or a map set. English strings upstream has not made translatable are translated by a dictionary in `svesht.js`; a new upstream string shows in English until added there. Library pages are pine green and no longer show the `[ИМЕЙЛ]` placeholder. Checked in the browser version only; the native Mac window is not yet seen with these changes. Not done: Setup and update screens (still upstream's flow and wording).
 - Map of Bulgaria (2026-12-17, owner asked for it): `svesht/pipeline/build_map_bg.py` builds it from the Geofabrik Bulgaria extract, which a person downloads (the script uses no network). 2,0 million features, 39 048 help points, 8 800 places from the 16 Dec 2026 extract. The Map page opens on Bulgaria, in Bulgarian, in metres and kilometres, with the OpenStreetMap credit. The map files are not in the repository (480 MB); build them into the data folder. Not there: relief and contour lines, address search, a sea/coast layer of its own (the world outline draws the Black Sea). The Map stays hidden when the data folder has no map.
+
+- Bulgarian Wikipedia (2026-12-21, D23): the app reads Kiwix's `wikipedia_bg_*` ZIM file from `library-data/collections/`. `svesht/pipeline/add_wikipedia.py <file> --data <data folder>` checks and copies a file a person downloaded from download.kiwix.org/zim/wikipedia/ (October 2026: `all_maxi` 4,6 GB with pictures, `all_nopic` 1,6 GB, `all_mini` 0,6 GB). With a file in, the sidebar has „Уикипедия“, its page has search, the front page and the licence (CC BY-SA 4.0), the guides page has a banner, About has a paragraph, and the top search lists articles under the guides. Chat does not answer from Wikipedia. Checked in the browser version with a small test file made with libzim; see the pull request for whether a real Kiwix file was tried. Not done: a download from inside the app, word forms in Wikipedia's search, a note on the website.
 
 ## Before the first public release
 

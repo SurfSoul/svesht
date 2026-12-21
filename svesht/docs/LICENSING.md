@@ -186,7 +186,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 ## 5. Data
 
-- [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
+- [x] Bulgarian Wikipedia (register row `wikipedia-bg`, D23): text is CC BY-SA 4.0 and GFDL (Wikimedia Terms of Use, read 2026-12-21). The Kiwix ZIM file is used unchanged. The app's Уикипедия page and About page name the licence, the authors (Wikipedia's contributors), bg.wikipedia.org for each page's history, and Kiwix as the maker of the copy; the line above every article names the licence.
+  - Свещ does not host or pass on the ZIM file: a person downloads it from Kiwix. If Свещ ever ships the file inside a package, check the pictures first: the maxi file's images keep their own licences, and the Terms of Use except fair-use content from free reuse. The nopic file has no pictures.
+  - No Wikipedia logo or wordmark in the app's own pages (Wikimedia trademark policy); the name „Уикипедия“ is used to say what the file is.
 - [ ] OpenStreetMap (ODbL): the attribution text on the map and credits page; share-alike for derived databases.
 - [ ] Geofabrik extracts: follow their terms for the download.
 

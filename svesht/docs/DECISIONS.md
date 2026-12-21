@@ -209,3 +209,10 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - In it now: `own-child-fever`, `own-stress`, and `own-teeth`, `own-chronic-care` and `own-potatoes` (written the same day; the card's option said "fever, stress and later guides"). Same terms as D15: unreviewed, with the notice on every page.
 - The installed app is not affected: it shows every `approved` guide.
 
+### D23 (2026-12-21): Bulgarian Wikipedia is an optional file in the library; Chat does not answer from it
+
+- The owner asked for Bulgarian Wikipedia offline. Upstream reads encyclopedias as ZIM files in `library-data/collections/` (Kiwix's format, through libzim), so Свещ uses the same reader: no new engine code.
+- The file is Kiwix's own `wikipedia_bg_*` ZIM, unchanged. A person downloads it (the app's one network module is not touched) and `svesht/pipeline/add_wikipedia.py` checks it and copies it in. October 2026 sizes: all articles with pictures 4,6 GB (`all_maxi`), without pictures 1,6 GB (`all_nopic`), openings only 0,6 GB (`all_mini`). Suggested for a computer with room: `all_maxi`. The app takes any of them.
+- Свещ does not host the file (4,6 GB, and the pictures' licences are not Свещ's to clear). A download inside the app, with a checksum, is a later step and needs its own decision because of the no-network rule.
+- Chat does not read Wikipedia in a library that holds Свещ's guides: no articles in the first search, no encyclopedia tools for the model. With articles in, a question no guide covers (a medicine dose) would stop being refused, and unchecked numbers would reach the answer. Wikipedia is for reading and for search, where its results sit under the guides' and are labelled.
+- Every Wikipedia page in the app says it is written by volunteers, not checked by Свещ, under CC BY-SA 4.0. Register row: `wikipedia-bg`.

@@ -57,7 +57,7 @@ Runbook: `PHASE0.md`. One question: does the fork run with BgGPT answering in Bu
 
 ## Phase 3: Wikipedia, map, search
 
-- [ ] Add Bulgarian Wikipedia as a ZIM file in `library-data/collections/`; check how upstream lists encyclopedias
+- [x] Add Bulgarian Wikipedia as a ZIM file in `library-data/collections/` (D23, `svesht/pipeline/add_wikipedia.py`); upstream lists encyclopedias by exact file name in `web/app.js`, so Свещ's page is in `web/svesht.js`
 - [ ] Build the Bulgaria map set (`build_packs.py map eu-bg`); find out what the coverage check needs and whether the base map alone is acceptable for version 1
 - [ ] Place layers that matter: hospitals, pharmacies, water, fire stations, shelters
 - [ ] Search: measure keyword recall on the 50-question set; then try, in order, query expansion with word forms, a Bulgarian stemmer, a multilingual embedding model

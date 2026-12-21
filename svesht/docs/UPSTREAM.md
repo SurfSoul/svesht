@@ -123,8 +123,18 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `web/map.js` | A remembered view (last position or home area) outside the map's own bounds no longer wins on a bare `#/map`: the map opens on its whole area. A data folder that once showed the US base map opened a Bulgaria map on the US | Yes |
 | `translations/desktop/bg.json`, `web/i18n-locales.js` | The name Свещ in place of Lastbook in the Bulgarian messages; regenerated | No |
 | `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
+| `web/app.js` | Two more one-line hooks into `svesht.js` (D23): `zimLabel()` asks it for an encyclopedia's Bulgarian name, and `encyclopedias()` hands over to Свещ's Уикипедия page. Upstream's page lists four English files by exact name (`ZIMS`), so any other file shows as "no encyclopedias" | Maybe: listing whatever files `/api/library` reports would be the upstream fix |
+| `engine/encyclopedias.py` | `LABELS`: `wikipedia_bg` is „Уикипедия на български“, ahead of the plain `wikipedia` prefix that would call it "Wikipedia (text only)" in search results | Yes, as per-language labels |
+| `assistant.py` | In a library with Свещ's pages, Chat gets no encyclopedia articles in its first search and the model gets no `search_encyclopedia` / `read_encyclopedia` tools (D23). Other libraries behave as upstream | No |
 
-Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`).
+Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`; its Wikipedia cases need libzim and are skipped without it).
+
+## Encyclopedias (Bulgarian Wikipedia)
+
+- Upstream reads every `*.zim` in `library-data/collections/` (`engine/encyclopedias.py`, `/zim/<file>/<article>` in `engine/library.py`, full-text search through the file's own Xapian index at `/api/collection-search`). Articles are served with scripts off (`ZIM_CSP` in `server.py`). `/api/library` lists the files as `zims`.
+- `svesht/pipeline/add_wikipedia.py <file> --data <data folder>` checks a downloaded `wikipedia_bg_*.zim` and copies it there (no network; `--replace` swaps an older copy; `--sha256` compares with Kiwix's published checksum).
+- `web/svesht.js` adds the Уикипедия sidebar row, the page with the licence, the banner on the guides page and the paragraph in About, only when `zims` is not empty. Without a file the pages stay closed.
+- Search inside the file matches whole words: Kiwix's index has no Bulgarian word forms („планина“ does not find „планини“). The app's top search shows Wikipedia's results under the guides', headed „В Уикипедия“.
 
 ## Merging from upstream
 

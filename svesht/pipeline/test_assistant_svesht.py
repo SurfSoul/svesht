@@ -24,8 +24,11 @@ server.init(no_index=True)
 assistant.use_server('http://127.0.0.1:9', 'fake')
 reply, called = sys.argv[3], []
 assistant._svesht_model_on = lambda: sys.argv[4] == 'model'   # 'model': a model answers; 'none': no model, quotes only
+seen = {}
 def fake_round(msgs, tools, cancelled, wrote, set_state):
     called.append(msgs[0]['content'][:40])
+    seen['tools'] = sorted(t['function']['name'] for t in tools or [])
+    seen['given'] = ' '.join(m['content'] for m in msgs if m['role'] == 'system')
     wrote(reply)
     return reply, {}
 assistant._http_round = fake_round
@@ -34,7 +37,9 @@ assistant.chat([{'role': 'user', 'content': sys.argv[2]}], None, events.append, 
 done = next(e for e in events if e['type'] == 'done')
 print(json.dumps({'answer': done['answer'], 'linked': len(done['sources']), 'consulted': len(done['consulted']),
                   'model_called': len(called), 'prompt': called[0] if called else None,
-                  'quotes': assistant.model_status().get('quotes', False)}, ensure_ascii=False))
+                  'quotes': assistant.model_status().get('quotes', False), 'tools': seen.get('tools', []),
+                  'wiki_given': '999 mg' in seen.get('given', ''),
+                  'wiki_found': len(assistant.encyclopedia_hits(sys.argv[2][:300]))}, ensure_ascii=False))
 """
 
 
@@ -111,6 +116,59 @@ class Assistant(unittest.TestCase):
         out = self.ask('Колко време трябва да ври водата?', 'Оставете водата да ври поне една минута. [S1]')
         self.assertTrue(out['prompt'].startswith('Ти си асистентът в „Свещ“'), out['prompt'])
         self.assertEqual(out['linked'], 1)
+
+
+# A two-article encyclopedia file, made with libzim's own writer: one article gives a dose that no guide gives.
+MAKE_ZIM = r"""
+import sys
+from libzim.writer import Creator, Item, StringProvider, Hint
+class Article(Item):
+    def __init__(self, path, body):
+        super().__init__(); self.path, self.body = path, body
+    def get_path(self): return self.path
+    def get_title(self): return self.path
+    def get_mimetype(self): return 'text/html'
+    def get_contentprovider(self): return StringProvider('<html><body><h1>%s</h1><p>%s</p></body></html>' % (self.path, self.body))
+    def get_hints(self): return {Hint.FRONT_ARTICLE: True}
+with Creator(sys.argv[1]).config_indexing(True, 'bul') as c:
+    c.set_mainpath('Парацетамол')
+    c.add_item(Article('Парацетамол', 'Каква доза да дам на дете: обичайната доза парацетамол за дете е 999 mg на всеки 6 часа.'))
+    c.add_item(Article('Вода', 'Колко време трябва да ври водата: 999 минути.'))
+"""
+
+
+def libzim_available():
+    try:
+        return subprocess.run([sys.executable, '-c', 'import libzim'], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+@unittest.skipUnless(engine_available() and libzim_available(), "needs the app's packages (.venv) with libzim")
+class WithWikipedia(Assistant):
+    """The same library with a Bulgarian Wikipedia file beside the guides: Chat still answers from the guides only."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        folder = Path(cls.tmp.name) / 'library-data' / 'collections'
+        folder.mkdir()
+        subprocess.run([sys.executable, '-c', MAKE_ZIM, str(folder / 'wikipedia_bg_all_maxi_2026-10.zim')], check=True, capture_output=True)
+
+    def test_an_article_does_not_lift_the_refusal(self):
+        out = self.ask('Каква доза парацетамол да дам на дете?', '999 mg на всеки 6 часа.')
+        self.assertEqual(out['wiki_found'], 1)          # the article is there and the question finds it
+        self.assertEqual(out['model_called'], 0)
+        self.assertTrue(out['answer'].startswith('Няма го в библиотеката'))
+        self.assertNotIn('999', out['answer'])
+
+    def test_the_model_gets_no_article_and_no_encyclopedia_tool(self):
+        out = self.ask('Колко време трябва да ври водата?', 'Оставете водата да ври поне една минута. [S1]')
+        self.assertEqual(out['wiki_found'], 1)
+        self.assertEqual(out['model_called'], 1)
+        self.assertFalse(out['wiki_given'])
+        self.assertNotIn('search_encyclopedia', out['tools'])
+        self.assertNotIn('read_encyclopedia', out['tools'])
+        self.assertIn('search_library', out['tools'])
 
 
 if __name__ == '__main__':

@@ -1062,7 +1062,7 @@ async function reader(id, page, from, view) {
 
 /* --------------------------------------------------------------- wiki -- */
 const ZIMNAMES = { mdwiki: 'Medical encyclopedia (MDWiki)', wikipedia: 'Wikipedia (text only)', wikibooks: 'Wikibooks — how-to textbooks', appropedia: 'Appropedia — appropriate technology' };
-const zimLabel = name => { for (const k in ZIMNAMES) if (name.startsWith(k)) return ZIMNAMES[k]; return name };
+const zimLabel = name => { const own = window.Svesht && Svesht.zimLabel && Svesht.zimLabel(name); if (own) return own; for (const k in ZIMNAMES) if (name.startsWith(k)) return ZIMNAMES[k]; return name };   // Svesht: the Bulgarian Wikipedia's name (svesht.js)
 async function wiki(path, from, y) {
   const [zim, ...rest] = path.split('/');
   const art = rest.join('/');
@@ -1229,6 +1229,7 @@ const ZIMS = [['mdwiki_en_all_maxi_2025-11.zim', 'Medical encyclopedia', 'MDWiki
 ['wikipedia_en_all_nopic_2026-06.zim', 'Wikipedia', 'The full English encyclopedia, text only (no pictures).', 'wiki']];
 const zimsHere = async () => { const here = (await libInfo()).zims; return here ? ZIMS.filter(z => here.includes(z[0])) : ZIMS };
 async function encyclopedias(q) {
+  if (window.Svesht && Svesht.encyclopedias && (await Svesht.encyclopedias({ main, api, setTitle, q, searchBox, results: zimResults, ico, stale: (me => () => stale(me))(routeSeq) })) === true) return;   // Svesht: the Bulgarian Wikipedia, with its licence (svesht.js)
   setTitle('Encyclopedias');
   const me = routeSeq, zims = await zimsHere();
   if (stale(me)) return;
