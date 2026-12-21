@@ -191,6 +191,11 @@ Every document keeps its owner's licence. Translation is a separate right from r
 - [ ] Own guide `own-green-beans` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: НССЗ's library text „Технология на отглеждане на зелен фасул като втора култура“ (Montana office, 2011); the site asks that the source be named; facts only, own wording.
   - seed rate, machine sowing scheme and all products are left out; the text covers green beans sown in summer only, not dry beans
 
+- [ ] Own guide `own-map-compass` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: the Shumen University textbook „Туризъм, алпинизъм, ориентиране“ (Малчев, Сотиров, Базелков; Фабер, 2011), chapter 14, on the university's site. The book is under copyright: facts only, own wording, nothing copied.
+  - the source's direction signs from moss, tree rings, bark and anthills are left out as unreliable; magnetic declination is left out
+  - one evident slip in the source (when to subtract 180° for the way back) is corrected and noted in the claims file
+  - a mountain guide or orienteering instructor should read the guide
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.

@@ -14,3 +14,4 @@ own-onions
 own-tomatoes
 own-cucumbers
 own-green-beans
+own-map-compass
