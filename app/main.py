@@ -392,10 +392,12 @@ def svesht_seed(what, *more):
     """Свещ's bundled library (svesht/packaging/seed.py). None when this build carries none, as in a run from source, or when
     anything goes wrong: the app then starts as upstream does."""
     try:
-        from engine import paths
-        sys.path.insert(0, str(paths.APP / 'svesht' / 'packaging'))
+        # the package's own folder, worked out here: engine.paths reads LASTBOOK_DATA once when imported, and main() has not set it yet
+        app = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
+        if str(app / 'svesht' / 'packaging') not in sys.path:
+            sys.path.insert(0, str(app / 'svesht' / 'packaging'))
         import seed
-        return getattr(seed, what)(paths.APP, app_folders()[1] / DATA_NAME, *more)
+        return getattr(seed, what)(app, app_folders()[1] / DATA_NAME, *more)
     except Exception:
         traceback.print_exc()
         return None
