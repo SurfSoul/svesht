@@ -192,14 +192,16 @@ def main():
     ap.add_argument('folder')
     ap.add_argument('--terms')
     ap.add_argument('--report')
+    ap.add_argument('--exe', default='Lastbook.exe', help='the program in the folder, when a fork names it otherwise')
+    ap.add_argument('--no-llm', action='store_true', help='a build without the local AI runner and the setup manifest: neither is required')
     a = ap.parse_args()
     root = Path(a.folder)
     terms = []
     if a.terms:
         terms = [t.strip() for t in open(a.terms, encoding='utf-8') if t.strip() and not t.startswith('#')]
     scan = Scan(terms)
-    scan_exe(scan, root / 'Lastbook.exe')
-    if b'X utf8' not in (root / 'Lastbook.exe').read_bytes():
+    scan_exe(scan, root / a.exe)
+    if b'X utf8' not in (root / a.exe).read_bytes():
         scan.fails.append('the exe does not carry the UTF-8 option')
     for path in sorted(p for p in root.rglob('*') if p.is_file()):
         rel = str(path.relative_to(root))
@@ -229,11 +231,13 @@ def main():
             with zipfile.ZipFile(path) as z:
                 for name in z.namelist():
                     scan.text(f'{rel}!{name}', z.read(name), False)
-    need = ['Lastbook.exe', 'Lastbook.exe.config', '_internal/webview2/Microsoft.Web.WebView2.Core.dll', '_internal/webview2/Microsoft.Web.WebView2.WinForms.dll',
+    need = [a.exe, a.exe + '.config', '_internal/webview2/Microsoft.Web.WebView2.Core.dll', '_internal/webview2/Microsoft.Web.WebView2.WinForms.dll',
             '_internal/webview2/WebView2Loader.dll', '_internal/web/index.html', '_internal/llm/lastbook-llm.exe', '_internal/llm/libllama.dll',
             '_internal/llm/ggml-vulkan.dll', '_internal/llm/ggml-cpu-x64.dll', '_internal/setup/manifest-v1.json',
             '_internal/web/setup.html', '_internal/web/setup.js', '_internal/web/setup.css', '_internal/engine/setup/roots.pem',
             '_internal/zim-9.dll']   # ZIM wikis: PyInstaller leaves libzim out if it fails to load at build time (its .pyd is checked below)
+    if a.no_llm:
+        need = [n for n in need if not n.startswith(('_internal/llm/', '_internal/setup/'))]
     sq = root / '_internal' / 'sqlite3.dll'      # SQLite 3.50.3 or later (CVE-2025-7709, FTS5; packs bring search databases)
     if not sq.is_file():
         scan.fails.append('missing from the package: _internal/sqlite3.dll')
