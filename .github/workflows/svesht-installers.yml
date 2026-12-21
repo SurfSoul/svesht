@@ -60,7 +60,7 @@ jobs:
         run: |
           mkdir -p webview2-pkg app/webview2
           curl -fsSL -o webview2-pkg/pkg.zip https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3856.49/microsoft.web.webview2.1.0.3856.49.nupkg
-          unzip -q webview2-pkg/pkg.zip -d webview2-pkg
+          python -c "import zipfile; zipfile.ZipFile('webview2-pkg/pkg.zip').extractall('webview2-pkg')"   # Git Bash on the runner has no unzip
           cp webview2-pkg/lib/net462/Microsoft.Web.WebView2.Core.dll webview2-pkg/lib/net462/Microsoft.Web.WebView2.WinForms.dll app/webview2/
           cp webview2-pkg/runtimes/win-x64/native/WebView2Loader.dll app/webview2/
       - name: Inno Setup
