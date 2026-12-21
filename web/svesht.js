@@ -2,6 +2,7 @@
 /* Свещ's own layer over the Lastbook interface, kept in one file so upstream's files change by a line each and merges stay cheap:
    - Home, Chat's first screen and About for a library that holds Свещ's guides (app.js and chat.js ask for them through window.Svesht);
    - sidebar rows for sections this library has nothing in (videos, a map of Bulgaria) stay hidden;
+   - the Bulgarian Wikipedia, when its file is in the library: a sidebar row, its own page with the licence, a line in About;
    - Bulgarian for the interface text upstream has not yet moved into its catalogue (translations/desktop/bg.json): whole strings
      only, never the library's own pages or the answers in Chat. When upstream gives a string a catalogue key, delete it here.
    Nothing here reaches the network: every request is to this app's own engine. */
@@ -50,7 +51,8 @@ window.Svesht = (() => {
   </section>
   <p class="sv-112"><b>112</b><span>При спешен случай се обадете на 112. Свещ не е медицинска организация. Наръчниците не са проверени от специалист и не са медицински съвет: винаги търсете лекар. Те не заместват помощта на обучен човек.</span></p>
   <div class="needs sv-guides">${list.map(g => `<a class="need" href="#/read/${esc(g.id)}"><span class="ico">${STAR}</span><b>${esc(g.title)}</b><small>${g.sections.slice(0, 4).map(s => esc(s.title)).join(' · ')}${g.sections.length > 4 ? ' …' : ''}</small></a>`).join('')}</div>
-  <div class="banners"><a class="banner chatb" href="#/ask"><span class="ico">${STAR}</span><span><b>Попитайте библиотеката</b><small>Отговор с дословни цитати от наръчниците и връзка към страницата</small></span></a></div>`;
+  <div class="banners"><a class="banner chatb" href="#/ask"><span class="ico">${STAR}</span><span><b>Попитайте библиотеката</b><small>Отговор с дословни цитати от наръчниците и връзка към страницата</small></span></a>${
+    wikis.length ? `<a class="banner" href="#/encyclopedias"><span class="ico">${STAR}</span><span><b>Уикипедия на български</b><small>Цялата енциклопедия на този компютър, без интернет</small></span></a>` : ''}</div>`;
     ctx.main.querySelector('#svQF').addEventListener('submit', e => {
       e.preventDefault();
       location.hash = '#/search?q=' + encodeURIComponent(ctx.main.querySelector('#svQ').value.trim());
@@ -87,9 +89,11 @@ window.Svesht = (() => {
   <p>${list.length} ${list.length === 1 ? 'наръчник' : 'наръчника'}, написани от Свещ: ${list.map(g => `<a href="#/read/${esc(g.id)}">${esc(g.title)}</a>`).join(', ')}.</p>
   <h2>Откъде са текстовете</h2>
   <p>Наръчниците са собствен текст на Свещ, с лиценз Creative Commons Attribution 4.0 International (CC BY 4.0): можете да ги копирате и променяте, ако посочите „Свещ, svesht.bg“ и лиценза. Всяко число и всяка мярка за безопасност са сверени с източник, посочен в края на страницата. Първо търсим български институции.</p>
+  ${wikis.length ? `<h2>Уикипедия</h2>
+  <p>В библиотеката има и <a href="#/encyclopedias">Уикипедия на български</a>${wikiDate(wikis[0]) ? ` (копие от ${wikiDate(wikis[0])})` : ''}. ${WIKI_LICENCE}</p>` : ''}
   <h2>Какво не е Свещ</h2>
   <p>Свещ не е медицинска организация. Съдържанието не е проверено от медицински специалисти и не е медицински съвет. При здравословен проблем винаги търсете лекар. При спешен случай се обадете на 112.</p>
-  <p>Чатът отговаря с дословни цитати от наръчниците. Когато в библиотеката няма отговор, той го казва.</p>
+  <p>Чатът отговаря с дословни цитати от наръчниците${wikis.length ? ', а не от Уикипедия' : ''}. Когато в библиотеката няма отговор, той го казва.</p>
   <h2>Поверителност</h2>
   <p>Без реклами, без акаунти, без събиране на данни. Всичко остава на този компютър.</p>
   <h2>Отворен код</h2>
@@ -99,17 +103,66 @@ window.Svesht = (() => {
     return true;
   }
 
+  // ---- Уикипедия: an encyclopedia file (ZIM) put into the library's collections/ folder by svesht/pipeline/add_wikipedia.py.
+  // The page says what it is, who wrote it and under which licence; Chat does not answer from it (assistant.py).
+  let wikis = [];   // the encyclopedia files this library holds, the Bulgarian Wikipedia first
+  const WIKI_BG = /^wikipedia_bg_/;
+  const WIKI_MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+  const WIKI_LICENCE = 'Текстът на Уикипедия е на нейните автори, доброволци, и е с лиценз Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0): можете да го копирате и променяте, ако посочите Уикипедия и запазите същия лиценз. Историята и авторите на всяка статия са на bg.wikipedia.org. Изображенията са със собствени лицензи. Офлайн копието е направено от Kiwix и Свещ не го е променяла.';
+  const wikiDate = name => { const m = /_(20\d\d)-(\d\d)\.zim$/.exec(name); return m && WIKI_MONTHS[+m[2] - 1] ? `${WIKI_MONTHS[+m[2] - 1]} ${m[1]} г.` : '' };
+  const wikiKind = name => /_maxi_/.test(name) ? 'със снимки' : /_nopic_/.test(name) ? 'без снимки' : /_mini_/.test(name) ? 'само началото на всяка статия' : '';
+  function zimLabel(name) {
+    if (!hasGuides || !bulgarian()) return null;
+    return WIKI_BG.test(name) ? 'Уикипедия на български' : null;
+  }
+  // False: upstream's page shows (another library, or another interface language).
+  async function encyclopedias(ctx) {
+    await ready;
+    if (!hasGuides || !wikis.length || ctx.stale()) return hasGuides && !!wikis.length;
+    ctx.setTitle('Уикипедия');
+    const from = encodeURIComponent('#/encyclopedias');
+    const card = name => {
+      const bgw = WIKI_BG.test(name), about = [bgw && /_top_/.test(name) ? 'подборка от статии' : '', wikiKind(name), wikiDate(name) && 'копие от ' + wikiDate(name)].filter(Boolean).join(', ');
+      return `<a class="card" href="#/wiki/${encodeURIComponent(name)}/?from=${from}"><span class="ico">${ctx.ico('wiki')}</span><b>${esc(bgw ? 'Уикипедия на български' : name.replace(/\.zim$/, ''))}</b><small>${esc(bgw ? 'Начална страница' + (about ? ' · ' + about : '') : about)}</small></a>`;
+    };
+    ctx.main.innerHTML = `<h1>Уикипедия</h1>
+  <p class="lead">Уикипедия на български, запазена на този компютър. Работи без интернет.</p>
+  <p class="sv-112"><b>112</b><span>Уикипедия е писана от доброволци и не е проверена от Свещ. Статиите ѝ не са медицински съвет. За здраве и безопасност четете първо <a href="#/guides">наръчниците</a>, а при спешен случай се обадете на 112.</span></p>
+  <div style="margin:16px 0">${ctx.searchBox('zq', ctx.q, 'Например: Рила, Васил Левски, фотосинтеза')}</div><div id="zres"></div>
+  <div class="cards2">${wikis.map(card).join('')}</div>
+  <h2>Лиценз и автори</h2>
+  <p>${WIKI_LICENCE}</p>`;
+    const form = ctx.main.querySelector('#zqF'), box = ctx.main.querySelector('#zq');
+    if (form && box) form.addEventListener('submit', e => { e.preventDefault(); location.hash = '#/encyclopedias?q=' + encodeURIComponent(box.value.trim()) });
+    if (ctx.q) ctx.results(ctx.q, ctx.main.querySelector('#zres'), 40);
+    return true;
+  }
+  // The sidebar and the bottom bar get their row here, so upstream's index.html stays as it is.
+  function wikiNav() {
+    const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+    document.querySelectorAll('.side-nav [data-nav="guides"], .tabbar [data-nav="guides"]').forEach(g => {
+      if (g.parentElement.querySelector('[data-nav="encyclopedias"]')) return;
+      const a = document.createElement('a');
+      a.className = g.className; a.href = '#/encyclopedias'; a.dataset.nav = 'encyclopedias'; a.setAttribute('aria-label', 'Уикипедия');
+      a.innerHTML = icon + '<span>Уикипедия</span>';
+      g.after(a);
+    });
+  }
+
   // ---- sections with nothing in them stay out of the sidebar
   async function trimNav() {
     const get = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
     const hide = name => { hiddenNav.add(name); document.querySelectorAll(`[data-nav="${name}"]`).forEach(a => { a.hidden = true }) };
-    const [videos, map, own] = await Promise.all([get('/api/videos'), get('/api/map/info'),
-      get('/api/collection?name=' + encodeURIComponent(OWN) + '&offset=0')]);
+    const [videos, map, own, lib] = await Promise.all([get('/api/videos'), get('/api/map/info'),
+      get('/api/collection?name=' + encodeURIComponent(OWN) + '&offset=0'), get('/api/library')]);
     hasGuides = !!(own && own.items && own.items.length);
     if (!hasGuides) return;                                      // another library: upstream's interface as it is
     document.documentElement.classList.add('svesht');
     if (Array.isArray(videos) && !videos.some(r => r.count)) hide('videos');
     if (map && !(map.meta && Object.keys(map.meta).length)) hide('map');   // no map set installed: upstream would draw its US base map
+    const zims = lib && Array.isArray(lib.zims) ? lib.zims : [];
+    wikis = [...zims.filter(n => WIKI_BG.test(n)).sort().reverse(), ...zims.filter(n => !WIKI_BG.test(n))];   // the newest Bulgarian copy first
+    if (wikis.length) { if (document.body) wikiNav(); else document.addEventListener('DOMContentLoaded', wikiNav) }
   }
 
   // ---- Bulgarian for interface text outside the catalogue. Exact strings; patterns for the few with a name or a count inside.
@@ -153,6 +206,13 @@ window.Svesht = (() => {
     'The assistant is offline; you will get matching pages instead': 'Без ИИ: ще получите дословни цитати от библиотеката', 'Clear recent list': 'Изчистване на списъка',
     'Not found': 'Няма такава страница', 'That page isn’t here': 'Тази страница я няма', 'The link may be from an older version of the guide.': 'Връзката може да е от по-стара версия.',
     'Delete all chats on this device?': 'Да се изтрият ли всички разговори на това устройство?',
+  });
+  Object.assign(TEXT, {   // the encyclopedia reader and its search (app.js wiki(), zimResults(), search())
+    'Community-written; check safety-critical steps against a manual': 'Писана от доброволци, с лиценз CC BY-SA 4.0. Свещ не я е проверявала: за здраве и безопасност четете наръчниците.',
+    'Community-written; check safety-critical steps against a manual ·': 'Писана от доброволци, с лиценз CC BY-SA 4.0. Свещ не я е проверявала: за здраве и безопасност четете наръчниците. ·',
+    'open on its own': 'отваряне отделно', 'Searching the encyclopedias…': 'Търсене в Уикипедия…', 'No articles found': 'Няма намерени статии',
+    'Try another word for the same thing.': 'Опитайте с друга дума за същото.', 'In the encyclopedias': 'В Уикипедия', 'Encyclopedia': 'Енциклопедия',
+    'Encyclopedia article · community-written': 'Статия от Уикипедия · писана от доброволци', 'Wikipedia (text only)': 'Уикипедия',
   });
   const MONTHS = { Jan: 'яну', Feb: 'фев', Mar: 'мар', Apr: 'апр', May: 'май', Jun: 'юни', Jul: 'юли', Aug: 'авг', Sep: 'сеп', Oct: 'окт', Nov: 'ное', Dec: 'дек' };
   // The map (web/map.js). Layer names first: they also appear inside longer lines, which the patterns below take apart.
@@ -203,6 +263,7 @@ window.Svesht = (() => {
     [/^Sources \((\d+)\)$/, 'Източници ($1)'], [/^Also looked at \((\d+), not used\)$/, 'Прегледани още ($1, неизползвани)'], [/^Source (S\d+)$/, 'Източник $1'],
     [/^How it searched \((\d+) steps?, ([\d.]+)s\)$/, (_, n, t) => `Как търси (${n} ${n === '1' ? 'стъпка' : 'стъпки'}, ${t} сек.)`], [/^Matched (\d+) passages? for your question$/, 'Намерени откъси за въпроса: $1'],
     [/^(.*) · Lastbook$/, (_, t) => `${TEXT[t] || t} · Свещ`], [/^Lastbook$/, 'Свещ'],
+    [/^Encyclopedia search isn’t available right now \((.*)\)\.$/, 'Търсенето в Уикипедия не работи в момента ($1).'],
     [/^Search: (.*)$/, 'Търсене: $1'], [/^Results for “(.*)”$/, 'Резултати за „$1“'], [/^No results for “(.*)”$/, 'Няма резултати за „$1“'],
     [/^From “(.*)” ·$/, 'От „$1“ ·'], [/^(.*) · Reference$/, '$1 · Справка'], [/^Saves “(.*)” on this computer only, under Library →$/, 'Запазва „$1“ само на този компютър, в „Библиотека“ →'],
   ];
@@ -256,14 +317,15 @@ window.Svesht = (() => {
 
   // Upstream pages that would show US material (its base map, its topic routes and their sources) or nothing at all.
   // A page opens again by itself once the library has something for it: videos, a map set.
-  const US_PAGES = ['library', 't', 'prepare', 'learn', 'browse', 'shelf', 'shelves', 'encyclopedias', 'contribute'];
+  const US_PAGES = ['library', 't', 'prepare', 'learn', 'browse', 'shelf', 'shelves', 'contribute'];
+  const WIKI_PAGES = ['encyclopedias', 'wiki'];   // open only when the library holds an encyclopedia file
   const hiddenNav = new Set();
   async function closed(view) {
     await ready;
-    return hasGuides && (US_PAGES.includes(view) || hiddenNav.has(view) || (view === 'watch' && hiddenNav.has('videos')));
+    return hasGuides && (US_PAGES.includes(view) || hiddenNav.has(view) || (view === 'watch' && hiddenNav.has('videos')) || (WIKI_PAGES.includes(view) && !wikis.length));
   }
 
   const ready = trimNav();
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
-  return { home, about, chatHome, closed, ready };
+  return { home, about, chatHome, closed, ready, encyclopedias, zimLabel };
 })();

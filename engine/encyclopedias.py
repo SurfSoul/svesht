@@ -23,6 +23,7 @@ TRUST = 'Community-written encyclopedia'
 # Short names as they appear on the Encyclopedias page (web/app.js ZIMNAMES / ZIMS).
 LABELS = (
     ('mdwiki', 'Medical encyclopedia (MDWiki)'),
+    ('wikipedia_bg', 'Уикипедия на български'),   # Svesht: before the plain prefix below, which would call it text-only English
     ('wikipedia', 'Wikipedia (text only)'),
     ('wikibooks', 'Wikibooks — how-to textbooks'),
     ('appropedia', 'Appropedia — appropriate technology'),

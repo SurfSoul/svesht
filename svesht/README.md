@@ -34,6 +34,7 @@ Prepared on 15 December 2026 from Lastbook at commit `fd72652` (app version 1.1.
 | `svesht/pipeline/translate.py` | Translates a document section by section and gates it on the number check |
 | `svesht/pipeline/make_library.py` | Turns translations into a library folder the engine can index |
 | `svesht/pipeline/check_catalog.py` | Checks `bg.json` against `en.json` |
+| `svesht/pipeline/add_wikipedia.py` | Puts a downloaded Bulgarian Wikipedia file (Kiwix ZIM) into the library; no network |
 | `svesht/pipeline/glossary.csv` | English to Bulgarian terms for translation |
 | `svesht/content/sources.csv` | Source register (one example row) |
 | `svesht/content/candidates.md` | Sources worth vetting first |

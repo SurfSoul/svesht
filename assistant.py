@@ -772,7 +772,9 @@ def chat(messages, about, emit, cancelled):
     question = next((m['content'] for m in reversed(messages) if m.get('role') == 'user' and isinstance(m.get('content'), str)), '')
     if question and not about:
         hits = hybrid(question[:300], 8)
-        wiki = encyclopedia_hits(question[:300], limit=encyclopedias.INITIAL_LIMIT, excerpt=encyclopedias.INITIAL_CHARS)
+        # Svesht: Chat answers from the guides only. An encyclopedia in the same library (Bulgarian Wikipedia) is for reading and
+        # search: with its articles here, a question no guide covers would stop being refused, and unchecked numbers would be quoted.
+        wiki = [] if _svesht_pages() else encyclopedia_hits(question[:300], limit=encyclopedias.INITIAL_LIMIT, excerpt=encyclopedias.INITIAL_CHARS)
         quoted = _svesht_quotes(question, sess) if svesht_quote is not None else None   # Svesht: the library's own words
         blocks = []
         for n, h in enumerate(hits):
@@ -817,6 +819,8 @@ def chat(messages, about, emit, cancelled):
             emit({'type': 'state', 'state': s})
     local = local_on()
     tools = [t for t in TOOLS if t['function']['name'] != 'view_page'] if local or CHOSEN else TOOLS   # the local model reads text only
+    if _svesht_pages():   # Svesht: no encyclopedia tools either (see the initial search above)
+        tools = [t for t in tools if t['function']['name'] not in ('search_encyclopedia', 'read_encyclopedia')]
     if local or CHOSEN:
         msgs[0] = {'role': 'system', 'content': SYSTEM_TEXT_ONLY}
     if local:
