@@ -1,0 +1,41 @@
+# Свещ's installers, built on GitHub's own Mac and Windows machines: an unsigned .dmg and Setup.exe to try.
+# Runs when asked (Actions, "Свещ installers", Run workflow) and when the build files themselves change on a work branch.
+# The results are attached to the run as artifacts and kept for two weeks. Nothing is published anywhere.
+name: Свещ installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'svesht/packaging/**'
+      - '.github/workflows/svesht-installers.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svesht-installers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Mac (.dmg, Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        run: brew install uv
+      - name: Build
+        run: bash svesht/packaging/build_macos.sh
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp derived/svesht-build/mac/*/Svesht-*.dmg derived/svesht-build/mac/*/Svesht-*.dmg.sha256 derived/svesht-build/mac/*/scan.txt out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: svesht-mac
+          path: out/
+          retention-days: 14
+          if-no-files-found: error

@@ -105,7 +105,8 @@ def main():
                 problems.append(f'household or working name in {where}: {data[max(0, m.start() - 30):m.end() + 30]!r}')
 
     n_files = n_macho = n_mods = 0
-    executable = a.app / 'Contents' / 'MacOS' / 'Lastbook'
+    with open(a.app / 'Contents' / 'Info.plist', 'rb') as f:   # the program's own name: a fork's app is not called Lastbook
+        executable = a.app / 'Contents' / 'MacOS' / plistlib.load(f)['CFBundleExecutable']
     minos = {}
     files = [p for p in sorted(a.app.rglob('*')) if p.is_file() and not p.is_symlink()]
     for p in files:

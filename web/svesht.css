@@ -53,3 +53,7 @@ html.svesht #map-us{font-size:11px;letter-spacing:0}
 
 /* upstream's „Map downloads“ leads to its own US state maps; Свещ's map is built into the data folder */
 html.svesht .maphead .btn{display:none}
+
+/* The installers carry the guides (svesht/packaging/seed.py), so upstream's "Library and local AI" page has nothing of Свещ's to
+   offer: it lists Lastbook's packs, its 17 GB model and its update notices. Closed until Свещ has downloads of its own. */
+#sideSettings { display: none !important; }
