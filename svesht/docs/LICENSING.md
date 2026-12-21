@@ -196,6 +196,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - one evident slip in the source (when to subtract 180° for the way back) is corrected and noted in the claims file
   - a mountain guide or orienteering instructor should read the guide
 
+- [ ] Own guide `own-home-plumbing` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: Sofiyska Voda's guidance page on the indoor installation (the water operator of Sofia); facts only, own wording.
+  - covers who keeps which pipes, long absence and winter, brown or white tap water, chlorine smell, filters; it is NOT a repair manual: no source was found for fixing a leak or a burst pipe
+  - not written: solar power. No Bulgarian or European official source was found; the only official text found is from the US Department of Energy, which the owner's rule on American institutions excludes
+
 ## 5. Data
 
 - [x] Bulgarian Wikipedia (register row `wikipedia-bg`, D23): text is CC BY-SA 4.0 and GFDL (Wikimedia Terms of Use, read 2026-12-21). The Kiwix ZIM file is used unchanged. The app's Уикипедия page and About page name the licence, the authors (Wikipedia's contributors), bg.wikipedia.org for each page's history, and Kiwix as the maker of the copy; the line above every article names the licence.

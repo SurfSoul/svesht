@@ -319,6 +319,7 @@ def check(dest, public):
     for path in sorted(dest.rglob("*.html")):
         text = path.read_text(encoding="utf-8")
         seen = re.sub(r"<[^>]+>", " ", text)
+        seen = re.sub(r"\b[0-9a-f]{64}\b", " ", seen)   # the package's checksum is no phone number: „a911f“ in it stopped a build by chance
         if ml.EMERGENCY_911.search(seen):
             sys.exit(f"{path}: shows 911; the number is 112")
         remote = re.search(r'<(?:link|script|img|source|iframe)\b[^>]*\b(?:src|href)="(?:https?:)?//', text)
