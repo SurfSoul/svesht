@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put an offline copy of the Bulgarian Wikipedia into Свещ's library.
 
-  python3 svesht/pipeline/add_wikipedia.py ~/Downloads/wikipedia_bg_all_maxi_2026-10.zim --data ~/SveshtData
+  python3 svesht/pipeline/add_wikipedia.py ~/Downloads/wikipedia_bg_all_nopic_2026-10.zim --data ~/SveshtData
 
 Input: a ZIM file of bg.wikipedia.org made by Kiwix (openZIM), fetched by a person from
 download.kiwix.org/zim/wikipedia/; this script never touches the network. It checks that the file is what its name
@@ -14,7 +14,7 @@ the app's Уикипедия and About pages carry the licence and the authorshi
 
 Which file (sizes of the October 2026 copies):
   wikipedia_bg_all_maxi   4,6 GB  every article, with pictures
-  wikipedia_bg_all_nopic  1,6 GB  every article, no pictures
+  wikipedia_bg_all_nopic  1,6 GB  every article, no pictures (suggested)
   wikipedia_bg_all_mini   0,6 GB  the opening of every article
   wikipedia_bg_top_*      0,1 to 1,4 GB  a selection of the most-read articles
 
