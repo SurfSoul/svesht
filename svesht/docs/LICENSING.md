@@ -198,7 +198,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] Own guide `own-home-plumbing` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: Sofiyska Voda's guidance page on the indoor installation (the water operator of Sofia); facts only, own wording.
   - covers who keeps which pipes, long absence and winter, brown or white tap water, chlorine smell, filters; it is NOT a repair manual: no source was found for fixing a leak or a burst pipe
-  - not written: solar power. No Bulgarian or European official source was found; the only official text found is from the US Department of Energy, which the owner's rule on American institutions excludes
+
+- [ ] Own guide `own-solar-power` (unreviewed, D13/D18; in `download-guides.txt`, D22). NO official source (D24): SolarReviews.bg's guide and a camper service's article (Сервиз „Номад“); claims have status `unofficial` and the page says so. Facts only, own wording.
+  - an electrician should read the guide before anything else is added to it
+  - the camper article calls lead-acid batteries „оловно-цинкови“; the guide uses „оловни“
 
 ## 5. Data
 

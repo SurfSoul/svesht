@@ -238,7 +238,10 @@ def own_notice(review, extra, contact):
     return "\n".join(l for l in notice.splitlines() if "[ИМЕЙЛ]" not in l).rstrip(">\n ")
 
 
-CLAIM_OK = {"verified", "international"}   # claims.csv status a published number may rest on
+CLAIM_OK = {"verified", "international", "unofficial"}   # claims.csv status a published number may rest on; unofficial (D24) is a trade or specialist site, named as such under the guide
+
+
+UNOFFICIAL_BG = "За тази тема не намерихме официален източник. Използвахме текстове на търговци и специализирани сайтове:"   # D24: said under the guide, never passed off as an institution
 
 
 def load_claims(path):
@@ -250,7 +253,7 @@ def load_claims(path):
 
 
 def check_own(name, body, claims):
-    """None when every quantity in the guide stands in a verified or international claim; otherwise the reason."""
+    """None when every quantity in the guide stands in a verified, international or unofficial claim; otherwise the reason."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from numcheck import extract
     backed = set()
@@ -397,7 +400,7 @@ def main():
         heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
         title = row.get("title_bg") or (heading.group(1).strip() if heading else stem)
         # Bulgarian sources first; a foreign source (status international, D11) only where no Bulgarian one gives the fact
-        cited = {"verified": [], "international": []}
+        cited = {"verified": [], "international": [], "unofficial": []}
         for c in claims:
             key = (c.get("source_title") or "", c.get("source_url") or "", c.get("source_publisher") or "")
             group = cited.get((c.get("status") or "").strip().lower())
@@ -410,9 +413,11 @@ def main():
         footer = (
             '<div class="meta"><p>Текст: Свещ (собствен текст), ' + html.escape(meta.get("written_on", "")) + "."
             + OWN_LICENSE_HTML
-            + "<br>Числата и мерките за безопасност са проверени спрямо български източници: " + links(cited["verified"])
+            + ("<br>Числата и мерките за безопасност са проверени спрямо български източници: " + links(cited["verified"])
+               if cited["verified"] or not cited["unofficial"] else "")
             + ("<br>Където не намерихме български източник, използвахме: " + links(cited["international"])
                if cited["international"] else "")
+            + ("<br>" + UNOFFICIAL_BG + " " + links(cited["unofficial"]) if cited["unofficial"] else "")
             + "</p></div>"
         )
         write_guide(library, docs, records, source_id, title, notice, notice + "\n\n" + body.lstrip(), footer, OWN_COLLECTION,

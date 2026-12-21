@@ -216,3 +216,11 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - Свещ does not host the file (4,6 GB, and the pictures' licences are not Свещ's to clear). A download inside the app, with a checksum, is a later step and needs its own decision because of the no-network rule.
 - Chat does not read Wikipedia in a library that holds Свещ's guides: no articles in the first search, no encyclopedia tools for the model. With articles in, a question no guide covers (a medicine dose) would stop being refused, and unchecked numbers would reach the answer. Wikipedia is for reading and for search, where its results sit under the guides' and are labelled.
 - Every Wikipedia page in the app says it is written by volunteers, not checked by Свещ, under CC BY-SA 4.0. Register row: `wikipedia-bg`.
+
+### D24 (2026-12-21): The solar power guide rests on trade and specialist sites, and says so
+
+- No Bulgarian or European official text on small solar sets was found; the only official one is from the US Department of Energy, which the owner's rule on American institutions keeps out. Asked on a decision card, the owner chose "Write it from shops and forums" (the other options: skip solar power for now, which was recommended; use the US Energy Department as an exception).
+- `own-solar-power` is written from a specialist site (SolarReviews.bg) and a camper service's article (Сервиз „Номад“). Its claims have a third status, `unofficial`, which `make_library.py` accepts for numbers. Under such a guide the page says „За тази тема не намерихме официален източник. Използвахме текстове на търговци и специализирани сайтове: …“ instead of "checked against Bulgarian sources", and the guide's notice says the same at the top.
+- The choice covers this guide. `unofficial` is not a general way round the source rule: another guide needs the owner's word again. No forum post is used.
+- Kept short of what the sources say: cycle counts, charging-speed and depth-of-discharge figures are left out; the only numbers are 12 V, 220–230 V, 0 °C and 80%. In `download-guides.txt` (D22).
+

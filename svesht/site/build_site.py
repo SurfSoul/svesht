@@ -143,7 +143,7 @@ def load_guides(public, contact):
         page = "\n".join(out).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
         if ml.EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", page)):   # 112 is the only number readers see
             sys.exit(f"{gid}: the guide shows 911; write 112")
-        cited = {"verified": [], "international": []}                 # as make_library.py's footer: Bulgarian sources first
+        cited = {"verified": [], "international": [], "unofficial": []}   # as make_library.py's footer: Bulgarian sources first
         for c in claims:
             key = (c.get("source_title") or "", c.get("source_url") or "", c.get("source_publisher") or "")
             group = cited.get((c.get("status") or "").strip().lower())
@@ -164,9 +164,11 @@ def source_links(group):
 def guide_footer(g):
     return ('<div class="meta"><p>Текст: Свещ (собствен текст), ' + esc(g["written_on"]) + "."
             + ml.OWN_LICENSE_HTML
-            + "<br>Числата и мерките за безопасност са проверени спрямо български източници: " + source_links(g["cited"]["verified"])
+            + ("<br>Числата и мерките за безопасност са проверени спрямо български източници: " + source_links(g["cited"]["verified"])
+               if g["cited"]["verified"] or not g["cited"]["unofficial"] else "")
             + ("<br>Където не намерихме български източник, използвахме: " + source_links(g["cited"]["international"])
                if g["cited"]["international"] else "")
+            + ("<br>" + ml.UNOFFICIAL_BG + " " + source_links(g["cited"]["unofficial"]) if g["cited"]["unofficial"] else "")
             + "</p></div>")
 
 
@@ -277,10 +279,12 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
     credits = "".join(
         f'<h2 id="{g["id"]}">{esc(g["title"])}</h2><p>Текст: Свещ (собствен текст). '
         + (f'Проверен от специалист ({esc(g["reviewed"])}).' if g["reviewed"] else "Не е проверен от специалист.") + "</p>"
-        + "<p>Числата и мерките за безопасност са проверени спрямо български източници:</p><ul>"
-        + "".join(f"<li>{source_links([s])}</li>" for s in g["cited"]["verified"]) + "</ul>"
+        + ("<p>Числата и мерките за безопасност са проверени спрямо български източници:</p><ul>"
+           + "".join(f"<li>{source_links([s])}</li>" for s in g["cited"]["verified"]) + "</ul>" if g["cited"]["verified"] or not g["cited"]["unofficial"] else "")
         + ("<p>Където не намерихме български източник, използвахме:</p><ul>"
            + "".join(f"<li>{source_links([s])}</li>" for s in g["cited"]["international"]) + "</ul>" if g["cited"]["international"] else "")
+        + ("<p>" + ml.UNOFFICIAL_BG + "</p><ul>"
+           + "".join(f"<li>{source_links([s])}</li>" for s in g["cited"]["unofficial"]) + "</ul>" if g["cited"]["unofficial"] else "")
         for g in guides)
     page("izvori.html", "Източници и лицензи · Свещ", tpl("sources.html").substitute(credits=credits), current="src")
     page("en.html", "Svesht: an offline library in Bulgarian", tpl("en.html").substitute(
