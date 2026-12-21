@@ -184,6 +184,10 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - both sources are written for farms; fertiliser rates, seed rates, herbicides and irrigation rates are left out on purpose; an agronomist should read the guides
   - the tomato source describes sowing straight from seed for processing tomatoes; the guide gives it as a short option
 
+- [ ] Own guide `own-cucumbers` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: НССЗ's library text „Полско производство на краставици“ (2016); the site asks that the source be named; facts only, own wording.
+  - fertiliser, seed and irrigation rates, varieties and yields are left out on purpose; an agronomist should read the guide
+  - not written: pepper. НССЗ's only pepper text in that section („Безразсадово отглеждане на пипер“) is about field sowing with precision seeders and herbicides and has nothing for a garden
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.

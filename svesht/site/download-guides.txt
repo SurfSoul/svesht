@@ -12,3 +12,4 @@ own-chronic-care
 own-potatoes
 own-onions
 own-tomatoes
+own-cucumbers
