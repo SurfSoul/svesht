@@ -176,6 +176,14 @@ Every document keeps its owner's licence. Translation is a separate right from r
 
 - [ ] `own-mountain`, section „Ако се загубите в планината“ (added 2026-12-20, D18): from a 2016 press report quoting ПСС's director; ask ПСС to confirm it and whether they have a text on finding the way with map and compass (none was found, so none is written).
 
+- [ ] Own guide `own-potatoes` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: НССЗ's library text on growing potatoes (the site asks that the source be named; facts only, own wording).
+  - the source is written for farms; fertiliser rates and plant-protection products are left out on purpose; an agronomist should read the guide
+  - НССЗ's library (naas.government.bg/biblioteka) also has onions, tomatoes, cucumbers, pepper and beans: the next growing guides can come from it
+
+- [ ] Own guides `own-onions` and `own-tomatoes` (unreviewed, D13/D18; in `download-guides.txt`, D22). Sources: НССЗ's library texts „Отглеждане на лук“ (2017) and „Средно-ранно полско производство на домати“ (2016); the site asks that the source be named; facts only, own wording.
+  - both sources are written for farms; fertiliser rates, seed rates, herbicides and irrigation rates are left out on purpose; an agronomist should read the guides
+  - the tomato source describes sowing straight from seed for processing tomatoes; the guide gives it as a short option
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
