@@ -58,13 +58,14 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 2. Done 2026-12-18 (D16): the contact address is `info@svesht.bg` (`svesht/site/site.json`, read by the site builder and by `make_library.py`; also on the app's About page). The owner sets up Cloudflare Email Routing to forward it to his own inbox; do not upload the site before a test message arrives.
 3. Hosting chosen 2026-12-18: `svesht.bg` (registered at Superhosting.bg) served by Cloudflare Pages; steps in `svesht/site/README.md`. The owner creates the Cloudflare account, changes the nameservers and uploads. Not published yet.
 4. Done 2026-12-18 (D16): Свещ's own guide texts are CC BY 4.0, stated on every guide page, the sources page, the English page, the package's readme and the app's About page. Code stays MIT.
-5. App installers come after: Windows and macOS builds need their own machines and signing; the Linux .deb can be built in a container.
+5. App installers (2026-12-21, D25): `svesht/packaging/` builds `Svesht-<version>-mac-arm64.dmg` and `Svesht-<version>-Setup.exe` with the guides inside; `.github/workflows/svesht-installers.yml` runs both on GitHub's machines and starts each built app once on a clean account (guides copied and opened, no error; Windows also installs and uninstalls). Both passed on 2026-12-21 (26 MB and 44 MB). Unsigned: macOS and Windows warn on opening. Not yet seen by a person in the packaged window on either system. Not done: signing (owner's decision and accounts), an Intel Mac build, the Mac's Edit, View and Window menus in Bulgarian, the map and Wikipedia from inside the app, a Linux package, a download link on the website.
 
 ## Open questions
 
 
 - Fork or upstream language pack? Upstream is building multi-language support (interface locales, per-country emergency numbers, European maps). Ask the maintainers how they see a Bulgarian edition before investing in a hard fork. See D5.
 - Which strong model translates the guides, and what does a 150-document run cost with it? (`translate.py` has not yet been run against a live model.)
+- Signing: which of Apple Developer ID, Certum or SignPath, and under whose name (D25)?
 - Why does the New chat button do nothing in the Mac window? Raise it upstream.
 - 4B does not hold the citation rules (D7, D8). Decided in D9: library first, quoted answers by default, 4B optional behind the check, 12B deferred.
 - Is a base map of Bulgaria acceptable for version 1, given upstream's detailed layers are US-only?
