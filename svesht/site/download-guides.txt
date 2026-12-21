@@ -13,3 +13,4 @@ own-potatoes
 own-onions
 own-tomatoes
 own-cucumbers
+own-green-beans

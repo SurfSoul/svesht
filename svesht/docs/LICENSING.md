@@ -188,6 +188,9 @@ Every document keeps its owner's licence. Translation is a separate right from r
   - fertiliser, seed and irrigation rates, varieties and yields are left out on purpose; an agronomist should read the guide
   - not written: pepper. НССЗ's only pepper text in that section („Безразсадово отглеждане на пипер“) is about field sowing with precision seeders and herbicides and has nothing for a garden
 
+- [ ] Own guide `own-green-beans` (unreviewed, D13/D18; in `download-guides.txt`, D22). Source: НССЗ's library text „Технология на отглеждане на зелен фасул като втора култура“ (Montana office, 2011); the site asks that the source be named; facts only, own wording.
+  - seed rate, machine sowing scheme and all products are left out; the text covers green beans sown in summer only, not dry beans
+
 ## 5. Data
 
 - [ ] Bulgarian Wikipedia (CC BY-SA): attribution on the credits page; the ZIM file is redistributed unchanged.
