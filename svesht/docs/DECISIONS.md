@@ -224,3 +224,9 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - The choice covers this guide. `unofficial` is not a general way round the source rule: another guide needs the owner's word again. No forum post is used.
 - Kept short of what the sources say: cycle counts, charging-speed and depth-of-discharge figures are left out; the only numbers are 12 V, 220–230 V, 0 °C and 80%. In `download-guides.txt` (D22).
 
+### D25 (2026-12-21): Installers start as unsigned test builds made on GitHub's machines
+
+- The owner asked for a Mac `.dmg` and a Windows installer and chose, of three options, unsigned test builds on GitHub's Mac and Windows machines (free build minutes of his account), over a Mac-only build on his own Mac or waiting.
+- Signing is not decided. Costs found on 2026-12-21: Apple Developer Program 99 USD a year (Developer ID and notarisation); Microsoft's Artifact Signing takes private persons only in the US and Canada; Certum's open-source certificate is 49 EUR a year; SignPath Foundation is free for open-source projects with a public repository. He decides after trying the builds.
+- Proposed, not confirmed by the owner: the first installers carry no AI runner or model (Chat answers with quotes), and the map and Wikipedia stay add-ons outside the installer.
+- The installers carry the guides (`svesht/packaging/`), so the first start downloads nothing. The Windows installer is Inno Setup's, not upstream's own setup program.

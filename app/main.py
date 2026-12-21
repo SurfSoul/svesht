@@ -30,21 +30,22 @@ OLD_WAIT_MS = 30_000      # how long a relaunched app waits for the old copy to 
 
 
 DATA_NAME = 'LastbookData'
+APP_DIR = 'Svesht'      # Свещ: its own settings and data folders, so it never opens (or is opened by) a Lastbook on the same computer
 CATALOG = os.path.join('library-data', 'catalog.json')
-ASK_TITLE = 'Find your Lastbook library'
-ASK = 'Lastbook needs its library folder, called LastbookData. Unzip the library you downloaded, then choose that folder.'
+ASK_TITLE = 'Намерете библиотеката на Свещ'
+ASK = 'Свещ има нужда от папката с библиотеката си, която се казва LastbookData. Изберете тази папка.'
 
 
 def app_folders():
     """(settings, this computer's app data): roaming and local on Windows, one place on a Mac, XDG's config and data folders on Linux."""
     if sys.platform.startswith('linux'):
         home = Path.home()
-        return (Path(os.environ.get('XDG_CONFIG_HOME') or home / '.config') / 'Lastbook',
-                Path(os.environ.get('XDG_DATA_HOME') or home / '.local' / 'share') / 'Lastbook')
+        return (Path(os.environ.get('XDG_CONFIG_HOME') or home / '.config') / APP_DIR,
+                Path(os.environ.get('XDG_DATA_HOME') or home / '.local' / 'share') / APP_DIR)
     if sys.platform == 'win32':
         local = Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData' / 'Local')
-        return Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming') / 'Lastbook', local / 'Lastbook'
-    mine = Path.home() / 'Library' / 'Application Support' / 'Lastbook'
+        return Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming') / APP_DIR, local / APP_DIR
+    mine = Path.home() / 'Library' / 'Application Support' / APP_DIR
     return mine, mine
 
 
@@ -101,8 +102,8 @@ def check(folder):
             continue
         if writable(f):
             return f, None
-        return None, f'Lastbook cannot save in “{shown(f)}”. Move the LastbookData folder somewhere you can save to, then choose it there.'
-    return None, f'“{shown(folder)}” is not a Lastbook library. Choose the folder called LastbookData, inside the library you unzipped.'
+        return None, f'Свещ не може да записва в „{shown(f)}“. Преместете папката LastbookData на място, където може да се записва, и я изберете там.'
+    return None, f'„{shown(folder)}“ не е библиотека на Свещ. Изберете папката с име LastbookData.'
 
 
 def data_folder(arg):
@@ -162,7 +163,7 @@ def default_choice():
     if sys.platform == 'win32':
         from engine.setup import api as setup_api, install
         if setup_api.path_too_deep(parent / DATA_NAME):
-            short = Path((os.environ.get('SystemDrive') or 'C:') + '\\') / 'Lastbook'
+            short = Path((os.environ.get('SystemDrive') or 'C:') + '\\') / APP_DIR
             if install.private_folder(short):
                 return short, f'Saves to {short} because your user folder’s path is too long for the library’s longest file names.'
     return parent, None
@@ -231,7 +232,7 @@ def pick_folder(files=False):
 
 def linux_dirs():
     """(data, cache) for WebKit's own storage on Linux: the page's saved settings, and what it can rebuild."""
-    return str(app_folders()[1]), str(Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'Lastbook')
+    return str(app_folders()[1]), str(Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / APP_DIR)
 
 
 def relaunch():
@@ -317,7 +318,7 @@ def run_setup():
         import shell_linux
         shell_linux.run(B.Bridge(setup_api.SetupServer, 'stream', B.ORIGIN_MAC, language_file=language_file()), linux_dirs())
         return 0
-    show_error('The Lastbook desktop app runs on Windows and macOS. Everywhere else, use the server version: python server.py')
+    show_error('Приложението Свещ работи на Windows и macOS. На други системи използвайте сървърната версия: python server.py')
     return 2
 
 
@@ -327,7 +328,7 @@ def show_error(message):
         shell_macos.show_error(message)
     elif sys.platform == 'win32':
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None, message, 'Lastbook', 0x10)  # MB_ICONERROR
+        ctypes.windll.user32.MessageBoxW(None, message, 'Свещ', 0x10)  # MB_ICONERROR
     elif sys.platform.startswith('linux'):
         try:
             import shell_linux
@@ -387,8 +388,23 @@ def open_log(data):
     return logs
 
 
+def svesht_seed(what, *more):
+    """Свещ's bundled library (svesht/packaging/seed.py). None when this build carries none, as in a run from source, or when
+    anything goes wrong: the app then starts as upstream does."""
+    try:
+        # the package's own folder, worked out here: engine.paths reads LASTBOOK_DATA once when imported, and main() has not set it yet
+        app = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
+        if str(app / 'svesht' / 'packaging') not in sys.path:
+            sys.path.insert(0, str(app / 'svesht' / 'packaging'))
+        import seed
+        return getattr(seed, what)(app, app_folders()[1] / DATA_NAME, *more)
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
 def main():
-    ap = argparse.ArgumentParser(description='Lastbook')
+    ap = argparse.ArgumentParser(description='Свещ')
     ap.add_argument('--data', help='data folder holding library-data/ and derived/ (or set LASTBOOK_DATA)')
     ap.add_argument('--ask', action='store_true', help='ask for the library folder in a dialog instead of opening setup')
     a = ap.parse_args()
@@ -404,6 +420,10 @@ def main():
     if lib and not given:
         remember(lib)
     data = data_folder(a.data)
+    if data is None and not a.ask:      # Свещ: the guides ship inside the app (svesht/packaging/seed.py), so the first start needs no Setup and no download
+        data = svesht_seed('first_start')
+    elif data is not None and not given:
+        svesht_seed('on_start', data)   # a newer app: the guides an older one put in the app's own folder are replaced
     if data is None:
         if a.ask:
             data = ask_for_library()
@@ -413,7 +433,7 @@ def main():
             return run_setup()
     data = data.resolve()
     if not (data / CATALOG).is_file():   # only a folder named by --data or LASTBOOK_DATA gets here unchecked
-        show_error(f'Lastbook could not find its library.\n\nIt looked in:\n{data}\n\nThat folder must hold {CATALOG}.')
+        show_error(f'Свещ не намери библиотеката си.\n\nПотърси в:\n{data}\n\nВ тази папка трябва да има {CATALOG}.')
         return 2
     os.environ['LASTBOOK_DATA'] = str(data)   # before the engine is imported: it reads this once
     os.environ.setdefault('LASTBOOK_LOCAL_AI', '1')   # the optional local AI (llm_local.py), used when its model file is found
@@ -449,7 +469,7 @@ def main():
         import shell_linux
         shell_linux.run(B.Bridge(server, 'stream', B.ORIGIN_MAC, language_file=language_file()), linux_dirs())
     else:
-        show_error('The Lastbook desktop app runs on Windows and macOS. Everywhere else, use the server version: python server.py')
+        show_error('Приложението Свещ работи на Windows и macOS. На други системи използвайте сървърната версия: python server.py')
         return 2
     return 0
 
@@ -464,5 +484,5 @@ if __name__ == '__main__':
         raise
     except BaseException as e:
         traceback.print_exc()
-        show_error(f'Lastbook could not start: {type(e).__name__}: {e}')
+        show_error(f'Свещ не можа да се стартира: {type(e).__name__}: {e}')
         sys.exit(1)

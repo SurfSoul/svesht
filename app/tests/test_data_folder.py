@@ -41,7 +41,7 @@ class Lookup(unittest.TestCase):
         shutil.rmtree(self.tmp)
 
     def settings(self):
-        return self.home / 'Library' / 'Application Support' / 'Lastbook' / 'settings.json'
+        return self.home / 'Library' / 'Application Support' / 'Svesht' / 'settings.json'
 
     def test_nothing_found(self):
         (self.home / 'Downloads' / 'Other').mkdir(parents=True)
@@ -105,7 +105,7 @@ class Lookup(unittest.TestCase):
         self.assertEqual(main.check(data.parent), (data, None))
         found, why = main.check(self.tmp)
         self.assertIsNone(found)
-        self.assertIn('is not a Lastbook library', why)
+        self.assertIn('не е библиотека на Свещ', why)
         self.assertNotIn(str(self.tmp.parent), why)   # the folder's name, not its whole path
 
     def test_remembered_gone_searches_again(self):
@@ -172,7 +172,7 @@ class Lookup(unittest.TestCase):
         with mock.patch.object(main, 'choose_folder', lambda m: asked.append(m) or next(answers)):
             self.assertEqual(main.ask_for_library(), good)
         self.assertEqual(asked[0], main.ASK)
-        self.assertIn('is not a Lastbook library', asked[1])
+        self.assertIn('не е библиотека на Свещ', asked[1])
         self.assertEqual(main.data_folder(None), good)   # remembered
 
     def test_cancel_drops_old_reason(self):
@@ -182,7 +182,7 @@ class Lookup(unittest.TestCase):
         answers = iter([str(self.tmp / 'empty'), '', str(good)])   # wrong folder, then the picker is cancelled
         with mock.patch.object(main, 'choose_folder', lambda m: asked.append(m) or next(answers)):
             self.assertEqual(main.ask_for_library(), good)
-        self.assertIn('is not a Lastbook library', asked[1])
+        self.assertIn('не е библиотека на Свещ', asked[1])
         self.assertEqual(asked[2], main.ASK)
 
     def test_quit(self):
@@ -198,29 +198,29 @@ class Lookup(unittest.TestCase):
         """A long Windows user name made the default too deep for the library's longest file (1.1.4, Windows)."""
         from engine.setup import api as setup_api, install
         deep = lambda t, windows=None: len(str(t)) + 191 > 259
-        long_local = Path('C:/Users/a-much-longer-windows-user-name/AppData/Local/Lastbook')
+        long_local = Path('C:/Users/a-much-longer-windows-user-name/AppData/Local/Svesht')
         with mock.patch.object(main.sys, 'platform', 'win32'), mock.patch.object(main, 'app_folders', lambda: (long_local, long_local)), \
                 mock.patch.dict(os.environ, {'SystemDrive': 'C:'}), mock.patch.object(setup_api, 'path_too_deep', deep):
             with mock.patch.object(install, 'private_folder', lambda p: True):
                 folder, why = main.default_choice()
-                self.assertEqual(folder, Path('C:\\') / 'Lastbook')
+                self.assertEqual(folder, Path('C:\\') / 'Svesht')
                 self.assertIn('your user folder’s path is too long', why)
             with mock.patch.object(install, 'private_folder', lambda p: False):     # cannot make it: the person chooses
                 self.assertEqual(main.default_choice(), (long_local, None))
-        short_local = Path('C:/Users/al/AppData/Local/Lastbook')
+        short_local = Path('C:/Users/al/AppData/Local/Svesht')
         with mock.patch.object(main.sys, 'platform', 'win32'), mock.patch.object(main, 'app_folders', lambda: (short_local, short_local)), \
                 mock.patch.object(setup_api, 'path_too_deep', deep):
             self.assertEqual(main.default_choice(), (short_local, None))
 
     def test_windows_places(self):
         with mock.patch.object(main.sys, 'platform', 'win32'), mock.patch.dict(os.environ, {'APPDATA': str(self.tmp / 'Roaming'), 'LOCALAPPDATA': str(self.tmp / 'Local')}):
-            self.assertEqual(main.app_folders(), (self.tmp / 'Roaming' / 'Lastbook', self.tmp / 'Local' / 'Lastbook'))
-            self.assertEqual(main.default_parent(), self.tmp / 'Local' / 'Lastbook')
+            self.assertEqual(main.app_folders(), (self.tmp / 'Roaming' / 'Svesht', self.tmp / 'Local' / 'Svesht'))
+            self.assertEqual(main.default_parent(), self.tmp / 'Local' / 'Svesht')
             local = library(main.default_parent() / 'LastbookData')
             self.assertEqual(main.data_folder(None), local)
             chosen = library(self.tmp / 'D' / 'LastbookData')
             main.remember(chosen)
-            self.assertTrue((self.tmp / 'Roaming' / 'Lastbook' / 'settings.json').is_file())
+            self.assertTrue((self.tmp / 'Roaming' / 'Svesht' / 'settings.json').is_file())
             self.assertEqual(main.data_folder(None), chosen)
 
 
