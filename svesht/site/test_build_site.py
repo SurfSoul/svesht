@@ -33,6 +33,7 @@ class Preview(unittest.TestCase):
     def test_only_112(self):
         for page in self.pages:
             seen = re.sub(r"<[^>]+>", " ", page.read_text(encoding="utf-8"))
+            seen = re.sub(r"\b[0-9a-f]{64}\b", " ", seen)   # the zip's checksum, which can hold „a911f“ by chance
             self.assertNotRegex(seen, r"(?<!\d)9-?1-?1(?!\d)", page.name)
         self.assertIn("112", (self.out / "online" / "index.html").read_text(encoding="utf-8"))
 
@@ -130,3 +131,20 @@ class Release(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Check(unittest.TestCase):
+    """The 911 scan reads what a person sees; the package's checksum is not a phone number."""
+    def scan(self, body):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p.html").write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+            code = "import sys; sys.path.insert(0, sys.argv[1]); import build_site; build_site.check(__import__('pathlib').Path(sys.argv[2]), False)"
+            return subprocess.run([sys.executable, "-c", code, str(HERE), tmp], capture_output=True, text=True)
+
+    def test_a_checksum_with_911_between_letters_does_not_stop_the_build(self):
+        run = self.scan("<code>" + "a911f" + "0" * 59 + "</code> Обадете се на 112.")
+        self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_a_shown_911_still_stops_the_build(self):
+        self.assertIn("911", self.scan("Обадете се на 911.").stderr)
+        self.assertIn("911", self.scan("<code>" + "0" * 64 + "</code> Обадете се на 9-1-1.").stderr)
