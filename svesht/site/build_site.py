@@ -383,6 +383,8 @@ def main():
     check(online, args.public)
     write(online / "SHA256SUMS.txt", f"{digest}  {name}.zip\n")
     write(online / "_headers", HEADERS)   # for the host only (Cloudflare Pages reads it); not a page, not in the zip
+    # The app's „Добавки“ page asks for this list when a person starts a download (svesht/pipeline/extras.py): hosted, never in the zip
+    shutil.copyfile(ROOT / "svesht" / "pipeline" / "extras-v1.json", online / "extras-v1.json")
     if cfg.get("minisign_public_key", "").strip():
         print("sign before publishing:  minisign -Sm " + str(online / "SHA256SUMS.txt") + "   (the page links SHA256SUMS.txt.minisig)")
     kind = "release" if args.public else "preview (not for distribution)"

@@ -1940,6 +1940,9 @@ class Handler(library.Handler):
         if rpath == '/api/not-found' or rpath.startswith('/api/not-found/'):  # Things I couldn't find: engine/notes.py, this computer only
             from engine import notes
             return notes.handle(self, 'POST', rpath, [t.get('id') for t in topics()])
+        if rpath == '/api/svesht/extras':  # Svesht: start or pause a download the person asked for (svesht/pipeline/extras.py)
+            import extras
+            return extras.handle(self, 'POST')
         if rpath == '/api/svesht/hear':  # Svesht: a spoken question to text, on this computer only (svesht/pipeline/hear.py)
             import hear
             return hear.handle(self, 'POST', lambda: [r.get('title', '') for r in catalog()['by_id'].values() if str(r.get('path', '')).startswith('documents/svesht/')])
@@ -2034,6 +2037,9 @@ class Handler(library.Handler):
             if path.startswith('/api/update/'):
                 from engine import update
                 return update.handle(self, 'GET', path)
+            if path == '/api/svesht/extras':   # Svesht: what can be added to this library, and how a download is going (svesht/pipeline/extras.py)
+                import extras
+                return extras.handle(self, 'GET')
             if path == '/api/svesht/hear':   # Svesht: is there a speech recogniser and a model here (svesht/pipeline/hear.py)
                 import hear
                 return hear.handle(self, 'GET')

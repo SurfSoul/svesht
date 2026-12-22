@@ -256,3 +256,15 @@ After Deyan tried spoken questions on his Mac ("All that works"), the Mac and Wi
 - The model (547 MB) is not packed and the app does not download it: the app has no download code and that stays so. The panel behind the microphone button names the file, the page to get it from, and has a button that opens the models folder in Finder or Explorer; the person moves the file there.
 - The engine opens only that one folder, on a request from this computer; the page cannot name a path.
 - Not done: a Bulgarian accuracy measurement, and any listening test on Windows.
+
+### D29 (2026-12-22): The app may download add-ons the person ticks; the no-network rule changes to say so
+
+The owner asked for a first-start screen like Lastbook's: tick what you want, press a button, and the app downloads it and puts it in place ("Yes", 2026-12-22). Until now the map, Wikipedia and the speech model were added with Terminal commands, which most people will not do. This replaces D28's "the app has no download code and that stays so".
+
+- The rule is now: **the app reaches the network only when the person presses „Изтегляне“ on the „Добавки“ page, and only for the files ticked.** Opening the app or the page contacts nobody. There is still no account, no telemetry and no update check, and the page says in plain words which servers are contacted and that they see the IP address.
+- Every connection is made by upstream's `engine/setup/download.py`, still the one network module: HTTPS only, an allow-list of hosts, its own root certificates, no proxy. `svesht/pipeline/extras.py` decides what may be fetched: a fixed list of kinds, each with one host, one file-name pattern and one folder. Each file is checked against a SHA-256 and by its first bytes before it is moved into place.
+- Hosts added to the allow-list: `mirror.download.kiwix.org` (Kiwix's own server; `download.kiwix.org` redirects to mirrors on any host, which an allow-list cannot follow) and `svesht.bg` (the list of files, `extras-v1.json`, asked for once when a download starts, so a new Kiwix copy does not need a new app). `huggingface.co` was on upstream's list already. The downloader names itself `Svesht/1`.
+- The screen opens by itself once, at the first start, and can be left with „Не сега“. It stays in the sidebar as „Добавки“.
+- Offered now: the Bulgarian Wikipedia without pictures (1,6 GB, Kiwix, October 2026 copy). Listed as coming („Скоро“): the map of Bulgaria (it has no download address yet; where to host 480 MB is the owner's choice) and the speech model (its checksum could not be read from where this was written). Videos are not listed: no permission yet.
+- Proposed, not confirmed by the owner: the wording of the rule above in `CLAUDE.md` and `PROJECT_BRAIN.md`.
+

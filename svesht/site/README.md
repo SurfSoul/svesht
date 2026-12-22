@@ -42,6 +42,7 @@ Anyone can change a copy before passing it on, zipped or installed. Three things
 | Path | What |
 | --- | --- |
 | `site.json` | version, contact address, link to the source code (both empty until they exist) |
+| `../pipeline/extras-v1.json` | the app's list of add-on files; the build copies it to the hosted site as `extras-v1.json` (never into the zip), where the app's „Добавки“ page asks for a newer copy (D29) |
 | `public-guides.txt` | ids cleared for public release |
 | `download-guides.txt` | ids cleared for the download only (D22) |
 | `src/pages/` | page templates; `base.html` is the frame |
