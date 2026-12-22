@@ -46,7 +46,13 @@ STAGE="$OUT/dmg"
 mkdir -p "$STAGE"
 cp -R "$BUNDLE" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Свещ $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+# hdiutil sometimes answers "Resource busy" while the system is still reading the files just copied (seen on GitHub's Mac
+# machines, 22 Dec 2026): the same command passes a few seconds later, so it is tried again before the build gives up.
+for try in 1 2 3 4 5; do
+  hdiutil create -volname "Свещ $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" && break
+  [ "$try" = 5 ] && { echo "hdiutil could not make the disk image after 5 tries" >&2; exit 1; }
+  sleep $((try * 5))
+done
 hdiutil verify "$DMG"
 ( cd "$OUT" && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256" )
 ln -sfn "$BUNDLE" "$BUILD/mac/Svesht.app"
