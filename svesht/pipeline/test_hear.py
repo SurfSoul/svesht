@@ -44,6 +44,9 @@ class Hear(unittest.TestCase):
         e = mock.patch.dict(os.environ, {'SVESHT_HEAR_RUNNER': str(self.runner)})
         e.start()
         self.addCleanup(e.stop)
+        z = mock.patch.object(hear, 'MIN_SIZE', 4)
+        z.start()
+        self.addCleanup(z.stop)
         hear._parts.clear()
 
     def model(self, name='ggml-large-v3-turbo-q5_0.bin'):
@@ -51,11 +54,21 @@ class Hear(unittest.TestCase):
         return self.dir / 'models' / name
 
     def test_not_ready_without_a_model_or_a_runner(self):
-        self.assertEqual(hear.status(), {'ready': False, 'runner': True, 'model': None})
+        st = hear.status()
+        self.assertEqual((st['ready'], st['runner'], st['model']), (False, True, None))
+        self.assertEqual((st['want'], st['folder']), ('ggml-large-v3-turbo-q5_0.bin', str(self.dir / 'models')))
         self.model()
         self.assertTrue(hear.status()['ready'])
         os.environ['SVESHT_HEAR_RUNNER'] = str(self.dir / 'missing')
-        self.assertEqual(hear.status(), {'ready': False, 'runner': False, 'model': 'ggml-large-v3-turbo-q5_0.bin'})
+        st = hear.status()
+        self.assertEqual((st['ready'], st['runner'], st['model']), (False, False, 'ggml-large-v3-turbo-q5_0.bin'))
+
+    def test_a_cut_short_or_wrong_file_is_not_a_model(self):
+        (self.dir / 'models' / 'ggml-large-v3-turbo-q5_0.bin').write_bytes(b'<html>not a model</html>')
+        self.assertIsNone(hear.model())
+        with mock.patch.object(hear, 'MIN_SIZE', 1000):
+            self.model()
+            self.assertIsNone(hear.model())
 
     def test_small_models_are_not_used(self):
         for name in ('ggml-small.bin', 'ggml-base.bin', 'ggml-tiny-q5_1.bin', 'model.bin', 'ggml-large-v3.txt'):
@@ -127,7 +140,7 @@ class AddVoice(unittest.TestCase):
             self.assertIn('not a medium or large', add_voice.check(small))
             self.assertIn('not a whisper.cpp model', add_voice.check(other))
             self.assertIn('too small', add_voice.check(good))
-            with mock.patch.object(add_voice, 'MIN_SIZE', 50), mock.patch('builtins.print'):
+            with mock.patch.object(hear, 'MIN_SIZE', 50), mock.patch('builtins.print'):
                 self.assertEqual(add_voice.main([str(good), '--data', str(t / 'data'), '--sha256', '0' * 64]), 1)
                 self.assertFalse((t / 'data' / 'models').exists())
                 self.assertEqual(add_voice.main([str(good), '--data', str(t / 'data')]), 0)

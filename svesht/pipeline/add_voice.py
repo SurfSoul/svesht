@@ -28,9 +28,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hear  # noqa: E402
 
-MAGIC = (b'lmgg', b'ggml')     # whisper.cpp's file mark, 0x67676d6c, as either byte order writes it
-MIN_SIZE = 400 * 2**20         # the smallest allowed model is over 500 MB; a smaller file is cut short or is not one
-
 
 def check(src):
     """None when the file can be used, or the reason it cannot."""
@@ -39,9 +36,9 @@ def check(src):
     if not hear.ALLOWED.match(src.name):
         return f'{src.name}: not a medium or large whisper.cpp model (the name should be like {hear.MODELS[0]})'
     with open(src, 'rb') as f:
-        if f.read(4) not in MAGIC:
+        if f.read(4) not in hear.MAGIC:
             return f'{src.name}: this is not a whisper.cpp model file'
-    if src.stat().st_size < MIN_SIZE:
+    if src.stat().st_size < hear.MIN_SIZE:
         return f'{src.name}: {src.stat().st_size / 2**20:.0f} MB is too small for this model; the download may be cut short'
     return None
 
