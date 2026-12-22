@@ -12,7 +12,7 @@ window.SveshtExtras = (() => {
   const gb = b => b >= 995e6 ? num(b / 1e9, 1) + ' GB' : b >= 1e8 ? num(b / 1e9, 2) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
   const mb = b => b >= 995e6 ? num(b / 1e9, 2) + ' GB' : Math.round(b / 1e6) + ' MB';   // progress: a figure that moves
   const ITEMS = {
-    map: { name: 'Карта на България', about: () => 'Пътища, селища, болници, аптеки и чешми, без интернет.' },
+    map: { name: 'Карта на България', from: 'хранилището на Свещ (downloads.svesht.bg)', about: () => 'Пътища, селища, болници, аптеки и чешми, без интернет.' },
     wikipedia: { name: 'Уикипедия на български', from: 'Kiwix (mirror.download.kiwix.org)',
       about: it => 'Всички статии, без снимки.' + (it.date && MONTHS[+it.date.slice(5) - 1] ? ` Копие от ${MONTHS[+it.date.slice(5) - 1]} ${it.date.slice(0, 4)} г.` : '') },
     voice: { name: 'Въпроси на глас', from: 'Hugging Face (huggingface.co)',
@@ -24,7 +24,7 @@ window.SveshtExtras = (() => {
     server: () => 'Сървърът е зает. Опитайте отново по-късно. Изтегленото дотук е запазено.',
     no_space: e => 'Няма достатъчно място на диска.' + (e.need && e.free != null ? ` Нужни са ${gb(e.need)}, а свободни са ${gb(e.free)}.` : '') + ' Освободете място или изберете по-малко.',
     checksum: () => 'Изтегленият файл не съвпада с очаквания и беше изтрит. Нищо не е променено. Опитайте отново.',
-    bad_file: () => 'Изтегленият файл не е това, което трябва да бъде, и беше изтрит. Нищо не е променено.',
+    bad_file: () => 'Изтегленият файл не е това, което трябва да бъде, и беше изтрит. Нищо не е променено. Опитайте отново.',
     disk: () => 'Файлът не можа да бъде записан на диска. Проверете диска и опитайте отново.',
   };
   const get = () => fetch('/api/svesht/extras', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -71,6 +71,7 @@ window.SveshtExtras = (() => {
       const pct = job.total ? Math.min(100, job.done / job.total * 100) : 0, name = ITEMS[job.item] ? ITEMS[job.item].name : '';
       const line = job.waiting ? `Сървърът е зает. Нов опит след ${job.waiting} секунди.`
         : job.phase === 'verifying' ? 'Проверка на изтегленото дотук…'
+        : job.phase === 'installing' ? 'Инсталиране…'
         : job.total ? `${mb(job.done)} от ${mb(job.total)}${left(job)}` : 'Свързване…';
       panel = `<div class="sv-ex-job" role="status"><b>Изтегляне${name ? ': ' + esc(name) : ''}</b>
         <div class="sv-ex-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></div>
@@ -89,12 +90,12 @@ window.SveshtExtras = (() => {
         <div class="sv-ex-acts"><button type="button" class="btn" data-act="start"${chosen.length && !tight ? '' : ' disabled'}>${go}</button>${
           first ? '<button type="button" class="btn plain" data-act="skip">Не сега</button>' : ''}</div>`;
     }
-    const sources = open.filter(it => ITEMS[it.id] && ITEMS[it.id].from).map(it => `${ITEMS[it.id].name} идва от ${ITEMS[it.id].from}`).join(', а ');
+    const sources = open.filter(it => ITEMS[it.id] && ITEMS[it.id].from).map(it => `${ITEMS[it.id].name}: от ${ITEMS[it.id].from}`).join('; ');
     return `<h1>${first ? 'Какво да изтегля?' : 'Добавки'}</h1>
   <p class="lead">Наръчниците вече са на този компютър и работят без интернет. Докато имате интернет, можете да добавите още. След изтеглянето всичко работи офлайн.</p>
   <div class="sv-ex-list">${rows(st, state === 'running')}</div>
   ${panel}
-  <p class="small muted sv-ex-fine">Свещ се свързва с интернет само когато натиснете „Изтегляне“, и то само за отметнатите файлове${sources ? ': ' + esc(sources) : ''}. Преди това проверява на svesht.bg дали списъкът с файлове е обновен. Тези сървъри виждат вашия IP адрес, както при всяко изтегляне. Свещ не изпраща нищо друго за вас или за компютъра.${
+  <p class="small muted sv-ex-fine">Свещ се свързва с интернет само когато натиснете „Изтегляне“, и то само за отметнатите файлове${sources ? ' (' + esc(sources) + ')' : ''}. Преди това проверява на svesht.bg дали списъкът с файлове е обновен. Тези сървъри виждат вашия IP адрес, както при всяко изтегляне. Свещ не изпраща нищо друго за вас или за компютъра.${
     first ? ' По-късно ще намерите тази страница в менюто, под „Добавки“.' : ''}</p>`;
   }
 

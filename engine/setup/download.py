@@ -45,6 +45,7 @@ ALLOWED_HOSTS = frozenset({
     'cas-bridge.xethub.hf.co',
     'mirror.download.kiwix.org',    # Svesht: the Bulgarian Wikipedia, from Kiwix's own server (svesht/pipeline/extras.py)
     'svesht.bg',                    # Svesht: the list of add-on files
+    'downloads.svesht.bg',          # Svesht: the map of Bulgaria, in Svesht's own storage
 })
 ALLOWED_SUFFIXES = ('.hf.co',)      # Hugging Face's download hosts (cas-bridge.xethub.hf.co and its siblings)
 MAX_REDIRECTS = 5
