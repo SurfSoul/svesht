@@ -124,7 +124,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `web/map.js` | Distances and the scale bar are metric only (м, км; no feet or miles); the place finder's zoom also knows the Bulgarian kind names (град, село, квартал, махала) | No (upstream would want a per-locale unit) |
 | `web/map.js` | A remembered view (last position or home area) outside the map's own bounds no longer wins on a bare `#/map`: the map opens on its whole area. A data folder that once showed the US base map opened a Bulgaria map on the US | Yes |
 | `translations/desktop/bg.json`, `web/i18n-locales.js` | The name Свещ in place of Lastbook in the Bulgarian messages; regenerated | No |
-| `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text | No |
+| `THIRD_PARTY_NOTICES.md` | One row for Unbounded and Golos Text; one row for whisper.cpp, the recogniser packed into Свещ's apps (D28) | No |
 | `web/app.js` | Two more one-line hooks into `svesht.js` (D23): `zimLabel()` asks it for an encyclopedia's Bulgarian name, and `encyclopedias()` hands over to Свещ's Уикипедия page. Upstream's page lists four English files by exact name (`ZIMS`), so any other file shows as "no encyclopedias" | Maybe: listing whatever files `/api/library` reports would be the upstream fix |
 | `engine/encyclopedias.py` | `LABELS`: `wikipedia_bg` is „Уикипедия на български“, ahead of the plain `wikipedia` prefix that would call it "Wikipedia (text only)" in search results | Yes, as per-language labels |
 | `assistant.py` | In a library with Свещ's pages, Chat gets no encyclopedia articles in its first search and the model gets no `search_encyclopedia` / `read_encyclopedia` tools (D23). Other libraries behave as upstream | No |
