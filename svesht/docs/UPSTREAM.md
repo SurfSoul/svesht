@@ -133,6 +133,8 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `app/tests/test_data_folder.py` | Expects the `Svesht` folders and the Bulgarian "not a library" message | No |
 | `packaging/scan_package_macos.py` | Reads the program's name from the bundle's `CFBundleExecutable` instead of assuming `Lastbook` | Yes |
 | `packaging/scan_app_package.py` | `--exe` names the program (default `Lastbook.exe`); `--no-llm` drops the requirement for the AI runner and the setup manifest, for a build without them | Yes |
+| `web/speak.js` | Read aloud (2026-12-21, D26): `voice()` asks `Svesht.voiceLang()` for the language of the voice (Bulgarian for Свещ's guides, whatever language the system is in), and `attach()` calls `Svesht.noVoice()` when the computer has no local voice for it, which shows the steps for adding one. Still local voices only (`localService`) | No |
+| `web/app.js` | `reader()`: two more hooks into `svesht.js` for Read aloud. `Svesht.readText()` leaves out the notice and the licence block a section shares with the one read just before it; `Svesht.readOn()` goes on to the guide's next section when one is finished, as upstream does between the pages of a PDF | No |
 | `web/svesht.css` | Hides the sidebar's Settings link (`#sideSettings`): upstream's "Library and local AI" page offers Lastbook's packs, its 17 GB model and its update notices | No |
 
 Svesht's own tests for these changes: `svesht/pipeline/test_answercheck.py` (any Python 3) and `svesht/pipeline/test_assistant_svesht.py` (the app's `.venv`; its Wikipedia cases need libzim and are skipped without it).

@@ -9,7 +9,8 @@ const Speak = (() => {
 
   const localVoices = () => (synth ? synth.getVoices() : []).filter(v => v.localService);
   function voice() {
-    const all = localVoices(), want = (navigator.language || 'en').toLowerCase(), base = want.split('-')[0];
+    const own = typeof Svesht !== 'undefined' && Svesht.voiceLang && Svesht.voiceLang();   // Svesht: its guides are Bulgarian whatever language the system is in
+    const all = localVoices(), want = (own || navigator.language || 'en').toLowerCase(), base = want.split('-')[0];
     return all.find(v => v.default && v.lang.toLowerCase().startsWith(base)) || all.find(v => v.lang.toLowerCase() === want)
       || all.find(v => v.lang.toLowerCase().startsWith(base)) || null;   // no voice in the reader's language: no reading
   }
@@ -99,7 +100,7 @@ const Speak = (() => {
       if (!on) return;   // stopped while the text was loading
       if (!say(text, () => { show(false); if (then) then() })) show(false);
     });
-    ready().then(ok => { btn.hidden = !ok });
+    ready().then(ok => { btn.hidden = !ok; if (!ok && typeof Svesht !== 'undefined' && Svesht.noVoice) Svesht.noVoice(btn) });   // Svesht: says how to add a Bulgarian voice
     return () => { stop(); show(false); document.removeEventListener('keydown', onKey) };
   }
 

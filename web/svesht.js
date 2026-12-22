@@ -195,6 +195,8 @@ window.Svesht = (() => {
     'Reference · Saved web page': 'Справка · страница', 'Open the original file': 'Отваряне на оригиналния файл', 'How to show it': 'Как да се показва',
     'Ask': 'Попитайте', 'Show or hide the source details': 'Показване или скриване на подробностите за източника',
     'A reference copy, not advice checked for your situation. Check the date; older material can conflict with current guidance.': 'Справочен текст, а не съвет, проверен за вашия случай. При спешен случай се обадете на 112.',
+    'Read aloud': 'Четене на глас', 'Stop reading': 'Спиране на четенето', 'This page could not be read aloud. Try again.': 'Страницата не може да бъде прочетена на глас. Опитайте отново.',
+    'This page has no text that can be read aloud.': 'На тази страница няма текст за четене на глас.',
     'Pages consulted': 'Прегледани страници', 'Lastbook needs JavaScript.': 'Свещ има нужда от JavaScript.',
   };
   Object.assign(TEXT, {   // Chat's list, legend and answer tools; the Saved and not-found pages
@@ -301,11 +303,12 @@ window.Svesht = (() => {
   function watch() {
     translate(document.body);
     quotesOnly(document.body);
+    ready.then(() => answerSpeech(document.body));
     new MutationObserver(list => {
       for (const m of list) {
         if (m.type === 'characterData') translate(m.target);
         else if (m.type === 'attributes') { const el = m.target, v = el.getAttribute(m.attributeName), t = v && !el.closest(SKIP) && bulgarian() && bg(v); if (t) el.setAttribute(m.attributeName, t) }   // a translated value matches nothing in the dictionary, so this cannot loop
-        else m.addedNodes.forEach(n => { translate(n); quotesOnly(n.nodeType === 1 && n.closest('.msg, .bubble, body') || n) });
+        else m.addedNodes.forEach(n => { translate(n); quotesOnly(n.nodeType === 1 && n.closest('.msg, .bubble, body') || n); answerSpeech(n) });
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
     document.addEventListener('lastbook:languagechange', () => translate(document.body));
@@ -325,7 +328,83 @@ window.Svesht = (() => {
     return hasGuides && (US_PAGES.includes(view) || hiddenNav.has(view) || (view === 'watch' && hiddenNav.has('videos')) || (WIKI_PAGES.includes(view) && !wikis.length));
   }
 
+  // ---- Read aloud (web/speak.js) reads with the computer's own Bulgarian voice: „Daria“ on a Mac, „Ivan“ on Windows, which
+  // Windows does not install by itself. With no such voice upstream shows no button at all; here a button of the same look
+  // opens the steps for adding one. The download is the system's own, made by the person in its settings: this app fetches nothing.
+  const voiceLang = () => hasGuides ? 'bg' : null;
+  function noVoice(btn) {
+    if (!hasGuides || !btn || !btn.isConnected || btn.parentElement.querySelector('.sv-novoice')) return;
+    const ua = navigator.userAgent || '', mac = /Mac/.test(ua), win = /Windows/.test(ua);
+    const MAC = '<li><b>Mac:</b> System Settings → Accessibility → Read &amp; Speak (в по-стари версии: Spoken Content) → бутонът ⓘ до System voice → Bulgarian → изтеглете гласа „Daria“.</li>';
+    const WIN = '<li><b>Windows:</b> Настройки → Час и език → Говор → „Добавяне на гласове“ → Български (Settings → Time &amp; language → Speech → Add voices → Bulgarian). Гласът се казва „Ivan“.</li>';
+    const ask = document.createElement('button');
+    ask.type = 'button'; ask.className = 'btn plain sv-novoice'; ask.setAttribute('aria-expanded', 'false');
+    ask.innerHTML = btn.innerHTML; ask.querySelector('span').textContent = 'Четене на глас'; ask.querySelectorAll('.i-stop').forEach(i => i.remove());
+    ask.title = 'Четене на глас: на този компютър няма български глас';
+    const note = document.createElement('div');
+    note.className = 'notice sv-novoice-note'; note.hidden = true; note.setAttribute('role', 'status');
+    note.innerHTML = `<p><b>На този компютър няма български глас.</b> Свещ чете на глас с гласа на самия компютър и използва само гласове, които работят без интернет. Добавете българския глас веднъж:</p>
+      <ul>${mac ? MAC : win ? WIN : MAC + WIN}</ul>
+      <p>Изтеглянето на гласа иска интернет само този един път. После затворете Свещ и я отворете отново.</p>`;
+    ask.addEventListener('click', () => { note.hidden = !note.hidden; ask.setAttribute('aria-expanded', String(!note.hidden)) });
+    btn.after(ask);
+    const body = document.getElementById('docbody');
+    if (body) body.before(note); else ask.closest('.rmodes, div').after(note);
+  }
+
+  // A guide is a first page and one page per section, and each carries the same notice, title, licence and sources. Reading
+  // goes on from one to the next by itself, as upstream does from page to page of a PDF, so the whole guide can be heard with
+  // busy hands. The page the person starts on is read in full, notice first; a page reached by reading on leaves out the block
+  // at its top and the block at its end that were already heard on the way (the notice; the licence and sources). Nothing
+  // between them is left out, so a warning that two sections share („Обадете се на 112.“) is spoken in both, and no word of a
+  // line is changed.
+  let heard = null;   // { to: the page reading goes on to, lines: what was spoken so far in this run }
+  const lineKey = l => l.trim().replace(/\s+/g, ' ');
+  function readText(id, text) {
+    const lines = String(text || '').split('\n'), on = heard && heard.to === id ? heard.lines : null;
+    const was = l => !lineKey(l) || on.has(lineKey(l));
+    let a = 1, z = lines.length;                       // line 0 is the page's own title: always spoken
+    if (on) { while (a < z && was(lines[a])) a++; while (z > a && was(lines[z - 1])) z-- }
+    const out = on ? [lines[0], ...lines.slice(a, z)] : lines;
+    heard = { to: null, id, lines: new Set([...(on || []), ...lines.map(lineKey).filter(Boolean)]) };
+    return out.join('\n');
+  }
+  async function readOn({ id, api, from }) {
+    const list = await guides(api);
+    let next = null;
+    for (const g of list) { const ids = [g.id, ...g.sections.map(x => x.id)], at = ids.indexOf(id); if (at >= 0) { next = ids[at + 1] || null; break } }
+    if (!next || !heard || heard.id !== id || !location.hash.startsWith('#/read/' + encodeURIComponent(id))) return;   // the last section, or the person has gone elsewhere
+    heard.to = next;
+    try { sessionStorage.setItem('sg.speakOn', next) } catch { }
+    location.hash = '#/read/' + encodeURIComponent(next) + (from ? '?from=' + encodeURIComponent(from) : '');
+  }
+
+  // Chat's answers get the same button, beside Copy. What is spoken is the answer's own text, block by block, without the
+  // source markers: a marker is a bare number („… 15 минути. 2“) and would be heard as part of the quantity before it.
+  const SPEAK_ICONS = '<svg viewBox="0 0 24 24" aria-hidden="true" class="i-speak"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a3 3 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-stop"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+  function answerText(answer) {
+    const copy = answer.cloneNode(true);
+    copy.querySelectorAll('a.cite, sup, script, style').forEach(n => n.remove());
+    const blocks = [...copy.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,blockquote,pre')].filter(b => !b.querySelector('p,li,td,th'));
+    // a heading or a list item with no mark at its end gets a full stop, so the voice pauses there and does not run it into the next line
+    return (blocks.length ? blocks : [copy]).map(b => b.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).map(t => /[.!?:;…]["”“)]?$/.test(t) ? t : t + '.').join('\n\n');
+  }
+  const speaking = new Map();   // button -> the function that stops its reading; a redrawn answer leaves its old button behind
+  function answerSpeech(root) {
+    if (!hasGuides || typeof Speak === 'undefined' || !root || root.nodeType !== 1) return;
+    for (const [btn, leave] of speaking) if (!btn.isConnected) { leave(); speaking.delete(btn) }
+    for (const bar of [...(root.matches('.ans-actions') ? [root] : []), ...root.querySelectorAll('.ans-actions')]) {
+      const answer = bar.parentElement && bar.parentElement.querySelector('.answer');
+      if (!answer || bar.querySelector('[data-speak]')) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn plain'; btn.hidden = true; btn.setAttribute('data-speak', '');
+      btn.innerHTML = SPEAK_ICONS + '<span>Read aloud</span>';
+      bar.prepend(btn);
+      speaking.set(btn, Speak.attach(btn, async () => answerText(answer)));
+    }
+  }
+
   const ready = trimNav();
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
-  return { home, about, chatHome, closed, ready, encyclopedias, zimLabel };
+  return { home, about, chatHome, closed, ready, encyclopedias, zimLabel, voiceLang, noVoice, readText, readOn };
 })();
