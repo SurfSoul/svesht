@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "items": [
+    {"id": "map", "soon": true, "size": 480000000},
+    {"id": "wikipedia", "files": [{
+      "url": "https://mirror.download.kiwix.org/zim/wikipedia/wikipedia_bg_all_nopic_2026-10.zim",
+      "size": 1580284912,
+      "sha256": "a0aa334228e20eb32aa7094ef3c27ea2159242dbe4dc462dc484c4c10585662d"}]},
+    {"id": "voice", "soon": true, "size": 574000000}
+  ]
+}

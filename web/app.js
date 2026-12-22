@@ -363,6 +363,7 @@ async function route() {
     else if (v === 'collection') await collectionPage(q.get('name') || '', q.get('from'));
     else if (v === 'contribute' && CAN_CONTRIBUTE) contributePage();
     else if (v === 'about') await about(q.has('updates'));
+    else if (v === 'extras' && window.SveshtExtras) await SveshtExtras.page({ main, setTitle, q, stale: () => stale(seq) });   // Svesht: what to download while there is internet (svesht-extras.js)
     else notFound();
     if (stale(seq)) return;   // a newer page has been opened meanwhile: it does the rest
   } catch (e) { if (stale(seq)) return; setTitle(''); document.body.className = 'v-error'; main.innerHTML = emptyState('warn', 'This page could not be opened', e.message || e) }   // v-error: not a reading page, so a phone keeps its tab bar

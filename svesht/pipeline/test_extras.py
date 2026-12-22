@@ -1,0 +1,309 @@
+"""Add-ons the person downloads (extras.py): what a list may name, that nothing is asked before a download is started, and a
+whole download against a local HTTPS server that exists only here: placed, checked, paused and carried on, refused.
+Needs the `openssl` program for the test server's certificate; those cases are skipped without it. Any Python 3."""
+import hashlib
+import http.server
+import json
+import shutil
+import socketserver
+import ssl
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import extras  # noqa: E402
+import hear  # noqa: E402
+
+WIKI = 'wikipedia_bg_all_nopic_2026-10.zim'
+MODEL = 'ggml-large-v3-turbo-q5_0.bin'
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def listing(**items):
+    return {'version': 1, 'updated': '2026-12-22', 'items': [{'id': k, **v} for k, v in items.items()]}
+
+
+def one(url, size=10 ** 9, digest='a' * 64):
+    return {'files': [{'url': url, 'size': size, 'sha256': digest}]}
+
+
+class Lists(unittest.TestCase):
+    def test_bundled_list_is_valid_and_names_only_known_hosts(self):
+        m = extras.bundled()
+        for it in m['items'].values():
+            for f in it['files']:
+                self.assertTrue(f['url'].startswith('https://' + extras.KINDS[it['id']]['host'] + '/'), f['url'])
+        from engine.setup import download
+        for k in extras.KINDS.values():
+            self.assertTrue(download.host_allowed(k['host']), k['host'])
+        self.assertTrue(download.url_allowed(extras.REMOTE))
+
+    def test_refused(self):
+        good = 'https://mirror.download.kiwix.org/zim/wikipedia/' + WIKI
+        extras.validate(listing(wikipedia=one(good)))
+        bad = [
+            listing(wikipedia=one('http://mirror.download.kiwix.org/zim/wikipedia/' + WIKI)),
+            listing(wikipedia=one('https://download.kiwix.org/zim/wikipedia/' + WIKI)),             # hands out mirrors on any host
+            listing(wikipedia=one('https://evil.example/zim/wikipedia/' + WIKI)),
+            listing(wikipedia=one('https://mirror.download.kiwix.org.evil.example/' + WIKI)),
+            listing(wikipedia=one('https://user:pw@mirror.download.kiwix.org/' + WIKI)),
+            listing(wikipedia=one('https://mirror.download.kiwix.org:8443/' + WIKI)),
+            listing(wikipedia=one(good + '?x=1')),
+            listing(wikipedia=one('https://mirror.download.kiwix.org/zim/wikipedia/wikipedia_en_all_nopic_2026-10.zim')),
+            listing(wikipedia=one('https://mirror.download.kiwix.org/zim/../' + WIKI.replace('.zim', '.exe'))),
+            listing(wikipedia=one('https://huggingface.co/x/' + WIKI)),                             # another kind's host
+            listing(voice=one('https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin')),   # too weak for Bulgarian
+            listing(wikipedia=one(good, size=1000)),
+            listing(wikipedia=one(good, digest='A' * 64)),
+            listing(wikipedia=one(good, digest='abc')),
+            listing(wikipedia={'files': [one(good)['files'][0]] * 2}),
+            listing(program=one('https://svesht.bg/Svesht-Setup.exe')),                             # never a program
+            listing(map=one('https://svesht.bg/map.zip')),                                          # not until it has a kind of its own
+            listing(program={'soon': True, 'size': 5}),
+            listing(map={'soon': True, 'size': 0}),
+            {**listing(wikipedia=one(good)), 'version': 2},
+            {**listing(wikipedia=one(good)), 'updated': 'today'},
+            [], None, 'x',
+        ]
+        for raw in bad:
+            with self.assertRaises(ValueError, msg=json.dumps(raw)[:200]):
+                extras.validate(raw)
+
+    def test_coming_item_has_a_size_and_no_file(self):
+        m = extras.validate(listing(map={'soon': True, 'size': 480_000_000}))
+        self.assertEqual(m['items']['map'], {'id': 'map', 'soon': True, 'size': 480_000_000, 'files': []})
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.data = Path(self.tmp.name) / 'data'
+        (self.data / 'library-data').mkdir(parents=True)
+        p = mock.patch.object(hear, '_paths', lambda: (False, Path(self.tmp.name), self.data))
+        p.start()
+        self.addCleanup(p.stop)
+        extras._job.clear()
+        extras._job['state'] = 'idle'
+
+
+class Quiet(Base):
+    def test_status_asks_nobody(self):
+        with mock.patch.object(extras, '_download', side_effect=AssertionError('the network module was reached')):
+            st = extras.status()
+        self.assertTrue(st['first'])
+        self.assertEqual(st['job'], {'state': 'idle'})
+        self.assertEqual([i['id'] for i in st['items']], [i for i in extras.ORDER if i in extras.bundled()['items']])
+        self.assertFalse(any(i['installed'] for i in st['items']))
+
+    def test_first_start_is_once(self):
+        self.assertTrue(extras.status()['first'])
+        extras._mark_seen()
+        self.assertFalse(extras.status()['first'])
+
+    def test_what_is_here_is_not_offered(self):
+        (self.data / 'library-data' / 'collections').mkdir()
+        (self.data / 'library-data' / 'collections' / WIKI).write_bytes(b'ZIM\x04')
+        rows = {i['id']: i for i in extras.status()['items']}
+        self.assertTrue(rows['wikipedia']['installed'])
+
+    def test_only_this_computer(self):
+        sent = []
+        h = mock.Mock(client_address=('192.168.1.20', 5000), send_json=lambda o, s=200: sent.append((o, s)))
+        extras.handle(h, 'GET')
+        self.assertEqual(sent, [({'error': 'not found'}, 404)])
+
+    def test_nothing_known_to_start(self):
+        self.assertFalse(extras.start(['program', '../x']))
+        self.assertEqual(extras.status()['job']['state'], 'idle')
+
+
+class Files(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    files, slow, seen = {}, False, []
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        Files.seen.append(self.path)
+        body = Files.files.get(self.path)
+        if body is None:
+            self.send_response(404)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        start, rng = 0, self.headers.get('Range')
+        if rng:
+            start = int(rng.split('=')[1].split('-')[0])
+            self.send_response(206)
+            self.send_header('Content-Range', f'bytes {start}-{len(body) - 1}/{len(body)}')
+        else:
+            self.send_response(200)
+        self.send_header('ETag', '"' + sha(body)[:16] + '"')
+        self.send_header('Content-Length', str(len(body) - start))
+        self.end_headers()
+        try:
+            for i in range(start, len(body), 32768):
+                self.wfile.write(body[i:i + 32768])
+                if Files.slow:
+                    time.sleep(0.02)
+        except OSError:
+            pass
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
+@unittest.skipUnless(shutil.which('openssl'), 'needs openssl for the test server')
+class Downloads(Base):
+    @classmethod
+    def setUpClass(cls):
+        cls.certs = tempfile.TemporaryDirectory()
+        key, crt = Path(cls.certs.name) / 'k.pem', Path(cls.certs.name) / 'c.pem'
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
+                        '-addext', 'subjectAltName=DNS:localhost', '-keyout', str(key), '-out', str(crt)], check=True, capture_output=True)
+        cls.srv = Server(('127.0.0.1', 0), Files)
+        sctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        sctx.load_cert_chain(str(crt), str(key))
+        cls.srv.socket = sctx.wrap_socket(cls.srv.socket, server_side=True)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f'https://localhost:{cls.srv.server_address[1]}'
+        cls.ctx = ssl.create_default_context(cafile=str(crt))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.certs.cleanup()
+
+    def setUp(self):
+        super().setUp()
+        Files.files, Files.slow, Files.seen = {}, False, []
+        self.wiki = b'ZIM\x04' + bytes(range(256)) * 4000
+        self.model = b'ggml' + b'\x01' * 300000
+        small = {k: {**v, 'least': 100} for k, v in extras.KINDS.items()}
+        for p in (mock.patch.object(extras, '_allowed', {'localhost'}), mock.patch.object(extras, '_context', self.ctx),
+                  mock.patch.object(extras, 'KINDS', small), mock.patch.object(extras, 'REMOTE', self.base + '/extras-v1.json'),
+                  mock.patch.object(extras, 'SPARE', 0), mock.patch.object(hear, 'MIN_SIZE', 100)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.put(wikipedia=(WIKI, self.wiki), voice=(MODEL, self.model))
+
+    def put(self, updated='2026-12-22', digests=None, **items):
+        """The bundled list names these files on the test server."""
+        raw = {'version': 1, 'updated': updated, 'items': []}
+        for kind, (name, body) in items.items():
+            Files.files['/f/' + name] = body
+            raw['items'].append({'id': kind, 'files': [{'url': f'{self.base}/f/{name}', 'size': len(body), 'sha256': (digests or {}).get(kind) or sha(body)}]})
+        self.listed = self.data.parent / 'extras-v1.json'
+        self.listed.write_text(json.dumps(raw), encoding='utf-8')
+        p = mock.patch.object(extras, 'BUNDLED', self.listed)
+        p.start()
+        self.addCleanup(p.stop)
+        return raw
+
+    def wait(self, states=('done', 'failed', 'stopped'), seconds=20):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            job = extras.status()['job']
+            if job['state'] in states:
+                return job
+            time.sleep(0.02)
+        self.fail('the download did not end: ' + json.dumps(extras.status()['job']))
+
+    def test_both_arrive_in_their_folders(self):
+        self.assertTrue(extras.start(['voice', 'wikipedia', 'map']))
+        self.assertFalse(extras.start(['voice']))                      # one download at a time
+        job = self.wait()
+        self.assertEqual(job['state'], 'done', job)
+        self.assertEqual(job['done'], job['total'])
+        self.assertEqual((self.data / 'library-data' / 'collections' / WIKI).read_bytes(), self.wiki)
+        self.assertEqual((self.data / 'models' / MODEL).read_bytes(), self.model)
+        self.assertFalse((self.data / extras.WORK).exists())
+        st = extras.status()
+        self.assertFalse(st['first'])
+        self.assertTrue(all(i['installed'] for i in st['items'] if not i['soon']))
+        self.assertEqual(Files.seen[0], '/extras-v1.json')              # the newer list is asked for once, first, and only now
+
+    def test_a_newer_copy_replaces_the_older_wikipedia(self):
+        folder = self.data / 'library-data' / 'collections'
+        folder.mkdir()
+        (self.data / extras.SEEN).write_text('{"seen": true}')
+        newer = WIKI.replace('2026-10', '2027-01')
+        self.put(wikipedia=(newer, self.wiki))
+        extras.start(['wikipedia'])
+        self.assertEqual(self.wait()['state'], 'done')
+        self.assertEqual([p.name for p in folder.iterdir()], [newer])
+
+    def test_the_site_s_newer_list_is_used_and_an_older_or_bad_one_is_not(self):
+        own = extras.bundled()
+        raw = self.put(wikipedia=(WIKI, self.wiki))
+        Files.files['/extras-v1.json'] = json.dumps({**raw, 'updated': '2027-02-01'}).encode()
+        self.assertEqual(extras.newest()['updated'], '2027-02-01')
+        Files.files['/extras-v1.json'] = json.dumps({**raw, 'updated': '2025-01-01'}).encode()
+        self.assertEqual(extras.newest()['updated'], own['updated'])
+        bad = json.loads(json.dumps(raw))
+        bad['updated'] = '2027-02-01'
+        bad['items'][0]['files'][0]['url'] = 'https://evil.example/f/' + WIKI
+        Files.files['/extras-v1.json'] = json.dumps(bad).encode()
+        self.assertEqual(extras.newest()['updated'], own['updated'])
+        Files.files['/extras-v1.json'] = b'<html>not found</html>'
+        self.assertEqual(extras.newest()['updated'], own['updated'])
+
+    def test_wrong_bytes_are_deleted_and_nothing_changes(self):
+        self.put(digests={'wikipedia': '0' * 64}, wikipedia=(WIKI, self.wiki))
+        extras.start(['wikipedia'])
+        job = self.wait()
+        self.assertEqual((job['state'], job['error']['code']), ('failed', 'checksum'))
+        self.assertFalse((self.data / 'library-data' / 'collections').exists())
+        self.assertEqual([p.name for p in (self.data / extras.WORK).rglob('*') if p.is_file()], [])
+        self.assertFalse(extras._seen())   # the screen opens again at the next start
+
+    def test_a_file_that_is_not_what_its_name_says_is_refused(self):
+        page = b'<html>' + b'x' * 5000
+        self.put(wikipedia=(WIKI, page))
+        extras.start(['wikipedia'])
+        job = self.wait()
+        self.assertEqual((job['state'], job['error']['code']), ('failed', 'bad_file'))
+        self.assertFalse((self.data / 'library-data' / 'collections' / WIKI).exists())
+
+    def test_no_room_is_said_before_anything_is_fetched(self):
+        usage = shutil.disk_usage(self.data)
+        with mock.patch.object(extras.shutil, 'disk_usage', lambda p: usage._replace(free=1000)):
+            extras.start(['wikipedia'])
+            job = self.wait()
+        self.assertEqual((job['state'], job['error']['code'], job['error']['free']), ('failed', 'no_space', 1000))
+        self.assertEqual([p for p in Files.seen if p.startswith('/f/')], [])
+
+    def test_pause_keeps_what_arrived_and_carries_on(self):
+        Files.slow = True
+        extras.start(['wikipedia'])
+        end = time.monotonic() + 10
+        while extras.status()['job'].get('done', 0) < 100000 and time.monotonic() < end:
+            time.sleep(0.01)
+        extras.stop()
+        job = self.wait()
+        self.assertEqual(job['state'], 'stopped', job)
+        part = self.data / extras.WORK / 'wikipedia' / (WIKI + '.part')
+        kept = part.stat().st_size
+        self.assertTrue(0 < kept < len(self.wiki))
+        Files.slow, Files.seen = False, []
+        extras.start(['wikipedia'])
+        self.assertEqual(self.wait()['state'], 'done')
+        self.assertEqual((self.data / 'library-data' / 'collections' / WIKI).read_bytes(), self.wiki)
+
+
+if __name__ == '__main__':
+    unittest.main()

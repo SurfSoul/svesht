@@ -43,6 +43,8 @@ ALLOWED_HOSTS = frozenset({
     'downloads.lastbook.org',
     'huggingface.co',
     'cas-bridge.xethub.hf.co',
+    'mirror.download.kiwix.org',    # Svesht: the Bulgarian Wikipedia, from Kiwix's own server (svesht/pipeline/extras.py)
+    'svesht.bg',                    # Svesht: the list of add-on files
 })
 ALLOWED_SUFFIXES = ('.hf.co',)      # Hugging Face's download hosts (cas-bridge.xethub.hf.co and its siblings)
 MAX_REDIRECTS = 5
@@ -54,7 +56,7 @@ BACKOFF = (2, 4, 8, 15, 30, 30)
 BUSY_BACKOFF = (5, 15, 30, 60, 120, 300)   # a server that answers 5xx or 429 is up but busy: wait longer, and keep at it
 BUSY_LIMIT = 40 * 60                # seconds of waiting on a busy server, with no progress, before giving up
 MAX_RETRY_AFTER = 600               # a Retry-After longer than this is not waited out in one go
-USER_AGENT = 'Lastbook-setup/1'
+USER_AGENT = 'Svesht/1'             # Svesht: the servers are told which app asks, and nothing else
 CONNECTIONS = 8                     # at once, for one large file. One connection to downloads.lastbook.org gave ~2 MB/s, 8 ~13 MB/s
 PARALLEL_MIN = 512 * 2 ** 20        # smaller files come over one connection, as before
 PIECE = 16 * 2 ** 20                # bytes asked for in one Range

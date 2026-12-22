@@ -70,7 +70,7 @@ PIPE="$ROOTW\\svesht\\pipeline"
   --paths "$ROOTW\\app" --paths "$ROOTW" \
   --add-data "$OUT\\ship\\web;web" --add-data "$OUT\\ship\\content;content" \
   --add-data "$OUT\\seed;svesht-seed" \
-  --add-data "$PIPE\\answercheck.py;svesht\\pipeline" --add-data "$PIPE\\numcheck.py;svesht\\pipeline" --add-data "$PIPE\\quote.py;svesht\\pipeline" --add-data "$PIPE\\hear.py;svesht\\pipeline" \
+  --add-data "$PIPE\\answercheck.py;svesht\\pipeline" --add-data "$PIPE\\numcheck.py;svesht\\pipeline" --add-data "$PIPE\\quote.py;svesht\\pipeline" --add-data "$PIPE\\hear.py;svesht\\pipeline" --add-data "$PIPE\\extras.py;svesht\\pipeline" --add-data "$PIPE\\extras-v1.json;svesht\\pipeline" \
   --add-data "$PIPE\\word_groups.csv;svesht\\pipeline" --add-data "$PIPE\\phrases.csv;svesht\\pipeline" --add-data "$PIPE\\emergencies.csv;svesht\\pipeline" \
   --add-data "$ROOTW\\svesht\\prompts\\system.bg.md;svesht\\prompts" --add-data "$HEREW\\seed.py;svesht\\packaging" \
   --add-data "$WEBVIEW2\\Microsoft.Web.WebView2.Core.dll;webview2" \
@@ -82,7 +82,7 @@ PIPE="$ROOTW\\svesht\\pipeline"
   --hidden-import bridge --hidden-import shell_windows --hidden-import clr --hidden-import _cffi_backend \
   --hidden-import csv --hidden-import fractions --hidden-import functools --hidden-import html --hidden-import html.parser --hidden-import math \
   --hidden-import collections --hidden-import json --hidden-import shutil --hidden-import tempfile --hidden-import unicodedata \
-  --hidden-import array --hidden-import base64 --hidden-import binascii --hidden-import subprocess --hidden-import threading --hidden-import wave \
+  --hidden-import array --hidden-import base64 --hidden-import binascii --hidden-import subprocess --hidden-import threading --hidden-import wave --hidden-import urllib.parse \
   --exclude-module shell_macos --exclude-module update_macos --exclude-module remote_storage --exclude-module tests \
   --exclude-module webview --exclude-module bottle --exclude-module proxy_tools --exclude-module lastbook_launcher \
   --exclude-module tkinter --exclude-module pytest --exclude-module unittest --exclude-module doctest --exclude-module pdb \

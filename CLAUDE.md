@@ -18,7 +18,7 @@ At the end of a session, update `STATE.md` and add any decision to `svesht/docs/
 - **Nothing ships without a licence.** A document goes into the library only when its row in `svesht/content/sources.csv` has `status: approved`. `make_library.py` enforces this. Unclear means no.
 - **Every machine translation says so.** The notice, the source link and the licence stay on every translated page.
 - **112.** The emergency number shown to users is 112. Any 911 left in user-facing text is a bug.
-- **The app stays offline and private.** Upstream opens no listening port, has one module that may use the network (`engine/setup/download.py`), and scans builds for anything else. Do not add network calls, analytics, or remote assets.
+- **The app stays offline and private.** Upstream opens no listening port, has one module that may use the network (`engine/setup/download.py`), and scans builds for anything else. That module runs only when a person presses „Изтегляне“ on the „Добавки“ page, for the files they ticked (D29). Do not add network calls, analytics, or remote assets.
 - **The AI answers from the library.** Do not loosen the citation rules in `assistant.py`. The assistant is not a doctor and says so.
 
 ## Working in this repo
