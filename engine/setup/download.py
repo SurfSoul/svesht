@@ -483,7 +483,7 @@ class Download:
                 self.control.sleep(wait)
             except ssl.SSLCertVerificationError:
                 raise Failed('network', 'Lastbook could not confirm it is talking to the download server, so it stopped. '
-                                        'A network that intercepts secure connections (some offices, hotels) can cause this.')
+                                        'A network that intercepts secure connections (some offices, hotels) can cause this.', intercepted=True)   # Svesht: the page says this in its own words
             except (OSError, http.client.HTTPException, ValueError) as e:
                 if disk_full(e):
                     raise Failed('no_space', 'The disk filled up while downloading. Free some space, then try again.')
@@ -790,7 +790,7 @@ class Download:
                     wait = st.busy_rest()
             except ssl.SSLCertVerificationError:
                 raise Failed('network', 'Lastbook could not confirm it is talking to the download server, so it stopped. '
-                                        'A network that intercepts secure connections (some offices, hotels) can cause this.')
+                                        'A network that intercepts secure connections (some offices, hotels) can cause this.', intercepted=True)   # Svesht: the page says this in its own words
             except (OSError, http.client.HTTPException, ValueError) as e:
                 if st.stopping.is_set():
                     return

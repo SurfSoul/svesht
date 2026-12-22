@@ -195,6 +195,8 @@ def status(manifest=None):
         if not it:
             continue
         row = {'id': kind, 'size': it['size'], 'installed': installed(kind), 'soon': it['soon']}
+        if it.get('installed_size'):
+            row['installed_size'] = it['installed_size']   # a zip: what it takes on the disk once opened
         if kind == 'wikipedia' and it['files']:
             d = KINDS[kind]['name'].match(it['files'][0]['name'])
             row['date'] = d.group(3) + '-' + d.group(4)
@@ -381,7 +383,7 @@ def _run(ids, control):
         _set(state='stopped', phase=None)
     except d.Failed as e:
         print('extras:', e.code, e.message, flush=True)
-        _set(state='failed', phase=None, error={'code': e.code, **{k: v for k, v in e.extra.items() if k in ('host', 'need', 'free')}})
+        _set(state='failed', phase=None, error={'code': e.code, **{k: v for k, v in e.extra.items() if k in ('host', 'need', 'free', 'intercepted')}})
     except Exception as e:          # a disk error, or anything unforeseen: said, never left as "running" for ever
         print('extras:', type(e).__name__, e, flush=True)
         _set(state='failed', phase=None, error={'code': 'no_space' if _download().disk_full(e) else 'disk'})

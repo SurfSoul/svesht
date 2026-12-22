@@ -306,6 +306,13 @@ class Downloads(Base):
         self.assertEqual((self.data / 'library-data' / 'collections' / WIKI).read_bytes(), self.wiki)
 
 
+    def test_a_network_that_intercepts_the_connection_is_said_as_such(self):
+        with mock.patch.object(extras, '_context', ssl.create_default_context()):   # does not know the test server's certificate
+            extras.start(['wikipedia'])
+            job = self.wait()
+        self.assertEqual((job['state'], job['error']['code'], job['error'].get('intercepted')), ('failed', 'network', True), job)
+        self.assertFalse((self.data / 'library-data' / 'collections').exists())
+
     # ---- the map: one zip in pieces (pack_map.py), opened and swapped in
     def built_map(self, where):
         geo = where / 'derived' / 'geo'
