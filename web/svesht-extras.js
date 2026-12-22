@@ -12,7 +12,7 @@ window.SveshtExtras = (() => {
   const gb = b => b >= 995e6 ? num(b / 1e9, 1) + ' GB' : b >= 1e8 ? num(b / 1e9, 2) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
   const mb = b => b >= 995e6 ? num(b / 1e9, 2) + ' GB' : Math.round(b / 1e6) + ' MB';   // progress: a figure that moves
   const ITEMS = {
-    map: { name: 'Карта на България', from: 'хранилището на Свещ (downloads.svesht.bg)', about: () => 'Пътища, селища, болници, аптеки и чешми, без интернет.' },
+    map: { name: 'Карта на България', from: 'хранилището на Свещ (downloads.svesht.bg)', about: it => 'Пътища, селища, болници, аптеки и чешми, без интернет.' + (it.installed_size && !it.installed ? ` На диска заема ${gb(it.installed_size)}.` : '') },
     wikipedia: { name: 'Уикипедия на български', from: 'Kiwix (mirror.download.kiwix.org)',
       about: it => 'Всички статии, без снимки.' + (it.date && MONTHS[+it.date.slice(5) - 1] ? ` Копие от ${MONTHS[+it.date.slice(5) - 1]} ${it.date.slice(0, 4)} г.` : '') },
     voice: { name: 'Въпроси на глас', from: 'Hugging Face (huggingface.co)',

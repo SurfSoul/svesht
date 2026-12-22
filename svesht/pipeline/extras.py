@@ -195,6 +195,8 @@ def status(manifest=None):
         if not it:
             continue
         row = {'id': kind, 'size': it['size'], 'installed': installed(kind), 'soon': it['soon']}
+        if it.get('installed_size'):
+            row['installed_size'] = it['installed_size']   # a zip: what it takes on the disk once opened
         if kind == 'wikipedia' and it['files']:
             d = KINDS[kind]['name'].match(it['files'][0]['name'])
             row['date'] = d.group(3) + '-' + d.group(4)

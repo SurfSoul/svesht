@@ -2,7 +2,10 @@
   "version": 1,
   "updated": "2026-12-22",
   "items": [
-    {"id": "map", "soon": true, "size": 480000000},
+    {"id": "map", "installed_size": 482660827, "files": [{
+      "url": "https://downloads.svesht.bg/map/svesht-map-bg-2026-12-16.zip.01",
+      "size": 187980207,
+      "sha256": "b337252061f5b229eee711ef3c46a6e1291f6d2a40ca5e845078225742bbfc27"}]},
     {"id": "wikipedia", "files": [{
       "url": "https://mirror.download.kiwix.org/zim/wikipedia/wikipedia_bg_all_nopic_2026-10.zim",
       "size": 1580284912,
