@@ -53,6 +53,7 @@ binaries = []
 hidden = ['server', 'retrieval', 'assistant', 'llm_local', 'engine.paths', 'engine.library', 'engine.safe_paths', 'engine.encyclopedias', 'engine.saved_pages', 'engine.address_search', 'engine.page_tables', 'engine.notes', 'engine.model_server', 'bridge', 'shell_macos', 'PyObjCTools.AppHelper', 'update_macos']
 # what the files above import from the standard library: PyInstaller does not read files it ships as data
 hidden += ['csv', 'fractions', 'functools', 'html', 'html.parser', 'math', 'collections', 'json', 'shutil', 'tempfile', 'unicodedata']
+hidden += ['array', 'base64', 'binascii', 'subprocess', 'threading', 'wave']   # svesht/pipeline/hear.py, loaded by path like the modules above
 hidden += collect_submodules('engine.setup')
 datas += [(str(ROOT / 'engine' / 'setup' / 'roots.pem'), 'engine/setup')]
 for package in ('libzim', 'pypdfium2', 'pypdfium2_raw'):   # loaded only when a ZIM or PDF is first opened, and they carry native libraries
