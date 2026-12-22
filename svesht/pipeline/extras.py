@@ -383,7 +383,7 @@ def _run(ids, control):
         _set(state='stopped', phase=None)
     except d.Failed as e:
         print('extras:', e.code, e.message, flush=True)
-        _set(state='failed', phase=None, error={'code': e.code, **{k: v for k, v in e.extra.items() if k in ('host', 'need', 'free')}})
+        _set(state='failed', phase=None, error={'code': e.code, **{k: v for k, v in e.extra.items() if k in ('host', 'need', 'free', 'intercepted')}})
     except Exception as e:          # a disk error, or anything unforeseen: said, never left as "running" for ever
         print('extras:', type(e).__name__, e, flush=True)
         _set(state='failed', phase=None, error={'code': 'no_space' if _download().disk_full(e) else 'disk'})
