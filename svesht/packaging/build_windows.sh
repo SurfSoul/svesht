@@ -96,6 +96,11 @@ PIPE="$ROOTW\\svesht\\pipeline"
 
 DIST="$OUT\\dist\\Svesht"
 cp "$ROOT/packaging/Lastbook.exe.config" "$(cygpath -u "$DIST")/Svesht.exe.config"    # without it, a downloaded copy cannot open its window
+if [ -n "${SVESHT_HEAR:-}" ]; then   # the speech recogniser for spoken questions, made by build_hear.sh (svesht/pipeline/hear.py looks for it here); never its model
+  mkdir -p "$(cygpath -u "$DIST")/_internal/voice"
+  cp "$(cygpath -u "$SVESHT_HEAR")/svesht-hear.exe" "$(cygpath -u "$SVESHT_HEAR")/LICENSE-whisper.cpp.txt" "$(cygpath -u "$DIST")/_internal/voice/"
+  "$(cygpath -u "$DIST")/_internal/voice/svesht-hear.exe" --help 2>&1 | grep -q -e '--suppress-nst'
+fi
 "$PY" -I -B "$ROOTW\\packaging\\i18n_catalogs.py" --check --web-dir "$DIST\\_internal\\web"
 "$PY" -I -B "$ROOTW\\packaging\\scan_app_package.py" "$DIST" --exe Svesht.exe --no-llm --report "$OUT\\package-scan.json"
 du -sh "$(cygpath -u "$DIST")"

@@ -30,9 +30,9 @@ Upstream's builds bundle python-libzim (GPL-3.0-or-later), libzim (GPL-2.0) and 
 - [ ] Include the GPL texts and a clear pointer to the corresponding source for those components.
 - [ ] Get advice on whether bundling them affects the licence of the combined app as distributed.
 
-### Speech recognition add-on (not shipped)
+### Speech recognition (program shipped, model an add-on)
 
-Spoken questions (D27) use whisper.cpp (MIT, © The ggml authors) and OpenAI's Whisper `large-v3-turbo` model in whisper.cpp's format (MIT). Neither is in the repository, the download or the installers as of 2026-12-22: a person fetches the model and `add_voice.py` copies it in. If the recogniser program is ever packed into an installer, add whisper.cpp's licence text to the bundle's notices first. The model's licence was read from the whisper.cpp and openai/whisper repositories, not from the model page itself.
+Spoken questions (D27, D28) use whisper.cpp (MIT, © The ggml authors) and OpenAI's Whisper `large-v3-turbo` model in whisper.cpp's format (MIT). Since 2026-12-22 the installers carry the recogniser program, built from whisper.cpp's source at tag v1.9.6 by `svesht/packaging/build_hear.sh`, as `voice/svesht-hear`, with whisper.cpp's licence text beside it (`voice/LICENSE-whisper.cpp.txt`) and a row in `THIRD_PARTY_NOTICES.md`. The model is in no repository, download or installer: a person fetches it and puts it in the models folder (or `add_voice.py` copies it in). The model's licence was read from the whisper.cpp and openai/whisper repositories, not from the model page itself.
 
 ## 4. Library content
 

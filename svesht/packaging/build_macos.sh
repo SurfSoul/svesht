@@ -4,6 +4,7 @@
 #
 # Upstream's packaging/build_app_macos.sh with Свещ's differences (see svesht_macos.spec): the guides ship inside, and there
 # is no local AI runner, no setup manifest and no Sparkle, so nothing has to be built or fetched first.
+# With SVESHT_HEAR=<folder made by build_hear.sh> the speech recogniser for spoken questions is packed too (never its model).
 # Each build gets a new folder, derived/svesht-build/mac/<date-time>/. Nothing is downloaded but the pinned Python packages.
 # The app is ad-hoc signed by the build tool and nothing more: no certificate, no notarisation. macOS asks the person to allow
 # it the first time (System Settings, Privacy & Security, Open Anyway). Signing is a separate release step.
@@ -36,6 +37,10 @@ VERSION="$("$VENV/bin/python" -c "import json,sys; print(json.load(open(sys.argv
 export SVESHT_SHIP="$OUT/ship" SVESHT_SEED="$OUT/seed"
 "$VENV/bin/python" -m PyInstaller --noconfirm --distpath "$OUT/dist" --workpath "$OUT/work" "$HERE/svesht_macos.spec" 2>&1 | tee "$OUT/build.log"
 BUNDLE="$OUT/dist/Svesht.app"
+if [ -n "${SVESHT_HEAR:-}" ]; then   # the recogniser is where hear.py looks for it, and it starts from inside the app
+  "$BUNDLE/Contents/Frameworks/voice/svesht-hear" --help 2>&1 | grep -q -e '--suppress-nst'
+  ls -l "$BUNDLE/Contents/Frameworks/voice/"
+fi
 "$VENV/bin/python" -I -B "$ROOT/packaging/i18n_catalogs.py" --check --web-dir "$BUNDLE/Contents/Resources/web"
 "$VENV/bin/python" "$ROOT/packaging/scan_package_macos.py" "$BUNDLE" --terms-file "$BUILD/scan-terms.txt" | tee "$OUT/scan.txt"
 codesign --verify --deep --strict "$BUNDLE"

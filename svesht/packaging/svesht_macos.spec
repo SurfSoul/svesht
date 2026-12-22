@@ -50,6 +50,12 @@ PIPELINE = ('answercheck.py', 'numcheck.py', 'quote.py', 'hear.py', 'word_groups
 datas += [(str(ROOT / 'svesht' / 'pipeline' / name), 'svesht/pipeline') for name in PIPELINE]
 datas += [(str(ROOT / 'svesht' / 'prompts' / 'system.bg.md'), 'svesht/prompts'), (str(HERE / 'seed.py'), 'svesht/packaging')]
 binaries = []
+# The speech recogniser for spoken questions (svesht/pipeline/hear.py looks for <app>/voice/svesht-hear), when build_hear.sh has
+# made one and SVESHT_HEAR names its folder. Without it the app is built with no recogniser. Its model is never packed.
+HEAR = os.environ.get('SVESHT_HEAR')
+if HEAR:
+    binaries += [(str(Path(HEAR) / 'svesht-hear'), 'voice')]
+    datas += [(str(Path(HEAR) / 'LICENSE-whisper.cpp.txt'), 'voice')]
 hidden = ['server', 'retrieval', 'assistant', 'llm_local', 'engine.paths', 'engine.library', 'engine.safe_paths', 'engine.encyclopedias', 'engine.saved_pages', 'engine.address_search', 'engine.page_tables', 'engine.notes', 'engine.model_server', 'bridge', 'shell_macos', 'PyObjCTools.AppHelper', 'update_macos']
 # what the files above import from the standard library: PyInstaller does not read files it ships as data
 hidden += ['csv', 'fractions', 'functools', 'html', 'html.parser', 'math', 'collections', 'json', 'shutil', 'tempfile', 'unicodedata']

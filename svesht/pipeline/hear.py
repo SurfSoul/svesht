@@ -9,6 +9,7 @@ into the question box for the person to read and correct. Nothing is answered fr
   POST /api/svesht/hear   {"id": "...", "data": base64 of 16 kHz 16-bit mono PCM, "last": bool}
                           -> {"ok": true} for a piece, {"text": "..."} or {"quiet": true} for the last one
                           {"note": "..."}: the page could not record; one line in the log, nothing else
+                          {"open": true}: show the models folder in Finder or Explorer
 
 Two things have to be on the computer; without either, pressing the microphone says what is missing:
   - the recogniser: whisper.cpp's command-line program (MIT). In the packaged app: <app>/voice/svesht-hear(.exe).
@@ -244,6 +245,19 @@ def handle(h, method, titles=None):
             raise ValueError
     except ValueError:
         return h.send_json({'error': 'bad request'}, 400)
+    if req.get('open'):   # show the models folder in Finder or Explorer, so the file can be moved there without a terminal
+        try:
+            folder().mkdir(exist_ok=True)
+            if sys.platform == 'darwin':
+                subprocess.Popen(['/usr/bin/open', str(folder())], stdin=subprocess.DEVNULL)
+            elif os.name == 'nt':
+                os.startfile(str(folder()))
+            else:
+                return h.send_json({'error': 'not here'}, 404)
+        except OSError as e:
+            print('hear: could not open the folder:', type(e).__name__, flush=True)
+            return h.send_json({'error': 'could not open'}, 500)
+        return h.send_json({'ok': True})
     if 'note' in req:   # the page could not record: said in the log, where a person helping can read it. A fixed alphabet, so nothing else gets in
         print('hear: the page could not record:', re.sub(r'[^A-Za-z0-9 ._-]', '', str(req['note']))[:80], flush=True)
         return h.send_json({'ok': True})

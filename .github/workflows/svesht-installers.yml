@@ -27,8 +27,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install uv
         run: brew install uv
+      - name: Speech recogniser (whisper.cpp at a pinned release, built here; no model)
+        run: bash svesht/packaging/build_hear.sh "$PWD/derived/svesht-build/hear"
       - name: Build
-        run: bash svesht/packaging/build_macos.sh
+        run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" bash svesht/packaging/build_macos.sh
       - name: First start
         run: bash svesht/packaging/smoke_macos.sh derived/svesht-build/mac/Svesht.app
       - name: Collect
@@ -67,8 +69,10 @@ jobs:
         run: |
           if [ ! -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then choco install innosetup --no-progress -y; fi
           ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files (x86)/Inno Setup 6/Languages/Bulgarian.isl"
+      - name: Speech recogniser (whisper.cpp at a pinned release, built here; no model)
+        run: bash svesht/packaging/build_hear.sh "$PWD/derived/svesht-build/hear"
       - name: Build
-        run: PY="$(cygpath -u "$(python -c 'import sys; print(sys.executable)')")" ISCC='C:\Program Files (x86)\Inno Setup 6\ISCC.exe' bash svesht/packaging/build_windows.sh
+        run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" PY="$(cygpath -u "$(python -c 'import sys; print(sys.executable)')")" ISCC='C:\Program Files (x86)\Inno Setup 6\ISCC.exe' bash svesht/packaging/build_windows.sh
       - name: First start
         shell: pwsh
         run: |

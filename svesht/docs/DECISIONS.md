@@ -247,3 +247,12 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - The page records the microphone and sends the sound to the app's own engine in pieces; the engine keeps it in memory, hands it to the recogniser in one temporary file and deletes that file. Sound that is too quiet never reaches the recogniser, which invents a sentence when given silence. Nothing reaches the network.
 - The microphone is granted to the app's own top page only, and only while the add-on is present. Without the add-on there is no button and every microphone request is refused, as before.
 - Not decided: whether the recogniser program ships inside the installers (a few MB; the model stays an add-on either way).
+
+### D28 (2026-12-22): The installers carry the recogniser program; the model stays an add-on
+
+After Deyan tried spoken questions on his Mac ("All that works"), the Mac and Windows apps pack the recogniser program so that nobody needs a terminal or Homebrew for it. This settles what D27 left open.
+
+- The program is whisper.cpp's command-line tool (MIT) built from source at one pinned release (v1.9.6, commit checked) by `svesht/packaging/build_hear.sh` on the same GitHub machine that builds the app. One file, no network code (no curl, no server), a few MB. It sits at `voice/svesht-hear(.exe)` with its licence text.
+- The model (547 MB) is not packed and the app does not download it: the app has no download code and that stays so. The panel behind the microphone button names the file, the page to get it from, and has a button that opens the models folder in Finder or Explorer; the person moves the file there.
+- The engine opens only that one folder, on a request from this computer; the page cannot name a path.
+- Not done: a Bulgarian accuracy measurement, and any listening test on Windows.
