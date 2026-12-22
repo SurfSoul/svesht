@@ -238,3 +238,12 @@ Deyan, 2026-12-17, on a decision card: "Browser edition now, app after".
 - A guide is read through, section after section. The notice is spoken first, once; later sections leave out only the block at their top and at their end that was already heard.
 - No voice or engine ships with Свещ, so nothing is added to the size or the licences. Assessed and set aside for now: Piper's `bg_BG-dimitar-medium` (63 MB; the voice is CC0/MIT, the engine `piper1-gpl` is GPL-3 and would ship as a separate add-on) and spoken questions through whisper.cpp (MIT; the smallest model worth using for Bulgarian is 547 MB, and it needs microphone recording in both windows).
 - 2026-12-22: the owner heard it on his Mac (it speaks; "a bit robotic") and chose, on a second card, both further steps: Chat reads its answers aloud (done the same day, same voice), and spoken questions for search and Chat as an optional add-on of about 550 MB (not built yet). What the app heard is to be shown for correction before it answers.
+
+### D27 (2026-12-22): Spoken questions put text in the box; they never ask by themselves
+
+- The owner chose spoken questions for search and Chat, as an optional add-on (D26's second card).
+- The recogniser is whisper.cpp's command-line program (MIT) with OpenAI's Whisper model `large-v3-turbo`, 5-bit (547 MB, MIT). Smaller models are refused by name: on Bulgarian the small one gets close to half the words wrong. Neither is in the repository or, so far, in the installers: the model is put into `<data>/models/` by `svesht/pipeline/add_voice.py`, and from source the program is `whisper-cli` on PATH.
+- What was heard goes into the question box and stops there. The person reads it, corrects it and sends it. A recogniser gets about one word in five wrong at best, and a misheard dose or number must not be answered as if it had been asked.
+- The page records the microphone and sends the sound to the app's own engine in pieces; the engine keeps it in memory, hands it to the recogniser in one temporary file and deletes that file. Sound that is too quiet never reaches the recogniser, which invents a sentence when given silence. Nothing reaches the network.
+- The microphone is granted to the app's own top page only, and only while the add-on is present. Without the add-on there is no button and every microphone request is refused, as before.
+- Not decided: whether the recogniser program ships inside the installers (a few MB; the model stays an add-on either way).

@@ -1048,8 +1048,20 @@ class Shell:
         if args.PermissionKind == Core.CoreWebView2PermissionKind.MultipleAutomaticDownloads:
             args.State = Core.CoreWebView2PermissionState.Allow     # refused once, the app's own export stops working until a reload. on_download still judges every one.
             return
+        if args.PermissionKind == Core.CoreWebView2PermissionKind.Microphone and str(args.Uri).startswith(B.ORIGIN_WINDOWS + '/') and self._hears():
+            args.State = Core.CoreWebView2PermissionState.Allow     # Svesht: spoken questions (web/svesht-hear.js), the app's own page only; Windows' own microphone privacy switch still applies
+            return
         args.State = Core.CoreWebView2PermissionState.Deny
         note(kind='permission-denied', what=str(args.PermissionKind), uri=str(args.Uri)[:200])
+
+    @staticmethod
+    def _hears():
+        """Svesht: is the speech recogniser and its model on this computer (svesht/pipeline/hear.py)? Without them no page gets the microphone."""
+        try:
+            import hear
+            return bool(hear.status()['ready'])
+        except Exception:
+            return False
 
     def on_download(self, sender, args):
         """The runtime's own flow saves silently to Downloads and offers to open the file, from a flyout over the window. Here nothing is saved unless

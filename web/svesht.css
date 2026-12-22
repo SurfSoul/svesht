@@ -57,3 +57,17 @@ html.svesht .maphead .btn{display:none}
 /* The installers carry the guides (svesht/packaging/seed.py), so upstream's "Library and local AI" page has nothing of Свещ's to
    offer: it lists Lastbook's packs, its 17 GB model and its update notices. Closed until Свещ has downloads of its own. */
 #sideSettings { display: none !important; }
+/* Spoken questions (svesht-hear.js): the microphone in Chat's box and in the search box. Recording shows by shape (a stop
+   square) and by a ring, not by colour alone. */
+.sv-mic{flex:none;width:36px;height:36px;border:0;border-radius:999px;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer;align-self:center}
+.sv-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sv-mic .i-stop,.sv-mic.reading .i-mic{display:none}
+.sv-mic.reading .i-stop{display:block;fill:currentColor;stroke:none}
+.sv-mic.reading{color:var(--ink);box-shadow:0 0 0 2px currentColor inset}
+.sv-mic[data-state="work"]{opacity:.55;cursor:progress}
+.sv-mic:hover{color:var(--ink)}
+.sv-mic:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.top-search .sv-mic{position:absolute;right:2px;left:auto;top:50%;transform:translateY(-50%);width:28px;height:28px;pointer-events:auto;color:var(--ink3)}
+.top-search .sv-mic svg{width:16px;height:16px}
+.sv-hears .top-search input{padding-right:32px}
+.sv-hears .top-search input::-webkit-search-cancel-button{display:none}

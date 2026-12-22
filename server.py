@@ -1940,6 +1940,9 @@ class Handler(library.Handler):
         if rpath == '/api/not-found' or rpath.startswith('/api/not-found/'):  # Things I couldn't find: engine/notes.py, this computer only
             from engine import notes
             return notes.handle(self, 'POST', rpath, [t.get('id') for t in topics()])
+        if rpath == '/api/svesht/hear':  # Svesht: a spoken question to text, on this computer only (svesht/pipeline/hear.py)
+            import hear
+            return hear.handle(self, 'POST')
         if rpath.startswith('/api/tool/'):  # the assistant's read-only tools, for other local DeepSeek clients
             name = rpath[10:]
             if name not in {t['function']['name'] for t in assistant.TOOLS}:
@@ -2031,6 +2034,9 @@ class Handler(library.Handler):
             if path.startswith('/api/update/'):
                 from engine import update
                 return update.handle(self, 'GET', path)
+            if path == '/api/svesht/hear':   # Svesht: is there a speech recogniser and a model here (svesht/pipeline/hear.py)
+                import hear
+                return hear.handle(self, 'GET')
             if path == '/api/battery':   # this computer's battery, read when asked: engine/setup/hardware.py, this computer only
                 from engine.setup import hardware
                 return hardware.handle_battery(self)

@@ -432,6 +432,18 @@ class _Guard(Foundation.NSObject):
     def webView_runJavaScriptConfirmPanelWithMessage_initiatedByFrame_completionHandler_(self, webview, message, frame, handler):
         self._panel('confirm', message, handler)
 
+    def webView_requestMediaCapturePermissionForOrigin_initiatedByFrame_type_decisionHandler_(self, webview, origin, frame, kind, handler):
+        # Svesht: spoken questions (web/svesht-hear.js). The microphone, and only it, for the app's own top page, and only when the
+        # recogniser and its model are on this computer (svesht/pipeline/hear.py). The camera, a saved page in a frame and any
+        # other origin are refused here, without a question. macOS still asks the person once before the app may hear anything.
+        grant = False
+        try:
+            import hear
+            grant = (kind == 1 and bool(frame.isMainFrame()) and f'{origin.protocol()}://{origin.host()}' == B.ORIGIN_MAC and hear.status()['ready'])   # WKMediaCaptureTypeMicrophone
+        except Exception:
+            traceback.print_exc()
+        handler(1 if grant else 2)   # WKPermissionDecisionGrant, WKPermissionDecisionDeny
+
     @objc.python_method
     def _panel(self, kind, message, done):
         try:

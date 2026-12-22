@@ -70,7 +70,7 @@ PIPE="$ROOTW\\svesht\\pipeline"
   --paths "$ROOTW\\app" --paths "$ROOTW" \
   --add-data "$OUT\\ship\\web;web" --add-data "$OUT\\ship\\content;content" \
   --add-data "$OUT\\seed;svesht-seed" \
-  --add-data "$PIPE\\answercheck.py;svesht\\pipeline" --add-data "$PIPE\\numcheck.py;svesht\\pipeline" --add-data "$PIPE\\quote.py;svesht\\pipeline" \
+  --add-data "$PIPE\\answercheck.py;svesht\\pipeline" --add-data "$PIPE\\numcheck.py;svesht\\pipeline" --add-data "$PIPE\\quote.py;svesht\\pipeline" --add-data "$PIPE\\hear.py;svesht\\pipeline" \
   --add-data "$PIPE\\word_groups.csv;svesht\\pipeline" --add-data "$PIPE\\phrases.csv;svesht\\pipeline" --add-data "$PIPE\\emergencies.csv;svesht\\pipeline" \
   --add-data "$ROOTW\\svesht\\prompts\\system.bg.md;svesht\\prompts" --add-data "$HEREW\\seed.py;svesht\\packaging" \
   --add-data "$WEBVIEW2\\Microsoft.Web.WebView2.Core.dll;webview2" \
