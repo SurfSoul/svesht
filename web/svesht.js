@@ -303,11 +303,12 @@ window.Svesht = (() => {
   function watch() {
     translate(document.body);
     quotesOnly(document.body);
+    ready.then(() => answerSpeech(document.body));
     new MutationObserver(list => {
       for (const m of list) {
         if (m.type === 'characterData') translate(m.target);
         else if (m.type === 'attributes') { const el = m.target, v = el.getAttribute(m.attributeName), t = v && !el.closest(SKIP) && bulgarian() && bg(v); if (t) el.setAttribute(m.attributeName, t) }   // a translated value matches nothing in the dictionary, so this cannot loop
-        else m.addedNodes.forEach(n => { translate(n); quotesOnly(n.nodeType === 1 && n.closest('.msg, .bubble, body') || n) });
+        else m.addedNodes.forEach(n => { translate(n); quotesOnly(n.nodeType === 1 && n.closest('.msg, .bubble, body') || n); answerSpeech(n) });
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
     document.addEventListener('lastbook:languagechange', () => translate(document.body));
@@ -376,6 +377,31 @@ window.Svesht = (() => {
     heard.to = next;
     try { sessionStorage.setItem('sg.speakOn', next) } catch { }
     location.hash = '#/read/' + encodeURIComponent(next) + (from ? '?from=' + encodeURIComponent(from) : '');
+  }
+
+  // Chat's answers get the same button, beside Copy. What is spoken is the answer's own text, block by block, without the
+  // source markers: a marker is a bare number („… 15 минути. 2“) and would be heard as part of the quantity before it.
+  const SPEAK_ICONS = '<svg viewBox="0 0 24 24" aria-hidden="true" class="i-speak"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a3 3 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-stop"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+  function answerText(answer) {
+    const copy = answer.cloneNode(true);
+    copy.querySelectorAll('a.cite, sup, script, style').forEach(n => n.remove());
+    const blocks = [...copy.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,blockquote,pre')].filter(b => !b.querySelector('p,li,td,th'));
+    // a heading or a list item with no mark at its end gets a full stop, so the voice pauses there and does not run it into the next line
+    return (blocks.length ? blocks : [copy]).map(b => b.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).map(t => /[.!?:;…]["”“)]?$/.test(t) ? t : t + '.').join('\n\n');
+  }
+  const speaking = new Map();   // button -> the function that stops its reading; a redrawn answer leaves its old button behind
+  function answerSpeech(root) {
+    if (!hasGuides || typeof Speak === 'undefined' || !root || root.nodeType !== 1) return;
+    for (const [btn, leave] of speaking) if (!btn.isConnected) { leave(); speaking.delete(btn) }
+    for (const bar of [...(root.matches('.ans-actions') ? [root] : []), ...root.querySelectorAll('.ans-actions')]) {
+      const answer = bar.parentElement && bar.parentElement.querySelector('.answer');
+      if (!answer || bar.querySelector('[data-speak]')) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn plain'; btn.hidden = true; btn.setAttribute('data-speak', '');
+      btn.innerHTML = SPEAK_ICONS + '<span>Read aloud</span>';
+      bar.prepend(btn);
+      speaking.set(btn, Speak.attach(btn, async () => answerText(answer)));
+    }
   }
 
   const ready = trimNav();
