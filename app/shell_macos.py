@@ -492,6 +492,13 @@ class Shell:
         return w
 
     def build(self):
+        try:   # Svesht: run from source, the program is Python's own and says nothing about the microphone, and WebKit then refuses the page's
+            # request before anyone is asked (spoken questions, web/svesht-hear.js). The packaged app carries the line in its Info.plist.
+            info = Foundation.NSBundle.mainBundle().infoDictionary()
+            if info is not None and 'NSMicrophoneUsageDescription' not in info:
+                info['NSMicrophoneUsageDescription'] = 'Свещ използва микрофона само докато казвате въпроса си на глас. Звукът се превръща в текст на този компютър и не се пази.'
+        except Exception:
+            traceback.print_exc()
         cfg = WebKit.WKWebViewConfiguration.alloc().init()
         self.scheme = SchemeHandler.alloc().init()
         self.scheme.setBridge_(self.bridge)

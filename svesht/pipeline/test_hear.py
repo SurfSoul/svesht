@@ -44,6 +44,9 @@ class Hear(unittest.TestCase):
         e = mock.patch.dict(os.environ, {'SVESHT_HEAR_RUNNER': str(self.runner)})
         e.start()
         self.addCleanup(e.stop)
+        z = mock.patch.object(hear, 'MIN_SIZE', 4)
+        z.start()
+        self.addCleanup(z.stop)
         hear._parts.clear()
 
     def model(self, name='ggml-large-v3-turbo-q5_0.bin'):
@@ -51,11 +54,21 @@ class Hear(unittest.TestCase):
         return self.dir / 'models' / name
 
     def test_not_ready_without_a_model_or_a_runner(self):
-        self.assertEqual(hear.status(), {'ready': False, 'runner': True, 'model': None})
+        st = hear.status()
+        self.assertEqual((st['ready'], st['runner'], st['model']), (False, True, None))
+        self.assertEqual((st['want'], st['folder']), ('ggml-large-v3-turbo-q5_0.bin', str(self.dir / 'models')))
         self.model()
         self.assertTrue(hear.status()['ready'])
         os.environ['SVESHT_HEAR_RUNNER'] = str(self.dir / 'missing')
-        self.assertEqual(hear.status(), {'ready': False, 'runner': False, 'model': 'ggml-large-v3-turbo-q5_0.bin'})
+        st = hear.status()
+        self.assertEqual((st['ready'], st['runner'], st['model']), (False, False, 'ggml-large-v3-turbo-q5_0.bin'))
+
+    def test_a_cut_short_or_wrong_file_is_not_a_model(self):
+        (self.dir / 'models' / 'ggml-large-v3-turbo-q5_0.bin').write_bytes(b'<html>not a model</html>')
+        self.assertIsNone(hear.model())
+        with mock.patch.object(hear, 'MIN_SIZE', 1000):
+            self.model()
+            self.assertIsNone(hear.model())
 
     def test_small_models_are_not_used(self):
         for name in ('ggml-small.bin', 'ggml-base.bin', 'ggml-tiny-q5_1.bin', 'model.bin', 'ggml-large-v3.txt'):
@@ -84,7 +97,10 @@ class Hear(unittest.TestCase):
         out, code = hear.take({'id': 'abcdef123456', 'data': base64.b64encode(pcm[half:]).decode(), 'last': True})
         self.assertEqual((out, code), ({'text': 'Имам температура 38,5 градуса.'}, 200))   # the number as the recogniser gave it
         ran = self.log.read_text()
-        self.assertIn(f'-m {m} -l bg -nt -np -f ', ran)
+        self.assertIn(f'-m {m} -l bg -nt -np -sns -f ', ran)
+        hear.take({'id': 'abcdef123457', 'data': base64.b64encode(pcm).decode(), 'last': True}, lambda: ['Наводнение: Преди', 'Наводнение: След', 'Земетресение'])
+        self.assertIn('-sns --prompt Въпрос към Свещ. Теми: Наводнение, Земетресение. -f ', self.log.read_text())
+        self.assertEqual(hear.take({'id': 'abcdef123458', 'data': base64.b64encode(pcm).decode(), 'last': True}, lambda: 1 / 0)[1], 200)   # a failing hint is no failure
         self.assertTrue(ran.endswith('| 16000 1 2'))
         self.assertEqual(set(os.listdir(tempfile.gettempdir())), before)
         self.assertEqual(hear._parts, {})
@@ -108,6 +124,14 @@ class Hear(unittest.TestCase):
             self.assertEqual(hear.take({'id': rid, 'data': ''})[1], 200)
         self.assertEqual(hear.take({'id': 'aaaaaaaa3', 'data': ''})[1], 429)
 
+    def test_hint_is_the_guides_names_and_stays_short(self):
+        self.assertEqual(hear.hint([]), '')
+        self.assertEqual(hear.hint(['Питейна вода при бедствие: Преваряване', 'Питейна вода при бедствие', 'Горещини: Деца']),
+                         'Въпрос към Свещ. Теми: Горещини, Питейна вода при бедствие.')
+        long = hear.hint([f'Наръчник номер {i} за нещо важно' for i in range(100)])
+        self.assertLessEqual(len(long), hear.HINT_CHARS)
+        self.assertTrue(long.endswith('.'))
+
     def test_clean(self):
         self.assertEqual(hear.clean(' [BLANK_AUDIO]\n (музика) Колко  вода ♪ на ден?\n'), 'Колко вода на ден?')
         self.assertEqual(hear.clean('[BLANK_AUDIO]'), '')
@@ -127,7 +151,7 @@ class AddVoice(unittest.TestCase):
             self.assertIn('not a medium or large', add_voice.check(small))
             self.assertIn('not a whisper.cpp model', add_voice.check(other))
             self.assertIn('too small', add_voice.check(good))
-            with mock.patch.object(add_voice, 'MIN_SIZE', 50), mock.patch('builtins.print'):
+            with mock.patch.object(hear, 'MIN_SIZE', 50), mock.patch('builtins.print'):
                 self.assertEqual(add_voice.main([str(good), '--data', str(t / 'data'), '--sha256', '0' * 64]), 1)
                 self.assertFalse((t / 'data' / 'models').exists())
                 self.assertEqual(add_voice.main([str(good), '--data', str(t / 'data')]), 0)

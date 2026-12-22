@@ -1942,7 +1942,7 @@ class Handler(library.Handler):
             return notes.handle(self, 'POST', rpath, [t.get('id') for t in topics()])
         if rpath == '/api/svesht/hear':  # Svesht: a spoken question to text, on this computer only (svesht/pipeline/hear.py)
             import hear
-            return hear.handle(self, 'POST')
+            return hear.handle(self, 'POST', lambda: [r.get('title', '') for r in catalog()['by_id'].values() if str(r.get('path', '')).startswith('documents/svesht/')])
         if rpath.startswith('/api/tool/'):  # the assistant's read-only tools, for other local DeepSeek clients
             name = rpath[10:]
             if name not in {t['function']['name'] for t in assistant.TOOLS}:
