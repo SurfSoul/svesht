@@ -136,6 +136,28 @@ class Hear(unittest.TestCase):
         self.assertEqual(hear.clean(' [BLANK_AUDIO]\n (музика) Колко  вода ♪ на ден?\n'), 'Колко вода на ден?')
         self.assertEqual(hear.clean('[BLANK_AUDIO]'), '')
 
+    def test_open_shows_only_the_models_folder_and_only_from_this_computer(self):
+        import io
+        class H:
+            def __init__(self, body, addr='127.0.0.1'):
+                self.client_address = (addr, 1); self.headers = {'Content-Length': str(len(body))}; self.rfile = io.BytesIO(body); self.sent = None
+            def send_json(self, obj, code=200):
+                self.sent = (code, obj)
+        with tempfile.TemporaryDirectory() as t:
+            data = Path(t)
+            with mock.patch.object(hear, '_paths', lambda: (True, data, data)), mock.patch.object(hear.sys, 'platform', 'darwin'), \
+                    mock.patch.object(hear.subprocess, 'Popen') as run:
+                h = H(b'{"open": true, "path": "/etc"}')
+                hear.handle(h, 'POST')
+                self.assertEqual(h.sent, (200, {'ok': True}))
+                self.assertEqual(run.call_args[0][0], ['/usr/bin/open', str(hear.folder())])   # the folder is the engine's, whatever the page sends
+                self.assertTrue(hear.folder().is_dir())
+                run.reset_mock()
+                far = H(b'{"open": true}', '192.168.1.7')
+                hear.handle(far, 'POST')
+                self.assertEqual(far.sent[0], 404)
+                run.assert_not_called()
+
 
 class AddVoice(unittest.TestCase):
     def test_check_and_copy(self):

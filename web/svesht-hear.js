@@ -41,9 +41,11 @@
     const mac = /Mac/.test(navigator.userAgent || '');
     if (!st) return tell('Въпроси на глас', '<p>Свещ не успя да провери дали разпознаването на реч е налично. Затворете я и я отворете отново.</p>');
     let h = '<p>За да питате на глас, Свещ има нужда от добавка за разпознаване на реч. Тя работи без интернет, след като веднъж я сложите на компютъра.</p>';
-    if (!st.model) h += `<p><b>Липсва файлът с модела</b> (547 MB):</p><ol><li>От компютър с интернет изтеглете файла <code>${esc(st.want)}</code> от <code>${esc(st.page)}</code>.</li><li>Преместете го в папката <code>${esc(st.folder)}</code>.</li><li>Натиснете микрофона отново.</li></ol>`;
+    if (!st.model) h += `<p><b>Липсва файлът с модела</b> (547 MB):</p><ol><li>От компютър с интернет изтеглете файла <code>${esc(st.want)}</code> от <code>${esc(st.page)}</code>.</li><li>Преместете го в папката <code>${esc(st.folder)}</code>.${/Mac|Windows/.test(navigator.userAgent || '') ? ' <button type="button" class="btn plain sv-hear-open">Отваряне на папката</button>' : ''}</li><li>Натиснете микрофона отново.</li></ol>`;
     if (!st.runner) h += '<p><b>Липсва програмата за разпознаване.</b> Тази версия на Свещ още не я съдържа' + (mac ? '; ако стартирате Свещ от Terminal, инсталирайте я с <code>brew install whisper-cpp</code> и отворете Свещ отново.' : '.') + '</p>';
     tell('Въпроси на глас', h);
+    const open = document.querySelector('.sv-hear-open');
+    if (open) open.addEventListener('click', () => fetch('/api/svesht/hear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ open: true }) }).catch(() => { }));
   }
   function refused(e) {
     const name = e && e.name || 'Error', mac = /Mac/.test(navigator.userAgent || '');

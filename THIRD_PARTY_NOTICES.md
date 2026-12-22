@@ -49,6 +49,7 @@ The Mac source fallback comes from the `pypdfium2-5.15.2-py3-none-macosx_13_0_ar
 | nlohmann/json, used by llama.cpp's `common/` | as vendored in b12032 | MIT | https://github.com/nlohmann/json | Checked: `licenses/LICENSE-jsonhpp` |
 | Sparkle 2 (`Sparkle.framework`, Mac builds with Update now only: `docs/UPDATE-NOW-MAC.md`) | 2.10.1, pinned in `packaging/sparkle.lock.json` | MIT; its bundled components are listed in its `LICENSE` | https://sparkle-project.org | Its `LICENSE` ships as `Contents/Resources/LICENSE-Sparkle.txt` in Update now builds; not in the default build |
 | LLVM libc++, libunwind, OpenMP runtime (`libc++.dll`, `libunwind.dll`, `libomp.dll`, Windows runner) | llvm-mingw 20261020 | Apache-2.0 WITH LLVM-exception | https://github.com/mstorsjo/llvm-mingw | Checked: ships as `LICENSE-llvm-mingw.txt` |
+| whisper.cpp and ggml, as `voice/svesht-hear` (Свещ's apps: the recogniser for spoken questions; no model is bundled) | tag v1.9.6 (96ec4d98), built by `svesht/packaging/build_hear.sh` | MIT (Copyright the ggml authors) | https://github.com/ggml-org/whisper.cpp | Checked: `LICENSE` at the tag; it ships beside the program as `voice/LICENSE-whisper.cpp.txt` |
 
 Build-only tools (uv, CMake, Ninja, glslc/shaderc, Vulkan and SPIR-V headers, pyinstaller-hooks-contrib, altgraph,
 macholib, setuptools, packaging) are used to make the apps, and none of their code is bundled except as their licences

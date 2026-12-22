@@ -25,3 +25,11 @@ carry the guides inside, so the app opens on them with no download.
   `svesht/pipeline/add_wikipedia.py`). The app's own data folder is `Svesht/LastbookData` under
   `~/Library/Application Support` (Mac) or `%LOCALAPPDATA%` (Windows).
 - No update check. A new version is a new download from svesht.bg.
+
+## Speech recogniser
+
+`build_hear.sh <folder>` builds the program for spoken questions (whisper.cpp at a pinned release, MIT) on the system the app
+is built for, checks that it starts and knows the options `svesht/pipeline/hear.py` passes, and, when the smallest check model
+can be fetched, that it writes the words of whisper.cpp's own sample. Build the app with `SVESHT_HEAR=<folder>` and the program
+is packed as `voice/svesht-hear(.exe)` with its licence text; without the variable the app is built without it. No model is
+ever packed: a person adds it (the app's panel names the file and opens the folder).
