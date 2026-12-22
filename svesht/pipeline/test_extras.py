@@ -4,6 +4,7 @@ Needs the `openssl` program for the test server's certificate; those cases are s
 import hashlib
 import http.server
 import json
+import os
 import shutil
 import socketserver
 import ssl
@@ -68,7 +69,7 @@ class Lists(unittest.TestCase):
             listing(wikipedia=one(good, digest='abc')),
             listing(wikipedia={'files': [one(good)['files'][0]] * 2}),
             listing(program=one('https://svesht.bg/Svesht-Setup.exe')),                             # never a program
-            listing(map=one('https://svesht.bg/map.zip')),                                          # not until it has a kind of its own
+            listing(map=one('https://svesht.bg/map.zip')),
             listing(program={'soon': True, 'size': 5}),
             listing(map={'soon': True, 'size': 0}),
             {**listing(wikipedia=one(good)), 'version': 2},
@@ -303,6 +304,104 @@ class Downloads(Base):
         extras.start(['wikipedia'])
         self.assertEqual(self.wait()['state'], 'done')
         self.assertEqual((self.data / 'library-data' / 'collections' / WIKI).read_bytes(), self.wiki)
+
+
+    # ---- the map: one zip in pieces (pack_map.py), opened and swapped in
+    def built_map(self, where):
+        geo = where / 'derived' / 'geo'
+        geo.mkdir(parents=True)
+        (geo / 'national.sqlite').write_bytes(b'SQLite format 3\x00' + os.urandom(300000))   # does not shrink: the zip is cut into several pieces
+        (geo / 'places.sqlite').write_bytes(b'SQLite format 3\x00' + b'p' * 70000)
+        (geo / 'map.sqlite').write_bytes(b'SQLite format 3\x00')
+        (geo / 'national-status.json').write_text('{"state": "complete"}')
+        (geo / 'socal-cells.json').write_text('[]')
+        files = {p.relative_to(where).as_posix(): p.stat().st_size for p in sorted(geo.iterdir())}
+        (where / 'map-set.json').write_text(json.dumps({'name': 'eu-bg', 'data_as_of': '2026-12-16', 'files': files, 'bytes': sum(files.values())}))
+        return files
+
+    def packed(self, piece=120000):
+        import pack_map
+        src, out = self.data.parent / 'built', self.data.parent / 'packed'
+        files = self.built_map(src)
+        with mock.patch.object(pack_map, 'BASE', self.base + '/f/'):
+            entry = pack_map.pack(src, out, piece=piece, say=lambda *a: None)
+        for f in entry['files']:
+            name = f['url'].rsplit('/', 1)[-1]
+            Files.files['/f/' + name] = (out / name).read_bytes()
+        return src, files, entry
+
+    def list_map(self, entry):
+        self.listed = self.data.parent / 'extras-v1.json'
+        self.listed.write_text(json.dumps({'version': 1, 'updated': '2026-12-22', 'items': [entry]}), encoding='utf-8')
+        p = mock.patch.object(extras, 'BUNDLED', self.listed)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_the_map_arrives_in_pieces_and_is_swapped_in_whole(self):
+        src, files, entry = self.packed()
+        self.assertGreater(len(entry['files']), 1)
+        self.list_map(entry)
+        (self.data / 'derived' / 'geo' / 'tilecache').mkdir(parents=True)
+        self.assertFalse(extras.installed('map'))
+        extras.start(['map'])
+        job = self.wait()
+        self.assertEqual(job['state'], 'done', job)
+        for n in files:
+            self.assertEqual((self.data / n).read_bytes(), (src / n).read_bytes(), n)
+        self.assertEqual((self.data / 'map-set.json').read_bytes(), (src / 'map-set.json').read_bytes())
+        self.assertTrue(extras.installed('map'))
+        self.assertFalse((self.data / extras.WORK).exists())
+        self.assertFalse((self.data / 'derived' / 'geo' / 'tilecache').exists())
+
+    def bad_zip(self, members, installed_size=10 ** 6):
+        import io
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            for name, body in members:
+                z.writestr(name, body)
+        name = 'svesht-map-bg-2026-12-16.zip.01'
+        Files.files['/f/' + name] = buf.getvalue()
+        self.list_map({'id': 'map', 'installed_size': installed_size,
+                       'files': [{'url': f'{self.base}/f/{name}', 'size': len(buf.getvalue()), 'sha256': sha(buf.getvalue())}]})
+        extras.start(['map'])
+        job = self.wait()
+        self.assertEqual((job['state'], job['error']['code']), ('failed', 'bad_file'), job)
+        self.assertEqual([p.as_posix() for p in self.data.rglob('*') if p.is_file()], [])
+
+    def test_a_map_zip_with_anything_else_in_it_is_refused_whole(self):
+        ok = [('derived/geo/national.sqlite', b'x' * 100), ('map-set.json', b'{}')]
+        self.bad_zip(ok + [('library-data/catalog.json', b'{}')])
+
+    def test_a_map_zip_that_climbs_out_is_refused(self):
+        self.bad_zip([('derived/geo/national.sqlite', b'x'), ('map-set.json', b'{}'), ('../../evil.py', b'x')])
+
+    def test_a_map_zip_larger_than_the_list_says_is_refused(self):
+        self.bad_zip([('derived/geo/national.sqlite', b'\0' * 500000), ('map-set.json', b'{}')], installed_size=1000)
+
+    def test_a_map_zip_without_the_map_is_refused(self):
+        self.bad_zip([('map-set.json', b'{}')])
+
+    def test_not_a_zip_is_refused(self):
+        name = 'svesht-map-bg-2026-12-16.zip.01'
+        Files.files['/f/' + name] = b'<html>' * 100
+        self.list_map({'id': 'map', 'installed_size': 1000, 'files': [{'url': f'{self.base}/f/{name}', 'size': 600, 'sha256': sha(b'<html>' * 100)}]})
+        extras.start(['map'])
+        self.assertEqual(self.wait()['error']['code'], 'bad_file')
+
+
+class MapLists(unittest.TestCase):
+    def piece(self, n, stem='svesht-map-bg-2026-12-16'):
+        return {'url': f'https://downloads.svesht.bg/map/{stem}.zip.{n:02d}', 'size': 1000, 'sha256': 'a' * 64}
+
+    def test_pieces_are_of_one_zip_and_in_order(self):
+        ok = extras.validate(listing(map={'installed_size': 5000, 'files': [self.piece(1), self.piece(2)]}))
+        self.assertEqual(ok['items']['map']['size'], 2000)
+        for files, room in (([self.piece(2)], 5000), ([self.piece(1), self.piece(3)], 5000), ([self.piece(1), self.piece(2, 'svesht-map-bg-2027-01-01')], 5000),
+                            ([self.piece(1)], None), ([self.piece(1)], 0), ([self.piece(n) for n in range(1, 11)], 5000),
+                            ([{**self.piece(1), 'url': 'https://svesht.bg/map/svesht-map-bg-2026-12-16.zip.01'}], 5000)):
+            with self.assertRaises(ValueError, msg=str(files)[:120]):
+                extras.validate(listing(map={'installed_size': room, 'files': files}))
 
 
 if __name__ == '__main__':

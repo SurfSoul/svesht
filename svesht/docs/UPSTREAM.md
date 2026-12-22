@@ -82,7 +82,7 @@ Data folder layout (from `pack-spec.json`): `library-data/{catalog.json, search.
 
 ## Network and trust
 
-- Only `engine/setup/download.py` opens connections: HTTPS on 443, allow-listed hosts (`downloads.lastbook.org`, `huggingface.co`; Свещ adds `mirror.download.kiwix.org` and `svesht.bg`, D29), no system proxy. In Свещ it runs only for a download a person starts on the „Добавки“ page (`svesht/pipeline/extras.py`, list of files in `svesht/pipeline/extras-v1.json`, tests in `test_extras.py`).
+- Only `engine/setup/download.py` opens connections: HTTPS on 443, allow-listed hosts (`downloads.lastbook.org`, `huggingface.co`; Свещ adds `mirror.download.kiwix.org`, `svesht.bg` and `downloads.svesht.bg`, D29 and D30), no system proxy. In Свещ it runs only for a download a person starts on the „Добавки“ page (`svesht/pipeline/extras.py`, list of files in `svesht/pipeline/extras-v1.json`, tests in `test_extras.py`).
 - Trust is pinned to `engine/setup/roots.pem`; `packaging/check_tls_roots.py` fails the build if the roots stop covering the allowed hosts.
 - Hosts and addresses to change for Свещ: `engine/setup/download.py` (allow-list), `engine/setup/manifest.py` (`REMOTE`, `LIBRARY_HOSTS`, `MODEL_HOSTS`), `engine/update.py` (`METADATA`, `HOST`, `WEBSITE`).
 - Every download is checked against a SHA-256 in the manifest written by `packaging/release_manifest.py`.
@@ -138,7 +138,8 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `server.py` | Spoken questions (2026-12-22, D27): `/api/svesht/hear` (GET and POST) is handed to `svesht/pipeline/hear.py`, two lines each | No |
 | `app/shell_macos.py`, `app/shell_windows.py` | Spoken questions: the window grants the microphone, and nothing else, to the app's own top page, and only while `hear.status()` says the recogniser and a model are on the computer (`webView_requestMediaCapturePermissionForOrigin…` on the Mac, `on_permission` on Windows). Before, every such request was refused. Run from source, the Mac shell also puts `NSMicrophoneUsageDescription` into the running program's own Info dictionary (`build()`), which the packaged app has in its Info.plist | No |
 | `web/index.html` | Loads `web/svesht-hear.js` (new, Свещ's own): the microphone button in Chat's box and the search box | No |
-| `engine/setup/download.py` | Add-ons (2026-12-22, D29): `ALLOWED_HOSTS` gains `mirror.download.kiwix.org` and `svesht.bg`; `USER_AGENT` is `Svesht/1`. Nothing else in the downloader changes; `svesht/pipeline/extras.py` is its only caller in Свещ | No |
+| `engine/setup/download.py` | Add-ons (2026-12-22, D29): `ALLOWED_HOSTS` gains `mirror.download.kiwix.org`, `svesht.bg` and `downloads.svesht.bg` (D30); `USER_AGENT` is `Svesht/1`. Nothing else in the downloader changes; `svesht/pipeline/extras.py` is its only caller in Свещ | No |
+| `packaging/scan_app_package.py` | The Windows package scan pins the downloader's hosts: `SETUP_HOSTS` gains the same three, and `TLDS` gains `bg`, so a `.bg` host in the code is seen as a host (D29, D30) | No |
 | `server.py` | `/api/svesht/extras` (GET and POST) is handed to `svesht/pipeline/extras.py`, three lines each | No |
 | `web/index.html`, `web/app.js` | Loads `web/svesht-extras.js` (new, Свещ's own); `route()` gets one line that opens its page at `#/extras` | No |
 | `web/svesht.css` | Hides the sidebar's Settings link (`#sideSettings`): upstream's "Library and local AI" page offers Lastbook's packs, its 17 GB model and its update notices | No |

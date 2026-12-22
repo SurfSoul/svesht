@@ -265,6 +265,15 @@ The owner asked for a first-start screen like Lastbook's: tick what you want, pr
 - Every connection is made by upstream's `engine/setup/download.py`, still the one network module: HTTPS only, an allow-list of hosts, its own root certificates, no proxy. `svesht/pipeline/extras.py` decides what may be fetched: a fixed list of kinds, each with one host, one file-name pattern and one folder. Each file is checked against a SHA-256 and by its first bytes before it is moved into place.
 - Hosts added to the allow-list: `mirror.download.kiwix.org` (Kiwix's own server; `download.kiwix.org` redirects to mirrors on any host, which an allow-list cannot follow) and `svesht.bg` (the list of files, `extras-v1.json`, asked for once when a download starts, so a new Kiwix copy does not need a new app). `huggingface.co` was on upstream's list already. The downloader names itself `Svesht/1`.
 - The screen opens by itself once, at the first start, and can be left with „Не сега“. It stays in the sidebar as „Добавки“.
-- Offered now: the Bulgarian Wikipedia without pictures (1,6 GB, Kiwix, October 2026 copy). Listed as coming („Скоро“): the map of Bulgaria (it has no download address yet; where to host 480 MB is the owner's choice) and the speech model (its checksum could not be read from where this was written). Videos are not listed: no permission yet.
+- Offered now: the Bulgarian Wikipedia without pictures (1,6 GB, Kiwix, October 2026 copy). Listed as coming („Скоро“): the map of Bulgaria (it has no download address yet; see D30) and the speech model (its checksum could not be read from where this was written). Videos are not listed: no permission yet.
 - Proposed, not confirmed by the owner: the wording of the rule above in `CLAUDE.md` and `PROJECT_BRAIN.md`.
+
+### D30 (2026-12-22): The map of Bulgaria is downloaded from Cloudflare R2, at downloads.svesht.bg
+
+The owner chose, of four options on a decision card, Cloudflare R2 under his own domain (the others: Hugging Face, a GitHub release, not yet).
+
+- Why: it stays under his domain and his existing Cloudflare account, downloads cost nothing, and the free 10 GB leaves room for videos later. Cloudflare asks for a payment card to switch R2 on.
+- `svesht/pipeline/pack_map.py` packs the map built by `build_map_bg.py` into one zip cut into pieces of at most 250 MB (R2's upload page takes one file of up to 315 MB at a time) and writes the entry for `extras-v1.json`. The owner uploads the pieces to the bucket's `map/` folder.
+- The app (`extras.py`, kind `map`) fetches the pieces from `downloads.svesht.bg` only, checks each against its SHA-256, reads them as one zip, takes out only the map's own six file names and never more bytes than the list says, and swaps the files in together. `downloads.svesht.bg` joins the downloader's allow-list.
+- Until the pieces are uploaded and their entry is in `extras-v1.json`, the screen shows the map as „Скоро“.
 

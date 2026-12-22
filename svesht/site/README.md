@@ -43,6 +43,15 @@ Anyone can change a copy before passing it on, zipped or installed. Three things
 | --- | --- |
 | `site.json` | version, contact address, link to the source code (both empty until they exist) |
 | `../pipeline/extras-v1.json` | the app's list of add-on files; the build copies it to the hosted site as `extras-v1.json` (never into the zip), where the app's „Добавки“ page asks for a newer copy (D29) |
+
+## The map's download (D30)
+
+The map of Bulgaria is not on the site: it sits in a Cloudflare R2 bucket served at `downloads.svesht.bg`.
+
+1. Build the map into a data folder (`svesht/pipeline/build_map_bg.py`).
+2. `python3 svesht/pipeline/pack_map.py --data ~/SveshtData --out ~/Desktop/svesht-map` writes the pieces and `extras-map.json`.
+3. Upload the pieces, one at a time, into the bucket's `map/` folder.
+4. Replace the `map` item in `svesht/pipeline/extras-v1.json` with the content of `extras-map.json`, set `updated` to today, rebuild the site and upload it. Apps already installed pick the new list up from the site.
 | `public-guides.txt` | ids cleared for public release |
 | `download-guides.txt` | ids cleared for the download only (D22) |
 | `src/pages/` | page templates; `base.html` is the frame |

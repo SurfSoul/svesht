@@ -82,7 +82,7 @@ PIPE="$ROOTW\\svesht\\pipeline"
   --hidden-import bridge --hidden-import shell_windows --hidden-import clr --hidden-import _cffi_backend \
   --hidden-import csv --hidden-import fractions --hidden-import functools --hidden-import html --hidden-import html.parser --hidden-import math \
   --hidden-import collections --hidden-import json --hidden-import shutil --hidden-import tempfile --hidden-import unicodedata \
-  --hidden-import array --hidden-import base64 --hidden-import binascii --hidden-import subprocess --hidden-import threading --hidden-import wave --hidden-import urllib.parse \
+  --hidden-import array --hidden-import base64 --hidden-import binascii --hidden-import subprocess --hidden-import threading --hidden-import wave --hidden-import urllib.parse --hidden-import zipfile \
   --exclude-module shell_macos --exclude-module update_macos --exclude-module remote_storage --exclude-module tests \
   --exclude-module webview --exclude-module bottle --exclude-module proxy_tools --exclude-module lastbook_launcher \
   --exclude-module tkinter --exclude-module pytest --exclude-module unittest --exclude-module doctest --exclude-module pdb \

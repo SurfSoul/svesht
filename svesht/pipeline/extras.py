@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add-ons a person chooses to download: the Bulgarian Wikipedia and the speech model for spoken questions (D29).
+"""Add-ons a person chooses to download: the map of Bulgaria, the Bulgarian Wikipedia and the speech model for spoken questions (D29).
 
 The page (web/svesht-extras.js) shows what the app already holds and what can be added, with sizes. The person ticks what
 they want and presses „Изтегляне“; the files come straight into the data folder, and from then on they work with no internet.
@@ -22,6 +22,9 @@ Rules kept here:
     and is not older than the bundled one. With no answer, the bundled list is used.
   - Nothing about the person or the computer is sent: a request is the file's address and a Range.
 
+The map comes as a zip cut into pieces (svesht/pipeline/pack_map.py): the pieces are read as one file, only the map's own
+file names are taken out of it, and the files are swapped in together once all of them are whole.
+
 A paused or broken download leaves <data>/svesht-downloads/<kind>/<file>.part; pressing the button again carries on from there.
 
 Standard library only, plus the engine's downloader.
@@ -33,6 +36,7 @@ import shutil
 import sys
 import threading
 import urllib.parse
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,14 +45,20 @@ import hear  # noqa: E402
 BUNDLED = Path(__file__).with_name('extras-v1.json')
 REMOTE = 'https://svesht.bg/extras-v1.json'
 SPARE = 1024 ** 3              # disk space left free after everything chosen has arrived
-SEEN = 'svesht-extras.json'    # in the data folder: {"seen": true} once the first-start screen was answered
 WORK = 'svesht-downloads'      # in the data folder: files on their way
-ORDER = ('map', 'wikipedia', 'voice')   # as the page lists them. The map has no kind below yet: it has no download address, so a list can only name it as coming
+SEEN = 'svesht-extras.json'    # in the data folder: {"seen": true} once the first-start screen was answered
+ORDER = ('map', 'wikipedia', 'voice')   # as the page lists them. A list may also name one as coming: its size, and no file
+MAP_FILES = ('derived/geo/national.sqlite', 'derived/geo/places.sqlite', 'derived/geo/map.sqlite', 'derived/geo/national-status.json',
+             'derived/geo/socal-cells.json', 'map-set.json')   # what build_map_bg.py makes, and all a map zip may hold
 
 # What may be fetched, and nothing else. host: the one server a file of this kind may be asked from (the downloader follows a
 # redirect only to another host on its own list). name: the file's name, which is also the last part of its address.
 # to: its folder under the data folder. magic: how such a file begins. least: fewer bytes than this is not that file.
+# most: how many files (pieces) a list may name for it. unpack: the pieces are one zip, opened by _unpack_map().
 KINDS = {
+    'map': {'host': 'downloads.svesht.bg',               # Свещ's own storage (Cloudflare R2), D30
+            'name': re.compile(r'^svesht-map-bg-20\d\d-\d\d-\d\d\.zip\.(0[1-9])$'),
+            'to': (WORK, 'map'), 'magic': None, 'least': 1, 'most': 9, 'unpack': True},
     'wikipedia': {'host': 'mirror.download.kiwix.org',   # Kiwix's own server; download.kiwix.org hands out mirrors on any host
                   'name': re.compile(r'^wikipedia_bg_(all|top)_(maxi|nopic|mini)_(20\d\d)-(0[1-9]|1[0-2])\.zim$'),
                   'to': ('library-data', 'collections'), 'magic': (b'ZIM\x04',), 'least': 50 * 2 ** 20},
@@ -103,21 +113,31 @@ def validate(raw):
                 raise ValueError('bad size')
             items[kind] = {'id': kind, 'soon': True, 'size': size, 'files': []}
             continue
-        if kind not in KINDS or not isinstance(it.get('files'), list) or len(it['files']) != 1:
+        if kind not in KINDS or not isinstance(it.get('files'), list) or not 1 <= len(it['files']) <= KINDS[kind].get('most', 1):
             raise ValueError('unknown item')
-        k, f = KINDS[kind], it['files'][0]
-        if not isinstance(f, dict):
-            raise ValueError('bad file')
-        url, size, sha = f.get('url'), f.get('size'), f.get('sha256')
-        u = _host_ok(url, kind) if isinstance(url, str) else None
-        name = u.path.rsplit('/', 1)[-1] if u else ''
-        if not u or not k['name'].match(name) or urllib.parse.quote(u.path) != u.path:
-            raise ValueError('address not allowed')
-        if not isinstance(size, int) or isinstance(size, bool) or size < k['least'] or size > 64 * 2 ** 30:
-            raise ValueError('bad size')
-        if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha):
-            raise ValueError('bad checksum')
-        items[kind] = {'id': kind, 'soon': False, 'size': size, 'files': [{'url': url, 'name': name, 'size': size, 'sha256': sha}]}
+        k, files = KINDS[kind], []
+        for n, f in enumerate(it['files'], 1):
+            if not isinstance(f, dict):
+                raise ValueError('bad file')
+            url, size, sha = f.get('url'), f.get('size'), f.get('sha256')
+            u = _host_ok(url, kind) if isinstance(url, str) else None
+            name = u.path.rsplit('/', 1)[-1] if u else ''
+            if not u or not k['name'].match(name) or urllib.parse.quote(u.path) != u.path:
+                raise ValueError('address not allowed')
+            if k.get('unpack') and (name[-2:] != f'{n:02d}' or name[:-2] != files[0]['name'][:-2] if files else name[-2:] != '01'):
+                raise ValueError('pieces out of order')   # .01, .02, … of one zip
+            if not isinstance(size, int) or isinstance(size, bool) or size < k['least'] or size > 64 * 2 ** 30:
+                raise ValueError('bad size')
+            if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha):
+                raise ValueError('bad checksum')
+            files.append({'url': url, 'name': name, 'size': size, 'sha256': sha})
+        row = {'id': kind, 'soon': False, 'size': sum(f['size'] for f in files), 'files': files}
+        if k.get('unpack'):                               # what the zip holds once opened: the room it needs, and the most it may write
+            room = it.get('installed_size')
+            if not isinstance(room, int) or isinstance(room, bool) or not 0 < room <= 64 * 2 ** 30:
+                raise ValueError('bad size')
+            row['installed_size'] = room
+        items[kind] = row
     return {'updated': raw['updated'], 'items': items}
 
 
@@ -146,7 +166,7 @@ def installed(kind):
         if kind == 'voice':
             return hear.model() is not None
         if kind == 'map':
-            return (data / 'derived' / 'geo' / 'national.sqlite').is_file()
+            return (data / 'derived' / 'geo' / 'national.sqlite').is_file() and (data / 'map-set.json').is_file()
     except OSError:
         pass
     return False
@@ -197,6 +217,8 @@ def _set(**kw):
 def _place(kind, f, src):
     """A finished, checked file goes to its folder. An older Bulgarian Wikipedia is removed only once the new one is in place."""
     k, data = KINDS[kind], _data()
+    if k.get('unpack'):
+        return                      # a piece of the zip: it waits where it is for the others
     with open(src, 'rb') as fh:
         head = fh.read(4)
     if head not in k['magic']:
@@ -214,6 +236,105 @@ def _place(kind, f, src):
                     pass
 
 
+class _Pieces:
+    """The pieces of one zip read as a single file, for zipfile: no second copy of 480 MB is written to join them."""
+
+    def __init__(self, paths):
+        self.paths, self.sizes = paths, [os.path.getsize(p) for p in paths]
+        self.size, self.at, self.open_i, self.f = sum(self.sizes), 0, None, None
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.at
+
+    def seek(self, n, whence=0):
+        self.at = max(0, n if whence == 0 else self.at + n if whence == 1 else self.size + n)
+        return self.at
+
+    def read(self, n=-1):
+        n = self.size - self.at if n is None or n < 0 else min(n, self.size - self.at)
+        out = []
+        while n > 0:
+            i, off = 0, self.at
+            while off >= self.sizes[i]:
+                off -= self.sizes[i]
+                i += 1
+            if self.open_i != i:
+                self.close()
+                self.f, self.open_i = open(self.paths[i], 'rb'), i
+            self.f.seek(off)
+            b = self.f.read(min(n, self.sizes[i] - off))
+            if not b:
+                break
+            out.append(b)
+            self.at += len(b)
+            n -= len(b)
+        return b''.join(out)
+
+    def close(self):
+        if self.f:
+            self.f.close()
+        self.f = self.open_i = None
+
+
+def _unpack_map(it, folder, control, progress):
+    """Open the map's zip (its pieces, in order) and swap its files in. Only MAP_FILES' names are taken, each once, and never
+    more bytes than the list said: a zip that holds anything else, or more, is refused whole and nothing changes."""
+    d, data = _download(), _data()
+    bad = d.Failed('bad_file', 'not a map of this app')
+    new = folder / 'new'
+    shutil.rmtree(new, ignore_errors=True)
+    src = _Pieces([str(folder / f['name']) for f in it['files']])
+    try:
+        try:
+            with zipfile.ZipFile(src) as z:
+                infos = z.infolist()
+                names = [i.filename for i in infos]
+                if (len(set(names)) != len(names) or not set(names) <= set(MAP_FILES) or not {MAP_FILES[0], MAP_FILES[-1]} <= set(names)
+                        or any(i.flag_bits & 1 or i.is_dir() for i in infos) or sum(i.file_size for i in infos) > it['installed_size']):
+                    raise bad
+                total, done = sum(i.file_size for i in infos), 0
+                for i in infos:
+                    out = new.joinpath(*i.filename.split('/'))
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    left = i.file_size
+                    with z.open(i) as r, open(out, 'wb') as w:
+                        while True:
+                            control.check()
+                            b = r.read(2 ** 20)
+                            if not b:
+                                break
+                            left -= len(b)
+                            if left < 0:
+                                raise bad
+                            w.write(b)
+                            done += len(b)
+                            progress(done, total)
+                    if left:
+                        raise bad
+        except (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, EOFError, ValueError, KeyError):
+            raise bad from None
+    except d.Failed as e:
+        src.close()
+        if e.code == 'bad_file':    # the pieces are not a map: gone, so the next try fetches them again
+            shutil.rmtree(folder, ignore_errors=True)
+        raise
+    finally:
+        src.close()
+    (data / 'derived' / 'geo').mkdir(parents=True, exist_ok=True)
+    order = sorted((n for n in MAP_FILES if (new.joinpath(*n.split('/'))).is_file()), key=lambda n: n == 'map-set.json')
+    for n in order:                 # map-set.json last: it is what says a whole map is here
+        os.replace(new.joinpath(*n.split('/')), data.joinpath(*n.split('/')))
+    shutil.rmtree(data / 'derived' / 'geo' / 'tilecache', ignore_errors=True)   # tiles drawn from a map before this one
+    shutil.rmtree(folder, ignore_errors=True)
+    for name in ('server', '__main__'):   # the engine remembers what its map holds; it looks again now
+        f = getattr(sys.modules.get(name), 'map_contents', None)
+        if hasattr(f, 'cache_clear'):
+            f.cache_clear()
+
+
 def _run(ids, control):
     d = _download()
     try:
@@ -221,14 +342,15 @@ def _run(ids, control):
         todo = [m['items'][i] for i in ORDER if i in ids and i in m['items'] and not m['items'][i]['soon'] and not installed(i)]
         work = _data() / WORK
         total = sum(it['size'] for it in todo)
+        room = sum(it.get('installed_size', 0) for it in todo)   # a zip's pieces stay until its files are out
         have = 0
         for it in todo:             # what a paused download already brought counts as here
             for f in it['files']:
                 part = work / it['id'] / (f['name'] + '.part')
                 have += min(part.stat().st_size, f['size']) if part.is_file() else 0
         free = shutil.disk_usage(_data()).free
-        if total - have + SPARE > free:
-            raise d.Failed('no_space', 'not enough disk space', need=total - have + SPARE, free=free)
+        if total - have + room + SPARE > free:
+            raise d.Failed('no_space', 'not enough disk space', need=total - have + room + SPARE, free=free)
         _set(total=total, done=0, error=None)
         before = 0
         for it in todo:
@@ -242,6 +364,9 @@ def _run(ids, control):
                 _place(it['id'], f, dest)
                 before += f['size']
                 _set(done=before)
+            if KINDS[it['id']].get('unpack'):
+                _set(item=it['id'], phase='installing')
+                _unpack_map(it, work / it['id'], control, lambda done, size: None)
             try:
                 (work / it['id']).rmdir()
             except OSError:
