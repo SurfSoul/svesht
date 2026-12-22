@@ -30,6 +30,10 @@ Upstream's builds bundle python-libzim (GPL-3.0-or-later), libzim (GPL-2.0) and 
 - [ ] Include the GPL texts and a clear pointer to the corresponding source for those components.
 - [ ] Get advice on whether bundling them affects the licence of the combined app as distributed.
 
+### Speech recognition add-on (not shipped)
+
+Spoken questions (D27) use whisper.cpp (MIT, © The ggml authors) and OpenAI's Whisper `large-v3-turbo` model in whisper.cpp's format (MIT). Neither is in the repository, the download or the installers as of 2026-12-22: a person fetches the model and `add_voice.py` copies it in. If the recogniser program is ever packed into an installer, add whisper.cpp's licence text to the bundle's notices first. The model's licence was read from the whisper.cpp and openai/whisper repositories, not from the model page itself.
+
 ## 4. Library content
 
 Every document keeps its owner's licence. Translation is a separate right from redistribution.

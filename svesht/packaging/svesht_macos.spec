@@ -46,13 +46,14 @@ def clean_sysconfig():
 datas = files('web', 'web') + files('content', 'content', 'gaps.json') + files('content/topics', 'content/topics', '*.json')
 datas += tree(SEED, 'svesht-seed')
 # Свещ's own code is loaded by path (assistant.py, app/main.py), so it ships as files; tests and build tools stay out
-PIPELINE = ('answercheck.py', 'numcheck.py', 'quote.py', 'word_groups.csv', 'phrases.csv', 'emergencies.csv')
+PIPELINE = ('answercheck.py', 'numcheck.py', 'quote.py', 'hear.py', 'word_groups.csv', 'phrases.csv', 'emergencies.csv')
 datas += [(str(ROOT / 'svesht' / 'pipeline' / name), 'svesht/pipeline') for name in PIPELINE]
 datas += [(str(ROOT / 'svesht' / 'prompts' / 'system.bg.md'), 'svesht/prompts'), (str(HERE / 'seed.py'), 'svesht/packaging')]
 binaries = []
 hidden = ['server', 'retrieval', 'assistant', 'llm_local', 'engine.paths', 'engine.library', 'engine.safe_paths', 'engine.encyclopedias', 'engine.saved_pages', 'engine.address_search', 'engine.page_tables', 'engine.notes', 'engine.model_server', 'bridge', 'shell_macos', 'PyObjCTools.AppHelper', 'update_macos']
 # what the files above import from the standard library: PyInstaller does not read files it ships as data
 hidden += ['csv', 'fractions', 'functools', 'html', 'html.parser', 'math', 'collections', 'json', 'shutil', 'tempfile', 'unicodedata']
+hidden += ['array', 'base64', 'binascii', 'subprocess', 'threading', 'wave']   # svesht/pipeline/hear.py, loaded by path like the modules above
 hidden += collect_submodules('engine.setup')
 datas += [(str(ROOT / 'engine' / 'setup' / 'roots.pem'), 'engine/setup')]
 for package in ('libzim', 'pypdfium2', 'pypdfium2_raw'):   # loaded only when a ZIM or PDF is first opened, and they carry native libraries
@@ -85,4 +86,5 @@ app = BUNDLE(coll, name='Svesht.app', icon=str(HERE / 'icon' / 'Svesht.icns'), b
     'LSMinimumSystemVersion': '14.0',   # what numpy's binaries ask for
     'LSRequiresNativeExecution': True,
     'NSHighResolutionCapable': True,
+    'NSMicrophoneUsageDescription': 'Свещ използва микрофона само докато казвате въпроса си на глас. Звукът се превръща в текст на този компютър и не се пази.',
 })
