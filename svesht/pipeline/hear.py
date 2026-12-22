@@ -141,8 +141,30 @@ def clean(out):
     return re.sub(r'\s+', ' ', t).strip()[:600]
 
 
-def recognise(pcm):
-    """{'text': ...}, {'quiet': True} or {'error': ...} for a whole recording."""
+HINT_CHARS = 420               # the recogniser reads about 220 tokens of it and drops the start of anything longer
+
+
+def hint(titles):
+    """A line of the library's own words for the recogniser to lean on: the guides' names. A single word said into a
+    microphone („Наводнение“) has no sentence around it to help, and the recogniser then writes something that only sounds
+    alike; told which words this library is about, it prefers them. It is a lean, not a rule: what was said is still
+    what is written, and the person reads it before anything is asked."""
+    seen, names = set(), []
+    for t in titles or ():
+        name = str(t).split(':')[0].strip()
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            names.append(name)
+    out = 'Въпрос към Свещ. Теми:'
+    for name in sorted(names, key=len):
+        if len(out) + len(name) + 2 > HINT_CHARS:
+            break
+        out += ' ' + name + ','
+    return out.rstrip(',') + '.' if names else ''
+
+
+def recognise(pcm, words=''):
+    """{'text': ...}, {'quiet': True} or {'error': ...} for a whole recording. words: hint()'s line, or nothing."""
     r, m = runner(), model()
     if not r or not m:
         return {'error': 'not installed'}
@@ -157,7 +179,7 @@ def recognise(pcm):
             w.writeframes(pcm)
         quiet = {'creationflags': 0x08000000} if os.name == 'nt' else {}   # CREATE_NO_WINDOW: no console flashing over the app
         with _busy:
-            done = subprocess.run([str(r), '-m', str(m), '-l', LANGUAGE, '-nt', '-np', '-f', name], stdin=subprocess.DEVNULL,
+            done = subprocess.run([str(r), '-m', str(m), '-l', LANGUAGE, '-nt', '-np', '-sns', *(['--prompt', words] if words else []), '-f', name], stdin=subprocess.DEVNULL,
                                   capture_output=True, timeout=TIMEOUT, **quiet)
     except (OSError, subprocess.SubprocessError) as e:
         return {'error': type(e).__name__}
@@ -173,8 +195,8 @@ def recognise(pcm):
     return {'text': text} if text else {'quiet': True}
 
 
-def take(req):
-    """One piece of a recording. Returns (reply, status)."""
+def take(req, titles=None):
+    """One piece of a recording. Returns (reply, status). titles: a function giving the library's page titles, for hint()."""
     rid = str(req.get('id') or '')
     if not re.fullmatch(r'[A-Za-z0-9]{8,40}', rid):
         return {'error': 'bad request'}, 400
@@ -197,11 +219,15 @@ def take(req):
         if not req.get('last'):
             return {'ok': True}, 200
         pcm = bytes(_parts.pop(rid)[0])
-    out = recognise(pcm)
+    try:
+        words = hint(titles()) if titles else ''
+    except Exception:
+        words = ''             # the hint is a help, never a reason to fail
+    out = recognise(pcm, words)
     return out, 500 if 'error' in out else 200
 
 
-def handle(h, method):
+def handle(h, method, titles=None):
     """The engine's request handler hands /api/svesht/hear here (server.py)."""
     if h.client_address[0] not in ('127.0.0.1', '::1', '::ffff:127.0.0.1'):   # this computer only: a phone on the same network has its own microphone, not this one
         return h.send_json({'error': 'not found'}, 404)
@@ -221,7 +247,7 @@ def handle(h, method):
     if 'note' in req:   # the page could not record: said in the log, where a person helping can read it. A fixed alphabet, so nothing else gets in
         print('hear: the page could not record:', re.sub(r'[^A-Za-z0-9 ._-]', '', str(req['note']))[:80], flush=True)
         return h.send_json({'ok': True})
-    out, code = take(req)
+    out, code = take(req, titles)
     if 'error' in out:
         print('hear:', out['error'], flush=True)
     return h.send_json(out, code)

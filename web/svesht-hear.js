@@ -1,6 +1,6 @@
 'use strict';
-/* Свещ: spoken questions. A microphone button in Chat's question box and in the search box at the top. Press it, say the
-   question, press it again: the sound goes to this app's own engine (svesht/pipeline/hear.py), which turns it into text with a
+/* Свещ: spoken questions. A microphone button in Chat's question box and in the search box at the top. Press it and say the
+   question; it stops by itself when the person falls silent (or at a second press): the sound goes to this app's own engine (svesht/pipeline/hear.py), which turns it into text with a
    recogniser and a model on this computer, and the text is put into the box. It is never sent or searched from here: the
    person reads what was heard, corrects it, and sends it as any typed question. Speech recognition gets words wrong, so
    nothing is answered from sound alone.
@@ -9,8 +9,11 @@
    Nothing reaches the network, and the sound is not kept anywhere: not in this page after it is sent, not on disk. */
 (() => {
   const RATE = 16000, MAX_MS = 20000, PIECE = 120000;   // bytes of sound per request: its JSON stays under the engine's and the window's limits
+  // Recording ends by itself: SILENCE_MS after the person stops talking, or WAIT_MS in if nobody has spoken at all. A second
+  // press still ends it at once. "Talking" is sound well over the room's own level, which the first moments of a recording give.
+  const SILENCE_MS = 1400, WAIT_MS = 7000, LOUD = 0.012, OVER_ROOM = 3;
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true" class="i-mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-stop"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
-  const SAY = { idle: 'Кажете въпроса си на глас', rec: 'Слушам. Натиснете, за да спра', work: 'Разпознавам какво казахте…' };
+  const SAY = { idle: 'Кажете въпроса си на глас', rec: 'Слушам. Спирам сам, когато замълчите', work: 'Разпознавам какво казахте…' };
   const media = navigator.mediaDevices, Ctx = window.AudioContext || window.webkitAudioContext;
   if (!media || !media.getUserMedia || !Ctx) return;
   const say = msg => { if (typeof toast === 'function') toast(msg) };
@@ -87,6 +90,7 @@
     btn.disabled = state === 'work';
   }
   function put(box, text) {
+    if (box.type === 'search') text = text.replace(/[.!…]+$/, '');   // a search is words, not a sentence: „Наводнение.“ is looked up as „Наводнение“
     const had = box.value.trim();
     box.value = had ? had + ' ' + text : text;
     box.dispatchEvent(new Event('input', { bubbles: true }));   // the box grows; the top search shows what it finds, as for typed words
@@ -109,7 +113,16 @@
     const ctx = new Ctx(), src = ctx.createMediaStreamSource(stream), tap = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain();
     const chunks = []; let gone = false;
     mute.gain.value = 0;   // the tap has to lead somewhere to run; nothing is played back
-    tap.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    let room = null, spoke = 0, lastVoice = 0;   // the room's level; when speech began and was last heard, in ms of sound
+    tap.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+      const level = Math.sqrt(sum / d.length), at = chunks.length * d.length / ctx.sampleRate * 1000;
+      room = room === null ? level : Math.min(room * 1.02 + 1e-5, Math.max(level, 1e-5));   // follows the quietest moments, and creeps up so a noise that stays becomes the room
+      if (level > Math.max(LOUD, room * OVER_ROOM)) { if (!spoke) spoke = at; lastVoice = at }
+      if (spoke ? at - lastVoice > SILENCE_MS : at > WAIT_MS) stop();
+    };
     src.connect(tap); tap.connect(mute); mute.connect(ctx.destination);
     const close = () => { clearTimeout(timer); tap.onaudioprocess = null; try { src.disconnect(); tap.disconnect() } catch { } stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => { }) };
     const end = () => { active = null; document.removeEventListener('keydown', onKey); if (btn.isConnected) show(btn, 'idle') };

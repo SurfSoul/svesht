@@ -97,7 +97,10 @@ class Hear(unittest.TestCase):
         out, code = hear.take({'id': 'abcdef123456', 'data': base64.b64encode(pcm[half:]).decode(), 'last': True})
         self.assertEqual((out, code), ({'text': 'Имам температура 38,5 градуса.'}, 200))   # the number as the recogniser gave it
         ran = self.log.read_text()
-        self.assertIn(f'-m {m} -l bg -nt -np -f ', ran)
+        self.assertIn(f'-m {m} -l bg -nt -np -sns -f ', ran)
+        hear.take({'id': 'abcdef123457', 'data': base64.b64encode(pcm).decode(), 'last': True}, lambda: ['Наводнение: Преди', 'Наводнение: След', 'Земетресение'])
+        self.assertIn('-sns --prompt Въпрос към Свещ. Теми: Наводнение, Земетресение. -f ', self.log.read_text())
+        self.assertEqual(hear.take({'id': 'abcdef123458', 'data': base64.b64encode(pcm).decode(), 'last': True}, lambda: 1 / 0)[1], 200)   # a failing hint is no failure
         self.assertTrue(ran.endswith('| 16000 1 2'))
         self.assertEqual(set(os.listdir(tempfile.gettempdir())), before)
         self.assertEqual(hear._parts, {})
@@ -120,6 +123,14 @@ class Hear(unittest.TestCase):
         for rid in ('aaaaaaaa1', 'aaaaaaaa2'):
             self.assertEqual(hear.take({'id': rid, 'data': ''})[1], 200)
         self.assertEqual(hear.take({'id': 'aaaaaaaa3', 'data': ''})[1], 429)
+
+    def test_hint_is_the_guides_names_and_stays_short(self):
+        self.assertEqual(hear.hint([]), '')
+        self.assertEqual(hear.hint(['Питейна вода при бедствие: Преваряване', 'Питейна вода при бедствие', 'Горещини: Деца']),
+                         'Въпрос към Свещ. Теми: Горещини, Питейна вода при бедствие.')
+        long = hear.hint([f'Наръчник номер {i} за нещо важно' for i in range(100)])
+        self.assertLessEqual(len(long), hear.HINT_CHARS)
+        self.assertTrue(long.endswith('.'))
 
     def test_clean(self):
         self.assertEqual(hear.clean(' [BLANK_AUDIO]\n (музика) Колко  вода ♪ на ден?\n'), 'Колко вода на ден?')
