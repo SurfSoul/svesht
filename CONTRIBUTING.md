@@ -95,7 +95,7 @@ language.
 
 ## Reporting a security or privacy problem
 
-Do not open a public issue. Email hello@lastbook.org with what you found and how to reproduce it.
+Do not open a public issue. For Свещ, email info@svesht.bg with what you found and how to reproduce it (see `SECURITY.md`).
 
 ## Code of conduct
 
