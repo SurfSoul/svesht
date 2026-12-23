@@ -277,3 +277,13 @@ The owner chose, of four options on a decision card, Cloudflare R2 under his own
 - The app (`extras.py`, kind `map`) fetches the pieces from `downloads.svesht.bg` only, checks each against its SHA-256, reads them as one zip, takes out only the map's own six file names and never more bytes than the list says, and swaps the files in together. `downloads.svesht.bg` joins the downloader's allow-list.
 - Until the pieces are uploaded and their entry is in `extras-v1.json`, the screen shows the map as „Скоро“.
 
+### D31 (2026-12-23): The repository is prepared to be made public
+
+The owner wants Certum's Open Source Code Signing certificate for the Windows installer. Certum issues it only for a project that is publicly available and whose page shows the subscriber's relationship to it. He chose to have the repository checked first; he changes the visibility himself.
+
+- Checked on 2026-12-23, every branch and the full history: no key, token or password (gitleaks, and by hand); no private path or machine name in files, pull requests or build logs; no issue or review comments exist.
+- The root `README.md` is now Свещ's and names the owner as creator and maintainer. Lastbook's README is linked instead of kept.
+- `LICENSE` keeps Lastbook's copyright line and gains one for Свещ's additions. Code stays MIT, own guide texts CC BY 4.0 (D16).
+- Security and conduct reports about Свещ go to `info@svesht.bg`.
+- Known and accepted, not changed: the owner's commits carry the email address set in git on his Mac, and pull request texts link to his private Claude sessions (the links open for nobody else). Changing either means rewriting history, which is his call.
+- The five US pages under `svesht/content/source/` and `translated/` stay as test fixtures (D11) and the README says they are not shipped.

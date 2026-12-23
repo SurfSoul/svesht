@@ -102,6 +102,9 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 
 | File | Change | Upstreamable |
 | --- | --- | --- |
+| `README.md` | Replaced with Свещ's own: what it is, who maintains it (the owner, by name), that it is a fork of Lastbook, licences. Lastbook's README is linked, not copied. On a merge from upstream keep ours (D31). | No |
+| `LICENSE` | One line added under Lastbook's copyright line for Свещ's additions; Lastbook's line and the MIT text are unchanged (D31). | No |
+| `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/config.yml` | Reports about Свещ go to `info@svesht.bg`, not to Lastbook's address (D31). The pull request template still links Lastbook's `CONTRIBUTING.md`: `app/tests/test_test_list.py` pins that link. | No |
 | `translations/desktop/bg.json` | New Bulgarian catalogue (171 messages) | Yes |
 | `web/i18n-app.js`, `app/ui_language.py`, `web/setup.html`, `web/i18n-locales.js` | Expose `bg`: added to `LOCALES`, `LANGUAGES` and the selector („Български“); `i18n-locales.js` regenerated with `python3 -B packaging/i18n_catalogs.py` (2026-12-16) | Yes |
 | `content/emergency/BG.json` | Bulgaria's emergency numbers (planned; the draft is `svesht/content/emergency/BG.draft.json`) | Yes |
