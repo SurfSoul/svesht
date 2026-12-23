@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Where things stand
 
@@ -65,6 +65,8 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 3. Hosting chosen 2026-12-18: `svesht.bg` (registered at Superhosting.bg) served by Cloudflare Pages; steps in `svesht/site/README.md`. The owner creates the Cloudflare account, changes the nameservers and uploads. Not published yet.
 4. Done 2026-12-18 (D16): Свещ's own guide texts are CC BY 4.0, stated on every guide page, the sources page, the English page, the package's readme and the app's About page. Code stays MIT.
 5. App installers (2026-12-21, D25): `svesht/packaging/` builds `Svesht-<version>-mac-arm64.dmg` and `Svesht-<version>-Setup.exe` with the guides inside; `.github/workflows/svesht-installers.yml` runs both on GitHub's machines and starts each built app once on a clean account (guides copied and opened, no error; Windows also installs and uninstalls). Both passed on 2026-12-21 (26 MB and 44 MB). Unsigned: macOS and Windows warn on opening. Not yet seen by a person in the packaged window on either system. Not done: signing (owner's decision and accounts), an Intel Mac build, the Mac's Edit, View and Window menus in Bulgarian, the map from inside the app (Wikipedia is, D29), a Linux package, a download link on the website.
+
+- Going public (2026-12-23, D31): the repository was checked for secrets, private details and licence problems, and the root `README.md`, `LICENSE` and the contact lines were made Свещ's. The repository is still private; the owner makes it public. After that: set `source_url` in `svesht/site/site.json` to the repository's address.
 
 ## Open questions
 

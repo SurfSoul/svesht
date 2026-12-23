@@ -21,3 +21,15 @@ build/
 *.exe
 *.zip
 /app/webview2/
+# Свещ: signing certificates, private keys and credentials never belong here (see svesht/packaging/SIGNING.md
+# when it exists). `*.pem` is left out on purpose: engine/setup/roots.pem holds public root certificates.
+*.p12
+*.pfx
+*.p8
+*.key
+*.keychain-db
+*.mobileprovision
+*.provisionprofile
+.netrc
+credentials.json
+secrets.json
