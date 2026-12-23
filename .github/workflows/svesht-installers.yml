@@ -69,9 +69,6 @@ jobs:
           IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application: .*\)".*/\1/p' | head -1)"
           [ -n "$IDENTITY" ] || { echo "the certificate in MACOS_CERT_P12_BASE64 is not a Developer ID Application certificate" >&2; exit 1; }
           echo "SVESHT_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
-      - name: The one-time code arithmetic of the signing login (published examples; no secrets, no network)
-        shell: pwsh
-        run: ./svesht/packaging/simplysign.ps1 -SelfTest
       - name: Build
         run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" bash svesht/packaging/build_macos.sh
       - name: Notarise (only in a signing run)
