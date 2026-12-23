@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] The unit tests pass: the command under [Test](../CONTRIBUTING.md#test) in `CONTRIBUTING.md`.
+- [ ] The unit tests pass: the command under [Test](https://github.com/Immortal-Protocols/lastbook/blob/main/CONTRIBUTING.md#test) in `CONTRIBUTING.md`.
 - [ ] Localization changes pass the catalogue and engine checks. [Commands](../docs/i18n.md#verification)
 - [ ] No new network access: no port, socket, web address in `web/`, telemetry, automatic update check or new allowed host. Network use only through `engine/setup/download.py`.
 - [ ] No personal or household details: no home area, coordinates, user or machine names, LAN addresses, keys or tokens.
