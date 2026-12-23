@@ -45,10 +45,12 @@ Not yet tried with a real certificate: the first signed run may show that an ent
 
 | Option | Cost | For a private person in the EU | Notes |
 | --- | --- | --- | --- |
-| Certum Open Source Code Signing, in the cloud (SimplySign) | 49 EUR a year | Yes | The certificate names "Open Source Developer, <legal name>". Certum checks an identity document. Proposed. |
+| Certum Open Source Code Signing, in the cloud (SimplySign) | 49 EUR a year | Only once the repository is public | The certificate names "Open Source Developer, <legal name>". Certum checks an identity document and a utility bill, and asks for the project's address: "The project must be publicly available and indicate clearly the subscriber's relationship with the project", or no certificate is issued (support.certum.eu, Code Signing required documents, read 23 Dec 2026). Revoked if used for software sold commercially. |
+| Certum Standard Code Signing, in the cloud | 209 EUR a year | Yes | For an individual: identity document and a utility bill; no public project needed. |
 | SignPath Foundation | free | Not now | The repository must be public, the project already released and known, every release approved by hand; they decide. Worth asking once the repository is public. |
 | Microsoft Artifact Signing | 9,99 USD a month | No | Private persons only in the US and Canada; organisations in the EU may. |
-| Standard (OV) certificate from another issuer | about 200 to 400 EUR a year | Yes | No advantage over Certum's for this project. |
+
+While the repository is private, the only routes open are the 209 EUR certificate or waiting. Proposed: sign the Mac build first, and take Certum's Open Source certificate for Windows once the repository is public.
 
 A new certificate does not silence SmartScreen at once: the blue window then names the publisher, and it stops appearing as
 downloads build the certificate's reputation.
