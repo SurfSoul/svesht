@@ -287,3 +287,14 @@ The owner wants Certum's Open Source Code Signing certificate for the Windows in
 - Security and conduct reports about Свещ go to `info@svesht.bg`.
 - Known and accepted, not changed: the owner's commits carry the email address set in git on his Mac, and pull request texts link to his private Claude sessions (the links open for nobody else). Changing either means rewriting history, which is his call.
 - The five US pages under `svesht/content/source/` and `translated/` stay as test fixtures (D11) and the README says they are not shipped.
+
+### D32 (2026-12-23): Both installers will be signed; the build is ready and stays off until the owner's keys exist
+
+The owner said he will probably need signing for Windows and for the Mac ("I might need it for Windows and Mac yes"). Prices and rules were checked again on 2026-12-23 for a private person in the EU; nothing is bought yet.
+
+- Mac: Apple Developer Program as an individual, 99 USD a year. It gives the Developer ID certificate and notarisation, the only way to open without the warning.
+- Windows: Certum's Open Source Code Signing certificate in the cloud, 49 EUR a year. Certum issues it only for a project that is publicly available and shows the subscriber's tie to it, so it waits for the repository to be public (D31; the owner chose "Yes, check it first"). Not chosen: Certum Standard (209 EUR a year, no public project needed), Microsoft Artifact Signing (private persons only in the US and Canada), SignPath Foundation (free, but for projects that are already released and known). A new certificate does not silence SmartScreen at once.
+- Keys, passwords and certificates are never pasted into a chat, committed or mailed. The owner puts them himself into the GitHub environment `signing` (required reviewer: himself; branch `svesht` only). His steps are in `svesht/packaging/SIGNING.md`. The environment does not exist yet in this repository.
+- The workflow reaches that environment only in a run started by hand with `sign` ticked. Each secret is given to the one step that uses it: the certificate to "Signing certificate", the Apple account to "Notarise" (`notarize_macos.sh`); the build step sees none. Actions are pinned to full commit ids, the checkout keeps no credentials, the permissions stay `contents: read`, and there is still no `pull_request` trigger.
+- Without keys every build is unsigned as before and says so in `signing.txt` beside the installer. Checked: both systems build and pass the first-start test this way.
+- Not checked: the signed path. No certificate exists, so the first signed Mac run may need a fix to `svesht.entitlements`. Windows has the hook in `build_windows.sh` and `svesht_windows.iss` (certificate thumbprint) but no step yet that brings Certum's cloud certificate to the build machine.
