@@ -1,8 +1,17 @@
 # Signing Свещ's installers
 
-Signing is off until the keys exist. The builds then sign by themselves; nothing else changes. Keys are never committed, pasted
-into a chat or mailed: they go into the repository's secrets (GitHub, Settings, Secrets and variables, Actions), which only
-the build can read.
+Signing is off until the keys exist, and then happens only in a run the owner starts by hand with "sign" ticked (GitHub,
+Actions, "Свещ installers", Run workflow). A push never signs. Keys are never committed, pasted into a chat or mailed.
+
+The keys go into a GitHub **environment** named `signing`, not into plain repository secrets: Settings, Environments, New
+environment, `signing`. There, before adding any secret:
+
+- Required reviewers: add yourself, so every signing run waits for your own approval.
+- Deployment branches and tags: Selected branches, `svesht` only, so no work branch can sign.
+
+Then add the secrets under "Environment secrets" on that page. In the workflow each secret is handed only to the one step that
+uses it, the actions are pinned to exact commits, and there is no pull-request trigger, so an outsider's pull request can
+never reach them.
 
 Prices and rules below were checked on 21 and 23 December 2026. Check them again before paying.
 
@@ -22,7 +31,7 @@ Only the owner can do these:
    download the certificate and double-click it so it lands in the keychain.
 4. In Keychain Access, My Certificates: right-click "Developer ID Application: ...", Export, format `.p12`, with a new password.
 5. At https://account.apple.com, Sign-In and Security, App-Specific Passwords: make one named `svesht-notary`.
-6. Add five repository secrets:
+6. Add five secrets to the `signing` environment (see above):
 
    | Secret | Value |
    | --- | --- |
@@ -34,10 +43,9 @@ Only the owner can do these:
 
 7. Delete the `.p12` from the Desktop, or keep it somewhere safe and offline.
 
-The next run of the installers job then signs the app with the hardened runtime (`svesht.entitlements`: the microphone for
+A run started by hand with "sign" ticked then signs the app with the hardened runtime (`svesht.entitlements`: the microphone for
 spoken questions, and in-memory call stubs for Python's bridge to macOS), signs the image, sends it to Apple, staples the
-answer and checks it with `spctl`. `signing.txt` in the run's files says what was done. With the first two secrets only, the
-image is signed and not notarised, and macOS still warns.
+answer and checks it with `spctl`. `signing.txt` in the run's files says what was done. All five are needed: a signing run stops if one is missing.
 
 Not yet tried with a real certificate: the first signed run may show that an entitlement is missing.
 
@@ -58,4 +66,4 @@ downloads build the certificate's reputation.
 `build_windows.sh` signs when it is given `SIGNTOOL` and `SVESHT_SIGN_THUMBPRINT` (the certificate's thumbprint, with the
 certificate in the Windows certificate store): `Svesht.exe`, the speech recogniser, the uninstaller and `Setup.exe`. How the
 certificate reaches GitHub's machine depends on the issuer (Certum's cloud needs a sign-in step), so that step is added to
-the workflow once a certificate exists.
+the workflow once a certificate exists. Its secrets go into the same `signing` environment and only to the signing step.

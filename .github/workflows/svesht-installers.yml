@@ -5,6 +5,11 @@ name: Свещ installers
 
 on:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: 'Sign the installers (needs the secrets of the "signing" environment; see svesht/packaging/SIGNING.md)'
+        type: boolean
+        default: false
   push:
     branches: ['claude/**']
     paths:
@@ -23,19 +28,26 @@ jobs:
     name: Mac (.dmg, Apple Silicon)
     runs-on: macos-15
     timeout-minutes: 45
-    env:
-      MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
-      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+    # The signing secrets live in the "signing" environment, which only a run started by hand with "sign" ticked enters. A push
+    # never signs and never sees them. The owner can require his own approval for that environment and limit its branches.
+    environment: ${{ inputs.sign && 'signing' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false   # the job's token is not left in .git for later steps
       - name: Install uv
         run: brew install uv
       - name: Speech recogniser (whisper.cpp at a pinned release, built here; no model)
         run: bash svesht/packaging/build_hear.sh "$PWD/derived/svesht-build/hear"
-      # Signing is off until the repository has these secrets (Settings, Secrets and variables, Actions). See svesht/packaging/SIGNING.md.
-      - name: Signing certificate (only when the secrets exist)
-        if: env.MACOS_CERT_P12_BASE64 != ''
+      # Each secret is given only to the step that needs it: no other step (the package installs, the recogniser's build, the
+      # first-start check) can read the certificate or the Apple password.
+      - name: Signing certificate (only in a signing run)
+        if: inputs.sign
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
+          [ -n "$MACOS_CERT_P12_BASE64" ] && [ -n "$MACOS_CERT_PASSWORD" ] || { echo "the signing environment has no MACOS_CERT_P12_BASE64 / MACOS_CERT_PASSWORD: see svesht/packaging/SIGNING.md" >&2; exit 1; }
           KEYCHAIN="$RUNNER_TEMP/svesht-signing.keychain-db"
           KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
           echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
@@ -51,12 +63,15 @@ jobs:
           echo "SVESHT_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
       - name: Build
         run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" bash svesht/packaging/build_macos.sh
+      - name: Notarise (only in a signing run)
+        if: inputs.sign
         env:
           SVESHT_NOTARY_APPLE_ID: ${{ secrets.APPLE_ID }}
           SVESHT_NOTARY_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           SVESHT_NOTARY_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash svesht/packaging/notarize_macos.sh derived/svesht-build/mac/*/Svesht-*.dmg
       - name: Remove the signing keychain
-        if: always() && env.MACOS_CERT_P12_BASE64 != ''
+        if: always() && inputs.sign
         run: security delete-keychain "$RUNNER_TEMP/svesht-signing.keychain-db" || true
       - name: First start
         run: bash svesht/packaging/smoke_macos.sh derived/svesht-build/mac/Svesht.app
@@ -64,7 +79,7 @@ jobs:
         run: |
           mkdir -p out
           cp derived/svesht-build/mac/*/Svesht-*.dmg derived/svesht-build/mac/*/Svesht-*.dmg.sha256 derived/svesht-build/mac/*/scan.txt derived/svesht-build/mac/*/signing.txt out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: svesht-mac
           path: out/
@@ -79,8 +94,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false   # the job's token is not left in .git for later steps
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
         with:
           python-version: '3.14'
       - name: Python packages
@@ -109,7 +126,7 @@ jobs:
         run: |
           mkdir -p out
           cp derived/svesht-build/win/Svesht-*-Setup.exe derived/svesht-build/win/Svesht-*-Setup.exe.sha256 derived/svesht-build/win/package-scan.json derived/svesht-build/win/signing.txt out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: svesht-windows
           path: out/
