@@ -102,6 +102,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 
 | File | Change | Upstreamable |
 | --- | --- | --- |
+| `.gitignore` | Signing certificates, private keys and credential files are ignored (`*.p12`, `*.pfx`, `*.p8`, `*.key` and a few names), so one saved in the folder by mistake is not committed. | Yes |
 | `README.md` | Replaced with Свещ's own: what it is, who maintains it (the owner, by name), that it is a fork of Lastbook, licences. Lastbook's README is linked, not copied. On a merge from upstream keep ours (D31). | No |
 | `LICENSE` | One line added under Lastbook's copyright line for Свещ's additions; Lastbook's line and the MIT text are unchanged (D31). | No |
 | `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/config.yml` | Reports about Свещ go to `info@svesht.bg`, not to Lastbook's address (D31). The pull request template still links Lastbook's `CONTRIBUTING.md`: `app/tests/test_test_list.py` pins that link. | No |
