@@ -1,0 +1,59 @@
+# Signing Свещ's installers
+
+Signing is off until the keys exist. The builds then sign by themselves; nothing else changes. Keys are never committed, pasted
+into a chat or mailed: they go into the repository's secrets (GitHub, Settings, Secrets and variables, Actions), which only
+the build can read.
+
+Prices and rules below were checked on 21 and 23 December 2026. Check them again before paying.
+
+## Mac: Apple Developer ID and notarisation
+
+Cost: Apple Developer Program, 99 USD a year, as an individual. The certificate carries the owner's legal name.
+
+What it gives: the `.dmg` opens with no "Not Opened" warning, also with no internet (Apple's answer is stapled to the image).
+
+Only the owner can do these:
+
+1. Enrol at https://developer.apple.com/programs/enroll/ as an individual (an Apple Account with two-factor authentication;
+   Apple may ask for an identity document). Wait for Apple's confirmation.
+2. On the Mac: Keychain Access, menu Keychain Access, Certificate Assistant, Request a Certificate From a Certificate Authority;
+   save the request to disk.
+3. At https://developer.apple.com/account/resources/certificates/add choose **Developer ID Application**, upload the request,
+   download the certificate and double-click it so it lands in the keychain.
+4. In Keychain Access, My Certificates: right-click "Developer ID Application: ...", Export, format `.p12`, with a new password.
+5. At https://account.apple.com, Sign-In and Security, App-Specific Passwords: make one named `svesht-notary`.
+6. Add five repository secrets:
+
+   | Secret | Value |
+   | --- | --- |
+   | `MACOS_CERT_P12_BASE64` | the `.p12` as text: `base64 -i ~/Desktop/svesht.p12 \| pbcopy`, then paste |
+   | `MACOS_CERT_PASSWORD` | the password from step 4 |
+   | `APPLE_ID` | the Apple Account's email |
+   | `APPLE_APP_PASSWORD` | the password from step 5 |
+   | `APPLE_TEAM_ID` | the ten characters under Membership details at https://developer.apple.com/account |
+
+7. Delete the `.p12` from the Desktop, or keep it somewhere safe and offline.
+
+The next run of the installers job then signs the app with the hardened runtime (`svesht.entitlements`: the microphone for
+spoken questions, and in-memory call stubs for Python's bridge to macOS), signs the image, sends it to Apple, staples the
+answer and checks it with `spctl`. `signing.txt` in the run's files says what was done. With the first two secrets only, the
+image is signed and not notarised, and macOS still warns.
+
+Not yet tried with a real certificate: the first signed run may show that an entitlement is missing.
+
+## Windows
+
+| Option | Cost | For a private person in the EU | Notes |
+| --- | --- | --- | --- |
+| Certum Open Source Code Signing, in the cloud (SimplySign) | 49 EUR a year | Yes | The certificate names "Open Source Developer, <legal name>". Certum checks an identity document. Proposed. |
+| SignPath Foundation | free | Not now | The repository must be public, the project already released and known, every release approved by hand; they decide. Worth asking once the repository is public. |
+| Microsoft Artifact Signing | 9,99 USD a month | No | Private persons only in the US and Canada; organisations in the EU may. |
+| Standard (OV) certificate from another issuer | about 200 to 400 EUR a year | Yes | No advantage over Certum's for this project. |
+
+A new certificate does not silence SmartScreen at once: the blue window then names the publisher, and it stops appearing as
+downloads build the certificate's reputation.
+
+`build_windows.sh` signs when it is given `SIGNTOOL` and `SVESHT_SIGN_THUMBPRINT` (the certificate's thumbprint, with the
+certificate in the Windows certificate store): `Svesht.exe`, the speech recogniser, the uninstaller and `Setup.exe`. How the
+certificate reaches GitHub's machine depends on the issuer (Certum's cloud needs a sign-in step), so that step is added to
+the workflow once a certificate exists.

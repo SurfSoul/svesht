@@ -81,11 +81,15 @@ EXCLUDES = [
     'tkinter', 'idlelib', 'lib2to3', 'ensurepip', 'venv', 'setuptools', 'pkg_resources', 'pip', 'PyInstaller',
 ]
 
+# Signing is off unless build_macos.sh is given SVESHT_SIGN_IDENTITY (a "Developer ID Application: ..." certificate in the keychain).
+# With it PyInstaller signs every library and the app with the hardened runtime, which notarisation needs; without it, ad hoc as before.
+SIGN = os.environ.get('SVESHT_SIGN_IDENTITY') or None
+
 a = Analysis([str(APP / 'main.py')], pathex=[str(clean_sysconfig()), str(APP), str(ROOT)], binaries=binaries, datas=datas, hiddenimports=hidden, excludes=EXCLUDES, noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name='Svesht', console=False, argv_emulation=False, target_arch='arm64', codesign_identity=None, entitlements_file=None)
+exe = EXE(pyz, a.scripts, [('X utf8', None, 'OPTION')], exclude_binaries=True, name='Svesht', console=False, argv_emulation=False, target_arch='arm64', codesign_identity=SIGN, entitlements_file=str(HERE / 'svesht.entitlements') if SIGN else None)
 coll = COLLECT(exe, a.binaries, a.datas, name='Svesht')
-app = BUNDLE(coll, name='Svesht.app', icon=str(HERE / 'icon' / 'Svesht.icns'), bundle_identifier='bg.svesht.desktop', version=VERSION, info_plist={
+app = BUNDLE(coll, name='Svesht.app', codesign_identity=SIGN, entitlements_file=str(HERE / 'svesht.entitlements') if SIGN else None, icon=str(HERE / 'icon' / 'Svesht.icns'), bundle_identifier='bg.svesht.desktop', version=VERSION, info_plist={
     'CFBundleDisplayName': 'Свещ',
     'CFBundleName': 'Свещ',
     'CFBundleDevelopmentRegion': 'bg',

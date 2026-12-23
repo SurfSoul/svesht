@@ -11,6 +11,7 @@ carry the guides inside, so the app opens on them with no download.
 | `svesht_macos.spec`, `build_macos.sh` | The Mac app and its `.dmg` (Apple Silicon, macOS 14 or later). Needs `uv`. Output in `derived/svesht-build/mac/<date-time>/`. |
 | `build_windows.sh`, `svesht_windows.iss` | The Windows app and `Svesht-<version>-Setup.exe` (64-bit; Inno Setup 6, per-user, in Bulgarian). Run in Git Bash on Windows. Output in `derived/svesht-build/win/`. |
 | `smoke_macos.sh`, `smoke_windows.ps1` | Start a built app once on a clean account and check the first start: guides copied, library opened, no error in the log. The Windows one installs and uninstalls too. |
+| `SIGNING.md`, `svesht.entitlements` | How signing is turned on (secrets, costs, the owner's steps) and what the signed Mac app asks of macOS. Off until the secrets exist. |
 | `make_icons.py`, `icon/` | The app icon: the pixel star on a pine-green tile. The files in `icon/` are committed; rerun the script only when the star changes. |
 
 `.github/workflows/svesht-installers.yml` runs the builds on GitHub's machines and attaches the results to the run.

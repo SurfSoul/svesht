@@ -59,6 +59,30 @@ for try in 1 2 3 4 5; do
   sleep $((try * 5))
 done
 hdiutil verify "$DMG"
+
+# Signing and notarisation: off unless the certificate's name is given. Then the app was signed by the build tool above (the
+# spec reads SVESHT_SIGN_IDENTITY), the disk image is signed here, Apple checks it (notarisation) and its answer is stapled to
+# the image, so it opens with no warning and with no internet. The keys never come into the repository: the certificate is in
+# the keychain, and the Apple account's app-specific password is read from the environment.
+#   SVESHT_SIGN_IDENTITY   "Developer ID Application: <name> (<team id>)"
+#   SVESHT_NOTARY_APPLE_ID, SVESHT_NOTARY_PASSWORD (app-specific), SVESHT_NOTARY_TEAM_ID   all three, or the image is signed and not notarised
+if [ -n "${SVESHT_SIGN_IDENTITY:-}" ]; then
+  codesign --verify --deep --strict --verbose=2 "$BUNDLE"
+  codesign -d --entitlements - "$BUNDLE" | tee "$OUT/entitlements.txt"
+  codesign --force --sign "$SVESHT_SIGN_IDENTITY" --timestamp "$DMG"
+  if [ -n "${SVESHT_NOTARY_APPLE_ID:-}" ] && [ -n "${SVESHT_NOTARY_PASSWORD:-}" ] && [ -n "${SVESHT_NOTARY_TEAM_ID:-}" ]; then
+    xcrun notarytool submit "$DMG" --apple-id "$SVESHT_NOTARY_APPLE_ID" --password "$SVESHT_NOTARY_PASSWORD" --team-id "$SVESHT_NOTARY_TEAM_ID" --wait | tee "$OUT/notary.txt"
+    grep -q 'status: Accepted' "$OUT/notary.txt" || { echo "Apple did not accept the disk image: see notary.txt (xcrun notarytool log <id> gives the reasons)" >&2; exit 1; }
+    xcrun stapler staple "$DMG"
+    xcrun stapler validate "$DMG"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+    echo "signed and notarised" | tee "$OUT/signing.txt"
+  else
+    echo "signed, NOT notarised (no Apple account given): macOS still warns" | tee "$OUT/signing.txt"
+  fi
+else
+  echo "not signed: macOS asks the person to allow the app" | tee "$OUT/signing.txt"
+fi
 ( cd "$OUT" && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256" )
 ln -sfn "$BUNDLE" "$BUILD/mac/Svesht.app"
 du -sh "$BUNDLE" "$DMG"
