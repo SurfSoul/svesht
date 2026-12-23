@@ -1,7 +1,7 @@
 # Signing Свещ's installers
 
-Signing is off until the keys exist, and then happens only in a run the owner starts by hand with "sign" ticked (GitHub,
-Actions, "Свещ installers", Run workflow). A push never signs. Keys are never committed, pasted into a chat or mailed.
+Signing is off until the keys exist, and then happens only in a run the owner starts by hand with "sign" (Mac) or
+"sign_windows" (Windows) ticked (GitHub, Actions, "Свещ installers", Run workflow). A push never signs. Keys are never committed, pasted into a chat or mailed.
 
 The keys go into a GitHub **environment** named `signing`, not into plain repository secrets: Settings, Environments, New
 environment, `signing`. There, before adding any secret:
@@ -58,12 +58,75 @@ Not yet tried with a real certificate: the first signed run may show that an ent
 | SignPath Foundation | free | Not now | The repository must be public, the project already released and known, every release approved by hand; they decide. Worth asking once the repository is public. |
 | Microsoft Artifact Signing | 9,99 USD a month | No | Private persons only in the US and Canada; organisations in the EU may. |
 
-While the repository is private, the only routes open are the 209 EUR certificate or waiting. Proposed: sign the Mac build first, and take Certum's Open Source certificate for Windows once the repository is public.
+Chosen (D32): Certum's Open Source certificate in the cloud. The repository is public since 23 December 2026 and the owner
+bought the certificate that day; activation and Certum's identity check were still to come.
 
 A new certificate does not silence SmartScreen at once: the blue window then names the publisher, and it stops appearing as
 downloads build the certificate's reputation.
 
-`build_windows.sh` signs when it is given `SIGNTOOL` and `SVESHT_SIGN_THUMBPRINT` (the certificate's thumbprint, with the
-certificate in the Windows certificate store): `Svesht.exe`, the speech recogniser, the uninstaller and `Setup.exe`. How the
-certificate reaches GitHub's machine depends on the issuer (Certum's cloud needs a sign-in step), so that step is added to
-the workflow once a certificate exists. Its secrets go into the same `signing` environment and only to the signing step.
+### How the build signs with the Certum certificate
+
+The private key stays in Certum's cloud. Certum gives no command or API to reach it: its program SimplySign Desktop shows the
+key as a smart card on the computer after a login with the account's e-mail and a six-digit code from the SimplySign phone
+app. A GitHub machine has no phone, so `simplysign.ps1` computes the same code from the **seed**, the text inside the
+activation QR code, and types it into the login window. Other open-source projects do this too; it is not an official
+Certum interface and can stop working when Certum changes its program. Then the fallback below still works.
+
+Whoever has the e-mail and the seed can sign programs in the owner's name, without his phone. So:
+
+- they exist in one place only, the `signing` environment, and are never pasted into a chat, a file in the repository or a mail;
+- the signing job (`windows-sign`) is separate from the build job: it takes the finished app folder, checks out the
+  scripts, and runs nothing from pip, PyInstaller or the C++ build; the secrets reach one step, the login;
+- the script is Свещ's own (no outside action sees the seed), and Certum's program is downloaded at a pinned version, with
+  its SHA-256 and Asseco's signature checked;
+- at most two login attempts in a run, so a wrong seed cannot lock the account; the session ends with the job.
+
+If the seed may have leaked: ask Certum for a new activation (their "regain access" e-mails), which gives a new QR code and
+replaces the seed; scan it on the phone, and replace `CERTUM_TOTP`. If a wrong file was signed, ask Certum to revoke the certificate.
+
+### What only the owner can do
+
+1. Finish Certum's activation and identity check. Install the SimplySign app on the phone.
+2. **When the activation page shows the QR code, save it before closing the page**: a screenshot, kept offline (not in
+   a cloud photo album). It is shown once. Scan it with the phone app as Certum says.
+3. Read the text inside the QR code with a QR reader that works offline, on your own computer or phone. The text starts
+   with `otpauth://totp/`. Do not upload the picture to a QR website.
+4. In the repository: Settings, Environments, `signing` (set up as at the top of this page). Add:
+
+   | Name | Kind | Value |
+   | --- | --- | --- |
+   | `CERTUM_EMAIL` | Environment secret | the e-mail of the SimplySign account |
+   | `CERTUM_TOTP` | Environment secret | the whole `otpauth://totp/...` text from step 3 |
+   | `CERTUM_CERT_SHA1` | Environment variable, optional | the certificate's SHA-1 thumbprint; the first signed run prints it |
+
+5. Actions, "Свещ installers", Run workflow, branch `svesht`, tick "sign_windows". Approve the run when GitHub asks.
+   The signed installer is the run's file `svesht-windows-signed`; `signing.txt` in it names the certificate.
+
+If you did not save the QR code: the phone alone cannot give the seed. Either ask Certum for a new activation and save
+the code this time, or sign by hand as below.
+
+To see beforehand whether Certum's program still installs and opens on GitHub's machine, tick "check_simplysign" instead:
+it uses no secrets and signs nothing.
+
+The first signed run is the first real test of the login. If it fails, the step "Log in to SimplySign" says what the window
+showed, and the run keeps a picture of the screen taken before anything was typed.
+
+### Fallback: sign by hand, with the code from the phone
+
+Needs a Windows computer (signing a Windows program from a Mac with this certificate is possible only with outside tools
+that were not tried here).
+
+1. Download the unsigned `Svesht-<version>-Setup.exe` from a run's file `svesht-windows` and check it against its `.sha256`.
+2. Install SimplySign Desktop from Certum's support pages and log in: e-mail, then the code the phone app shows.
+3. Install the Windows SDK's "Signing Tools" (it brings `signtool.exe`), then in a terminal:
+
+   ```
+   signtool sign /a /fd SHA256 /tr http://time.certum.pl /td SHA256 Svesht-<version>-Setup.exe
+   signtool verify /pa /v Svesht-<version>-Setup.exe
+   ```
+
+   If more than one certificate is on the computer, name Certum's with `/sha1 <thumbprint>` in place of `/a`.
+4. Make a new checksum for the signed file (`certutil -hashfile Svesht-<version>-Setup.exe SHA256`): signing changes it.
+
+This signs the installer people download, which is what Windows checks first. The program inside it and the uninstaller
+stay unsigned this way; the automatic build signs those too.

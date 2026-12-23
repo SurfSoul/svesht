@@ -11,7 +11,7 @@
 #
 # Upstream's build_app_windows.sh with Свещ's differences: the guides ship inside (build_seed.py, seed.py), there is no local AI
 # runner and no setup manifest, and the program is Svesht.exe. The installer is Inno Setup's (svesht_windows.iss), not upstream's
-# own setup program: per-user, no administrator prompt, in Bulgarian. Nothing is signed.
+# own setup program: per-user, no administrator prompt, in Bulgarian. Signing: see package_windows.sh.
 set -euo pipefail
 HERE="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 ROOT="$(realpath "$HERE/../..")"
@@ -105,29 +105,7 @@ fi
 "$PY" -I -B "$ROOTW\\packaging\\scan_app_package.py" "$DIST" --exe Svesht.exe --no-llm --report "$OUT\\package-scan.json"
 du -sh "$(cygpath -u "$DIST")"
 
-# Signing: off unless both are given. The certificate stays where its issuer keeps it (a card, a token or a cloud service that
-# shows it in this user's certificate store); only its thumbprint is named here, and no key comes into the repository.
-#   SIGNTOOL                 signtool.exe from the Windows SDK
-#   SVESHT_SIGN_THUMBPRINT   the code-signing certificate's SHA-1 thumbprint
-#   SVESHT_SIGN_TIMESTAMP    the issuer's RFC 3161 time-stamp address (default: Certum's)
-# Signed: Svesht.exe and the speech recogniser, then (by Inno Setup itself) the uninstaller and Setup.exe.
-SIGN_ARGS=()
-if [ -n "${SIGNTOOL:-}" ] && [ -n "${SVESHT_SIGN_THUMBPRINT:-}" ]; then
-  TS="${SVESHT_SIGN_TIMESTAMP:-http://time.certum.pl}"
-  for f in "$DIST\\Svesht.exe" "$DIST\\_internal\\voice\\svesht-hear.exe"; do
-    [ -f "$(cygpath -u "$f")" ] || continue
-    MSYS2_ARG_CONV_EXCL='*' "$(cygpath -u "$SIGNTOOL")" sign /sha1 "$SVESHT_SIGN_THUMBPRINT" /fd SHA256 /tr "$TS" /td SHA256 "$f"
-    MSYS2_ARG_CONV_EXCL='*' "$(cygpath -u "$SIGNTOOL")" verify /pa "$f"
-  done
-  SIGN_ARGS=("/DSign=1" "/Ssvesht=\$q$SIGNTOOL\$q sign /sha1 $SVESHT_SIGN_THUMBPRINT /fd SHA256 /tr $TS /td SHA256 \$f")
-  echo "signed with certificate $SVESHT_SIGN_THUMBPRINT" | tee "$OUTU/signing.txt"
-else
-  echo "not signed: Windows shows its unknown-publisher warning" | tee "$OUTU/signing.txt"
-fi
-
-if [ -n "${ISCC:-}" ]; then
-  export LOCALAPPDATA="$REALLOCAL"
-  MSYS2_ARG_CONV_EXCL='*' "$(cygpath -u "$ISCC")" "/DAppVersion=$VERSION" "/DDist=$DIST" "/DOutDir=$OUT" "/DIcon=$HEREW\\icon\\Svesht.ico" ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} "$HEREW\\svesht_windows.iss"
-  ( cd "$OUTU" && sha256sum "Svesht-$VERSION-Setup.exe" | tee "Svesht-$VERSION-Setup.exe.sha256" )
-  ls -l "$OUTU/Svesht-$VERSION-Setup.exe"
-fi
+# Signing (off unless a certificate is named) and the installer: package_windows.sh, which a signing job can also run by
+# itself on a folder built here earlier, so that the certificate is never within reach of the build above.
+export PY LOCALAPPDATA="$REALLOCAL"
+DIST="$DIST" OUT="$OUT" VERSION="$VERSION" bash "$HERE/package_windows.sh"

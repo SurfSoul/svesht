@@ -12,6 +12,8 @@ carry the guides inside, so the app opens on them with no download.
 | `build_windows.sh`, `svesht_windows.iss` | The Windows app and `Svesht-<version>-Setup.exe` (64-bit; Inno Setup 6, per-user, in Bulgarian). Run in Git Bash on Windows. Output in `derived/svesht-build/win/`. |
 | `smoke_macos.sh`, `smoke_windows.ps1` | Start a built app once on a clean account and check the first start: guides copied, library opened, no error in the log. The Windows one installs and uninstalls too. |
 | `SIGNING.md`, `svesht.entitlements` | How signing is turned on (secrets, costs, the owner's steps) and what the signed Mac app asks of macOS. Off until the secrets exist. |
+| `package_windows.sh` | The last part of the Windows build: signs when a certificate is named, then packs Setup.exe. `build_windows.sh` runs it; the signing job runs it alone. |
+| `simplysign.ps1` | Logs Certum's SimplySign Desktop in on the build machine so `signtool` can use the cloud certificate. Used only by the signing job; its `-SelfTest` runs in every build. |
 | `make_icons.py`, `icon/` | The app icon: the pixel star on a pine-green tile. The files in `icon/` are committed; rerun the script only when the star changes. |
 
 `.github/workflows/svesht-installers.yml` runs the builds on GitHub's machines and attaches the results to the run.

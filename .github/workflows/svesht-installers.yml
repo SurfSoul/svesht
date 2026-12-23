@@ -7,7 +7,15 @@ on:
   workflow_dispatch:
     inputs:
       sign:
-        description: 'Sign the installers (needs the secrets of the "signing" environment; see svesht/packaging/SIGNING.md)'
+        description: 'Mac: sign and notarise the .dmg (needs the Apple secrets of the "signing" environment; see svesht/packaging/SIGNING.md)'
+        type: boolean
+        default: false
+      sign_windows:
+        description: 'Windows: sign Setup.exe with the Certum certificate (needs the Certum secrets of the "signing" environment)'
+        type: boolean
+        default: false
+      check_simplysign:
+        description: 'Only check that Certum''s SimplySign Desktop installs and shows its login window (no secrets, nothing is signed)'
         type: boolean
         default: false
   push:
@@ -61,6 +69,9 @@ jobs:
           IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application: .*\)".*/\1/p' | head -1)"
           [ -n "$IDENTITY" ] || { echo "the certificate in MACOS_CERT_P12_BASE64 is not a Developer ID Application certificate" >&2; exit 1; }
           echo "SVESHT_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+      - name: The one-time code arithmetic of the signing login (published examples; no secrets, no network)
+        shell: pwsh
+        run: ./svesht/packaging/simplysign.ps1 -SelfTest
       - name: Build
         run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" bash svesht/packaging/build_macos.sh
       - name: Notarise (only in a signing run)
@@ -115,6 +126,9 @@ jobs:
           ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files (x86)/Inno Setup 6/Languages/Bulgarian.isl"
       - name: Speech recogniser (whisper.cpp at a pinned release, built here; no model)
         run: bash svesht/packaging/build_hear.sh "$PWD/derived/svesht-build/hear"
+      - name: The one-time code arithmetic of the signing login (published examples; no secrets, no network)
+        shell: pwsh
+        run: ./svesht/packaging/simplysign.ps1 -SelfTest
       - name: Build
         run: SVESHT_HEAR="$PWD/derived/svesht-build/hear" PY="$(cygpath -u "$(python -c 'import sys; print(sys.executable)')")" ISCC='C:\Program Files (x86)\Inno Setup 6\ISCC.exe' bash svesht/packaging/build_windows.sh
       - name: First start
@@ -132,3 +146,109 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+      # For the signing job below: the app folder as built, not yet packed. This job has no secrets and never sees the certificate.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: inputs.sign_windows
+        with:
+          name: svesht-windows-app-unsigned
+          path: derived/svesht-build/win/dist/Svesht/
+          retention-days: 1
+          if-no-files-found: error
+
+  # Signs what the job above built, with the owner's Certum certificate, whose key stays in Certum's cloud. Runs only when a
+  # person starts the workflow by hand with "sign_windows" ticked, and only through the `signing` environment, which the owner
+  # sets to need his own approval and to serve the branch `svesht` alone. Nothing from pip, PyInstaller or the C++ build runs
+  # here: this job checks out the scripts, takes the built folder, logs SimplySign Desktop in, signs, packs and logs out.
+  windows-sign:
+    name: Windows (sign Setup.exe)
+    if: inputs.sign_windows
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    environment: signing
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: svesht-windows-app-unsigned
+          path: derived/svesht-build/win/dist/Svesht
+      - name: Inno Setup
+        run: |
+          if [ ! -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then choco install innosetup --no-progress -y; fi
+          ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files (x86)/Inno Setup 6/Languages/Bulgarian.isl"
+      - name: SimplySign Desktop (Certum's program, pinned version, hash and signer checked)
+        shell: pwsh
+        run: ./svesht/packaging/simplysign.ps1 -SelfTest -Install
+      - name: Log in to SimplySign   # the only step that sees the Certum secrets
+        shell: pwsh
+        env:
+          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+          CERTUM_TOTP: ${{ secrets.CERTUM_TOTP }}
+          CERTUM_CERT_SHA1: ${{ vars.CERTUM_CERT_SHA1 }}
+        run: ./svesht/packaging/simplysign.ps1 -Login
+      - name: Sign and pack   # no secrets here: SIGNTOOL and the certificate's thumbprint come from the login step
+        run: DIST="$(cygpath -w "$PWD/derived/svesht-build/win/dist/Svesht")" OUT="$(cygpath -w "$PWD/derived/svesht-build/win")" ISCC='C:\Program Files (x86)\Inno Setup 6\ISCC.exe' bash svesht/packaging/package_windows.sh
+      - name: Log out of SimplySign
+        if: always()
+        shell: pwsh
+        run: ./svesht/packaging/simplysign.ps1 -Logout
+      - name: Check the signatures
+        shell: pwsh
+        run: |
+          $files = @((Get-ChildItem derived/svesht-build/win/Svesht-*-Setup.exe)[0].FullName, 'derived/svesht-build/win/dist/Svesht/Svesht.exe')
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature -LiteralPath $f
+            if ($s.Status -ne 'Valid') { throw "$f is not validly signed: $($s.Status) $($s.StatusMessage)" }
+            if ($s.SignerCertificate.Thumbprint -ne $env:SVESHT_SIGN_THUMBPRINT) { throw "$f is signed by another certificate: $($s.SignerCertificate.Thumbprint)" }
+            if (-not $s.TimeStamperCertificate) { throw "$f has no time stamp: its signature would end with the certificate" }
+            Write-Output "signed and time-stamped: $(Split-Path -Leaf $f) by $($s.SignerCertificate.Subject)"
+          }
+      - name: First start
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem derived/svesht-build/win/Svesht-*-Setup.exe)[0].FullName
+          ./svesht/packaging/smoke_windows.ps1 -Setup $setup
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp derived/svesht-build/win/Svesht-*-Setup.exe derived/svesht-build/win/Svesht-*-Setup.exe.sha256 derived/svesht-build/win/signing.txt out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: svesht-windows-signed
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+      # A picture of the desktop taken before anything was typed, and SimplySign's install log: for a login that failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: failure()
+        with:
+          name: svesht-simplysign-notes
+          path: ${{ runner.temp }}/simplysign-notes/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # No secrets and no environment: installs SimplySign Desktop and looks at its login window, so that a change on Certum's
+  # side shows before a release needs the signature. Started by hand only.
+  simplysign-check:
+    name: SimplySign Desktop check (no secrets)
+    if: inputs.check_simplysign
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./svesht/packaging/simplysign.ps1 -SelfTest -Install -Probe -Logout
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: svesht-simplysign-notes
+          path: ${{ runner.temp }}/simplysign-notes/
+          retention-days: 3
+          if-no-files-found: ignore
