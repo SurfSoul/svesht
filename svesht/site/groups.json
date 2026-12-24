@@ -1,0 +1,22 @@
+[
+  {"id": "bedstviya", "title": "Бедствия и аварии",
+   "line": "Земетресение, наводнение, пожар, авария: какво да правите преди, по време и след това.",
+   "guides": ["own-earthquake", "own-flood", "own-wildfire", "own-home-fire", "own-storm", "own-landslide", "own-radiation",
+              "own-chemical-accident", "own-gas-leak", "own-apartment-block", "own-evacuation", "own-emergency-kit"]},
+  {"id": "zdrave", "title": "Здраве и първа помощ",
+   "line": "Първа помощ, травми и болести, докато стигнете до лекар.",
+   "guides": ["own-first-aid", "own-injuries", "own-bites", "own-diarrhoea", "own-drowning", "own-child-fever", "own-teeth",
+              "own-chronic-care", "own-stress"]},
+  {"id": "tok", "title": "Ток, топлина и връзка",
+   "line": "Без ток, в студ и в жега, и как новините да стигат до вас.",
+   "guides": ["own-power-cut", "own-winter-cold", "own-heat", "own-solar-power", "own-phone-news"]},
+  {"id": "voda", "title": "Вода, храна и хигиена",
+   "line": "Чиста вода, безопасна храна и хигиена, когато чешмата спре.",
+   "guides": ["own-drinking-water", "own-food-no-fridge", "own-toilet-hygiene", "own-home-plumbing"]},
+  {"id": "gradina", "title": "Градина",
+   "line": "Как да отгледате зеленчуци в малка градина.",
+   "guides": ["own-potatoes", "own-onions", "own-tomatoes", "own-cucumbers", "own-green-beans"]},
+  {"id": "planina", "title": "Планина и ориентиране",
+   "line": "Безопасност в планината и път с карта и компас.",
+   "guides": ["own-mountain", "own-map-compass"]}
+]

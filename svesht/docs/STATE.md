@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Where things stand
 
@@ -67,6 +67,8 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 5. App installers (2026-12-21, D25): `svesht/packaging/` builds `Svesht-<version>-mac-arm64.dmg` and `Svesht-<version>-Setup.exe` with the guides inside; `.github/workflows/svesht-installers.yml` runs both on GitHub's machines and starts each built app once on a clean account (guides copied and opened, no error; Windows also installs and uninstalls). Both passed on 2026-12-21 (26 MB and 44 MB). Unsigned: macOS and Windows warn on opening. Not yet seen by a person in the packaged window on either system. Not done: signing (owner's decision and accounts), an Intel Mac build, the Mac's Edit, View and Window menus in Bulgarian, the map from inside the app (Wikipedia is, D29), a Linux package, a download link on the website.
 
 - Going public (2026-12-23, D31): the repository was checked for secrets, private details and licence problems, and the root `README.md`, `LICENSE` and the contact lines were made Свещ's. The history was then moved to a new repository so that a private email address is in no commit (D31); pull request numbers up to 34 in these notes refer to the old, archived one. The owner made the repository public on 2026-12-23 (https://github.com/SurfSoul/svesht). `source_url` in `svesht/site/site.json` is set, so the site's footer links „Изходен код“ from its next build and upload.
+
+- Website reorganised (2026-12-24; agreed by the owner, not yet uploaded): after the owner said lastbook.org shows more and is better organised. The home page has six topic tiles in place of the list of titles (`svesht/site/groups.json`), a picture of the search answering in quotes, the app shown as „Очаквайте“ with pictures of Wikipedia, the map and voice, „Въпроси“, and „Какво е ново“ (`svesht/site/news.txt`); the library page shelves the guides under the same six topics, and a download-only card goes to the package. The menu is Библиотека, Приложение, Как работи, Въпроси, Включете се. The package grows from 1,7 MB to 2,0 MB with the four pictures. The owner said yes to the layout and topic names, to showing the app as „Очаквайте“ and to the new sentences (2026-12-24), and wants no Linux for now. The app pictures are in the dark look, taken in the browser version with the small Wikipedia file. Set `date` in `site.json` on the day of the upload. Not done: a „Приложение“ page with download buttons (waits for signed installers and a confirmed map download).
 
 ## Open questions
 
