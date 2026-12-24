@@ -193,8 +193,8 @@ def date_bg(day):
 
 
 def addon_size(n):
-    """An add-on's size as the app's „Добавки“ page writes it: decimal units, a decimal comma."""
-    return (f"{n / 1e9:.1f} GB".replace(".", ",") if n >= 995e6 else f"{max(1, round(n / 1e6))} MB")
+    """An add-on's size as the app's „Добавки“ page writes it (`gb` in web/svesht-extras.js), so site and app agree."""
+    return (f"{n / 1e9:.1f} GB" if n >= 995e6 else f"{n / 1e9:.2f} GB" if n >= 1e8 else f"{max(1, round(n / 1e6))} MB").replace(".", ",")
 
 
 def source_links(group):
