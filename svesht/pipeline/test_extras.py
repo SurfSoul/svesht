@@ -396,6 +396,108 @@ class Downloads(Base):
         extras.start(['map'])
         self.assertEqual(self.wait()['error']['code'], 'bad_file')
 
+    # ---- videos (videos.py, pack_videos.py)
+    MP4 = b'\x00\x00\x00\x18ftypmp42' + b'v' * 5000
+    JPG = b'\xff\xd8\xff\xe0' + b'j' * 300
+
+    def films(self, status='approved', still=True):
+        """A register of two films, their files, and a source register that says `status` for both."""
+        src = self.data.parent / 'films'
+        src.mkdir()
+        reg = [{'id': i, 'title': t, 'publisher': 'Автор', 'source_url': 'https://example.bg/' + i, 'license': 'CC BY',
+                'license_url': 'https://example.bg/' + i, 'category': 'first-aid', 'duration': 60} for i, t in (('film-a', 'Първи'), ('film-b', 'Втори'))]
+        (src / 'videos.json').write_text(json.dumps(reg), encoding='utf-8')
+        (src / 'sources.csv').write_text('id,status\n' + ''.join(f'{r["id"]},{status}\n' for r in reg), encoding='utf-8')
+        for r in reg:
+            (src / (r['id'] + '.mp4')).write_bytes(self.MP4 + r['id'].encode())
+        if still:
+            (src / 'film-a.jpg').write_bytes(self.JPG)
+        return src
+
+    def packed_films(self, src):
+        import pack_videos
+        out = self.data.parent / 'packed-films'
+        with mock.patch.object(pack_videos, 'BASE', self.base + '/f/'):
+            entry = pack_videos.pack(src, out, register=src / 'videos.json', sources=src / 'sources.csv', date='2026-12-24', say=lambda *a: None)
+        for f in entry['files']:
+            name = f['url'].rsplit('/', 1)[-1]
+            Files.files['/f/' + name] = (out / name).read_bytes()
+        return entry
+
+    def guides(self):
+        cat = [{'id': 'g1', 'path': 'documents/svesht/a/01.html', 'title': 'Наръчник', 'kind': 'html', 'category': 'first-aid', 'collection': 'Свещ'}]
+        (self.data / 'library-data' / 'catalog.json').write_text(json.dumps(cat), encoding='utf-8')
+        return cat
+
+    def test_films_arrive_and_join_the_catalogue_with_their_licence(self):
+        import videos
+        cat = self.guides()
+        self.list_map(self.packed_films(self.films()))
+        self.assertFalse(extras.installed('videos'))
+        extras.start(['videos'])
+        job = self.wait()
+        self.assertEqual(job['state'], 'done', job)
+        lib = self.data / 'library-data'
+        self.assertEqual((lib / 'videos/svesht/film-a.mp4').read_bytes(), self.MP4 + b'film-a')
+        now = json.loads((lib / 'catalog.json').read_text(encoding='utf-8'))
+        self.assertIn(cat[0], now)                                       # the guides' records are as they were
+        vids = [r for r in now if r['kind'] == 'video']
+        self.assertEqual(sorted(r['title'] for r in vids), ['Втори', 'Първи'])
+        for r in vids:
+            self.assertTrue(r['license'] and r['license_url'] and r['source_url'] and r['publisher'] and r['id'] and r['bytes'])
+            self.assertIn('Лиценз: CC BY', r['notes'])
+            self.assertIn(r['source_url'], r['notes'])
+        self.assertEqual([r['thumbnail_path'] for r in now if r['kind'] == 'metadata'], ['metadata/videos/svesht/film-a.jpg'])
+        self.assertTrue(extras.installed('videos'))
+        self.assertFalse((self.data / extras.WORK).exists())
+        self.assertEqual(videos.merge(lib), 2)                           # again (a refreshed seed): still two, none twice
+        self.assertEqual(len(json.loads((lib / 'catalog.json').read_text(encoding='utf-8'))), len(now))
+
+    def test_a_film_that_is_not_approved_is_never_packed(self):
+        for status in ('candidate', 'asked', ''):
+            src = self.films(status)
+            with self.assertRaises(SystemExit):
+                self.packed_films(src)
+            shutil.rmtree(src)
+
+    def bad_films(self, members):
+        import io
+        import zipfile
+        self.guides()
+        before = (self.data / 'library-data' / 'catalog.json').read_bytes()
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            for name, body in members:
+                z.writestr(name, body if isinstance(body, bytes) else json.dumps(body))
+        name = 'svesht-videos-bg-2026-12-24.zip.01'
+        Files.files['/f/' + name] = buf.getvalue()
+        self.list_map({'id': 'videos', 'installed_size': 10 ** 6, 'files': [{'url': f'{self.base}/f/{name}', 'size': len(buf.getvalue()), 'sha256': sha(buf.getvalue())}]})
+        extras.start(['videos'])
+        job = self.wait()
+        self.assertEqual((job['state'], job['error']['code']), ('failed', 'bad_file'), job)
+        self.assertEqual((self.data / 'library-data' / 'catalog.json').read_bytes(), before)
+        self.assertEqual([p.name for p in self.data.rglob('*') if p.is_file()], ['catalog.json'])
+
+    def test_a_video_zip_is_refused_whole(self):
+        film = 'videos/svesht/a.mp4'
+        rec = {'path': film, 'kind': 'video', 'title': 'А', 'publisher': 'П', 'source_url': 'https://example.bg/a', 'license': 'CC BY', 'license_url': 'https://example.bg/a'}
+        m = 'manifests/svesht-videos.json'
+        for members in (
+                [(film, self.MP4), (m, [{k: v for k, v in rec.items() if k != 'license'}])],          # no licence
+                [(film, self.MP4), (m, [{**rec, 'source_url': 'http://example.bg/a'}])],
+                [(film, self.MP4), (m, [rec]), ('videos/svesht/b.mp4', self.MP4)],                     # a film no record names
+                [(film, self.MP4), (m, [rec]), ('catalog.json', b'[]')],                               # anything else
+                [(film, self.MP4), (m, [rec]), ('videos/svesht/../../evil.py', b'x')],
+                [(film, self.MP4), (m, [rec]), ('documents/svesht/a/01.html', b'<p>')],
+                [(film, b'MZ' + b'x' * 500), (m, [{**rec}])],                                          # not a film
+                [(film, self.MP4), (m, [{**rec, 'id': 'g1'}])],                                        # a record may not choose its own id
+                [(film, self.MP4)],                                                                    # no record list
+                [(film, self.MP4), (m, [{**rec, 'kind': 'html'}])]):
+            with self.subTest(str([n for n, _ in members])):
+                extras._job.clear()
+                extras._job['state'] = 'idle'
+                self.bad_films(members)
+
 
 class MapLists(unittest.TestCase):
     def piece(self, n, stem='svesht-map-bg-2026-12-16'):

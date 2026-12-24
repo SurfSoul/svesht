@@ -78,6 +78,23 @@ class SeedTest(unittest.TestCase):
         self.assertEqual([p.name for p in lib.iterdir() if p.name.startswith('seed.')], [])
         self.assertFalse(seed.on_start(app2, self.target, self.target))     # the same seed: nothing to do
 
+    def test_a_newer_app_keeps_downloaded_videos_listed(self):
+        app1 = make_seed(self.root / 'app3', 'one-list', 'x')
+        (app1 / 'svesht-seed' / seed.LIBRARY / 'catalog.json').write_text('[]', encoding='utf-8')
+        seed.first_start(app1, self.target)
+        lib = self.target / seed.LIBRARY
+        (lib / 'videos' / 'svesht').mkdir(parents=True)
+        (lib / 'videos' / 'svesht' / 'film.mp4').write_bytes(b'\x00\x00\x00\x18ftypmp42')
+        rec = {'path': 'videos/svesht/film.mp4', 'kind': 'video', 'title': 'Филм', 'publisher': 'Автор', 'source_url': 'https://example.bg/f',
+               'license': 'CC BY', 'license_url': 'https://example.bg/f'}
+        (lib / 'manifests' / seed.VIDEOS).write_text(json.dumps([rec]), encoding='utf-8')
+        app2 = make_seed(self.root / 'app4', 'two-list', 'y')
+        (app2 / 'svesht-seed' / seed.LIBRARY / 'catalog.json').write_text(json.dumps([{'id': 'g', 'path': 'documents/svesht/own-water.html', 'title': 'Вода', 'kind': 'html'}]), encoding='utf-8')
+        self.assertTrue(seed.on_start(app2, self.target, self.target))
+        now = json.loads((lib / 'catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual(sorted(r['kind'] for r in now), ['html', 'video'])
+        self.assertEqual([r['license'] for r in now if r['kind'] == 'video'], ['CC BY'])
+
     def test_a_folder_the_person_named_is_left_alone(self):
         other = self.root / 'elsewhere' / 'SveshtData'
         seed.install(self.app / 'svesht-seed', other)

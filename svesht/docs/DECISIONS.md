@@ -311,3 +311,15 @@ Permission letters for the institutions' videos and pictures went out, and the o
 - Pictures are inline SVG in the guide's page: nothing is loaded, and what search and Chat read from a page is unchanged (tested).
 - The drawings are CC BY 4.0, like the guide texts (D16). Asked on a decision card on 2026-12-24 whether others may reuse them, the owner chose "Yes, with credit to Свещ". The pages' licence line, the site's „Източници“ page and the package's readme say so.
 
+### D34 (2026-12-24): Videos come as an optional download; only films with an open licence, and only once the owner has watched them
+
+The owner asked to start including videos; the institutions asked for permission on 22 December have not answered. The project's coordinator session picked the first set to keep the work moving (the owner had not chosen between the options offered): three short first-aid films by CodeHealth, made with Теодора Георгиева of фондация „Първите три минути“ (July 2022). Each film's own YouTube page states "Creative Commons Attribution license (reuse allowed)"; the pages were read on 2026-12-24.
+
+- Films are a new add-on, „Видеоклипове“, on the „Добавки“ page (kind `videos` in `extras.py`): one zip from `downloads.svesht.bg`, fetched, checked and opened the same way as the map. No new host.
+- `svesht/pipeline/videos.py` says what a pack may hold (films, stills, one record list) and refuses a pack in which any film lacks its publisher, licence, licence page or original address. The records join `catalog.json`; the guides' records are not touched, and a newer app that replaces the guides lists the films again (`seed.py`).
+- Each film is copied whole and unedited. Its page in the app shows the author, the licence and the address of the original.
+- `svesht/content/videos/videos.json` is the register of films; `pack_videos.py` packs a film only when its row in `sources.csv` says `approved`.
+- The rows were `candidate` until the owner watched the three films; he approved them on 2026-12-24 ("Yes, they are good") and the rows are now `approved`. Nobody else has checked them, and they have no captions. Until a pack is uploaded and `extras-v1.json` names the add-on, the app shows nothing new.
+- Films of institutions that have not given written permission stay out. Left out as well: the 15-second cuts of the same films (duplicates), two long lectures by Dechko Bg (2013 and 2014, need a medical read), and a БНР interview whose footage is credited to БГНЕС.
+- Not searchable: the films have no transcript, so search and Chat do not know what is said in them.
+
