@@ -37,6 +37,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pictures            # noqa: E402  the step-by-step drawings and where each one goes
+
 COLLECTION = "Свещ: преведени наръчници"
 EMERGENCY_911 = re.compile(r"(?<!\d)9-?1-?1(?!\d)")
 # the chosen look (pine green; no white sheet, no beige notice), so a page reads as part of the app and of the site
@@ -44,7 +47,8 @@ STYLE = "body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.6 s
         "h1,h2,h3{color:#FFD75E;line-height:1.25}a{color:#3DDBB4}strong{color:#fff}" \
         "blockquote{border-left:4px solid #FF5A3C;margin:1rem 0;padding:.5rem 1rem;background:#0B3C43;border-radius:0 .6rem .6rem 0}" \
         "table{border-collapse:collapse}td,th{border:1px solid #2F7078;padding:.3rem .6rem}th{background:#0B3C43}" \
-        ".meta{font-size:.9rem;color:#8FC2BE;border-top:1px solid #2F7078;margin-top:2rem;padding-top:1rem}"
+        ".meta{font-size:.9rem;color:#8FC2BE;border-top:1px solid #2F7078;margin-top:2rem;padding-top:1rem}" \
+        "@media print{body{background:#fff;color:#000}h1,h2,h3,strong,a{color:#000}blockquote,th{background:#fff}.meta{color:#222}}"   # a page printed from the app: black on white, as the site's
 
 
 def front_matter(text):
@@ -269,12 +273,14 @@ def check_own(name, body, claims):
 
 def write_guide(library, docs, records, source_id, title, notice, body, footer, collection, notes, row, source_url, license_name):
     """One page per section (what search returns and Chat quotes) and the whole guide on one page (linked, not indexed)."""
-    def page(page_title, md, nav):
-        html_body = markdown_to_html(md)
+    def page(page_title, md, nav, whole_guide=False):
+        html_body, placed = pictures.add(markdown_to_html(md), source_id, inline)   # step-by-step drawings under their own lines
+        if whole_guide:
+            pictures.check_all_placed(source_id, placed)
         if EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", html_body)):   # 112 is the number readers see (CLAUDE.md, D10)
             sys.exit(f"{source_id}: the page '{page_title}' shows 911; translate it as 112")
         return (f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>{html.escape(page_title)}</title>'
-                f"<style>{STYLE}</style></head><body>\n{html_body}\n{nav}\n{footer}\n</body></html>\n")
+                f"<style>{STYLE}{pictures.CSS if placed else ''}</style></head><body>\n{html_body}\n{nav}\n{footer}\n</body></html>\n")
 
     parts = sections(body)
     os.makedirs(os.path.join(docs, source_id), exist_ok=True)
@@ -293,7 +299,7 @@ def write_guide(library, docs, records, source_id, title, notice, body, footer, 
 
     anchored = "\n".join((f'<a id="s{n}"></a>\n' if n > 1 else "") + md for n, (_, md) in enumerate(parts, 1))
     with open(os.path.join(library, whole), "w", encoding="utf-8") as f:
-        f.write(page(title, anchored, ""))
+        f.write(page(title, anchored, "", whole_guide=True))
     for n, ((head, md), name) in enumerate(zip(parts, names), 1):
         rel = f"documents/svesht/{source_id}/{name}"
         text = md if n == 1 else f"{notice}\n\n# {title}\n\n{md}"
