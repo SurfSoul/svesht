@@ -51,7 +51,7 @@ python3 svesht/pipeline/check_catalog.py translations/desktop/en.json translatio
 ## Licences
 
 - **Code:** [MIT](LICENSE). Copyright (c) 2026 Lastbook contributors; Свещ's additions copyright (c) 2026 Deyan Ivanov and Свещ contributors.
-- **Свещ's own guide texts** (`svesht/content/own/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Свещ's own guide texts** (`svesht/content/own/`) and its step-by-step drawings (`svesht/content/pictures/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Third-party software, fonts and data** keep their own licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The fonts Unbounded and Golos Text are under the SIL Open Font License. Bulgarian Wikipedia is CC BY-SA 4.0; the map uses OpenStreetMap data (ODbL, © OpenStreetMap contributors). Neither is stored in this repository.
 - **Sources:** every document has a row in [`svesht/content/sources.csv`](svesht/content/sources.csv); nothing goes into the library without an approved row. The working checklist is [`svesht/docs/LICENSING.md`](svesht/docs/LICENSING.md).
 - The files under `svesht/content/source/` and `svesht/content/translated/` are test fixtures from US government pages (EPA, CDC, USDA FSIS). They are machine-assisted translations used to test the pipeline and are **not** part of the library Свещ ships.
