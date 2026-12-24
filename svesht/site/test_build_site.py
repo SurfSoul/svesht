@@ -100,6 +100,26 @@ class Preview(unittest.TestCase):
             self.assertEqual(build(again).returncode, 0)
             self.assertEqual(self.zip.read_bytes(), next((Path(again) / "online").glob("svesht-*.zip")).read_bytes())
 
+    def test_every_guide_stands_in_one_topic_on_the_library_page(self):
+        """groups.json: the home page names the topics, the library page shelves every guide under exactly one."""
+        online = self.out / "online"
+        home = (online / "index.html").read_text(encoding="utf-8")
+        library = (online / "biblioteka" / "index.html").read_text(encoding="utf-8")
+        shelves = re.findall(r'<section class="shelf" id="([a-z]+)">', library)
+        self.assertTrue(shelves)
+        for shelf in shelves:
+            self.assertIn(f'href="biblioteka/index.html#{shelf}"', home)
+        guides = {p.stem for p in (online / "biblioteka").glob("own-*.html")}
+        for gid in guides:
+            self.assertEqual(library.count(f'href="{gid}.html"'), 1, gid)
+
+    def test_the_app_is_announced_and_not_offered(self):
+        """Until the installers are public the home page shows the app as coming and links no installer."""
+        home = (self.out / "online" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Очаквайте", home)
+        self.assertIn("Приложението още не е пуснато", home)
+        self.assertNotRegex(home, r'href="[^"]*\.(dmg|exe|deb)"')
+
     def test_poster_ships_unchanged(self):
         src = HERE / "src" / "img" / "retro-poster.jpg"
         self.assertEqual((self.out / "online" / "assets" / "img" / "retro-poster.jpg").read_bytes(), src.read_bytes())
@@ -131,6 +151,7 @@ class Release(unittest.TestCase):
             library = (online / "biblioteka" / "index.html").read_text(encoding="utf-8")
             search = (online / "assets" / "search-index.js").read_text(encoding="utf-8")
             self.assertIn("Пълният текст е в Свещ за изтегляне.", library)
+            self.assertRegex(library, r'<li class="held"><a href="\.\./svesht-[0-9.]+\.zip" download>')   # to the package, not the home page
             with zipfile.ZipFile(next(online.glob("svesht-*.zip"))) as z:
                 names = z.namelist()
                 for gid in held:

@@ -156,6 +156,47 @@ def load_guides(public, contact):
     return guides
 
 
+def load_groups(guides):
+    """The library's topics, from groups.json: [(group, its guides in the order listed)]. Every guide shown stands in
+    exactly one group, so a new guide cannot ship without a place on the home page and in the library."""
+    groups = json.loads((HERE / "groups.json").read_text(encoding="utf-8"))
+    by_id = {g["id"]: g for g in guides}
+    placed = [gid for group in groups for gid in group["guides"]]
+    twice = sorted({gid for gid in placed if placed.count(gid) > 1})
+    if twice:
+        sys.exit("groups.json: listed in two groups: " + ", ".join(twice))
+    lost = sorted(set(by_id) - set(placed))
+    if lost:
+        sys.exit("groups.json: in no group: " + ", ".join(lost))
+    # a guide named in a group but not shown (not approved, or not cleared for this release) is simply absent
+    return [(group, [by_id[gid] for gid in group["guides"] if gid in by_id]) for group in groups]
+
+
+def load_news():
+    """news.txt as [(date, text)], newest first as written."""
+    out = []
+    for line in (HERE / "news.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            day, _, text = line.partition("|")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day.strip()) or not text.strip():
+                sys.exit(f"news.txt: write a line as YYYY-MM-DD | text, not {line!r}")
+            out.append((day.strip(), text.strip()))
+    return out
+
+
+MONTHS = ("януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември")
+
+
+def date_bg(day):
+    y, m, d = (int(x) for x in day.split("-"))
+    return f"{d} {MONTHS[m - 1]} {y} г."
+
+
+def addon_size(n):
+    """An add-on's size as the app's „Добавки“ page writes it: decimal units, a decimal comma."""
+    return (f"{n / 1e9:.1f} GB".replace(".", ",") if n >= 995e6 else f"{max(1, round(n / 1e6))} MB")
+
+
 def source_links(group):
     return "; ".join((f'<a href="{esc(u)}" rel="noopener">{esc(t)}</a>' if u else esc(t)) + (f" ({esc(p)})" if p else "")
                      for t, u, p in group)
@@ -235,8 +276,9 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
 
     def page(rel, title, body, current="", lang="bg", description=""):
         root = "../" * rel.count("/")
-        nav = [("biblioteka/index.html", "Библиотека", "lib"), ("index.html#kak", "Как работи", ""),
-               ("index.html#vklyuchete", "Включете се", ""), ("izvori.html", "Източници", "src"), ("en.html", "EN", "en")]
+        # Източници and English are in the footer of every page; the menu is what a first visitor looks for
+        nav = [("biblioteka/index.html", "Библиотека", "lib"), ("index.html#prilozhenie", "Приложение", ""),
+               ("index.html#kak", "Как работи", ""), ("index.html#vaprosi", "Въпроси", ""), ("index.html#vklyuchete", "Включете се", "")]
         links = "".join(f'<a class="pill" href="{root}{href}"' + (' aria-current="page"' if key and key == current else "")
                         + (' lang="en" aria-label="English"' if key == "en" else "") + f">{label}</a>" for href, label, key in nav)
         code = (f'<a href="{esc(cfg["source_url"])}" rel="noopener">Изходен код</a>' if cfg.get("source_url") else "")
@@ -245,32 +287,51 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
             root=root, logo=star(45), nav=links, body=body, code=code,
             preview='<p class="preview">Предварителна версия за преглед. Не е за разпространение.</p>' if preview else ""))
 
-    titles = "".join(f"<li>{esc(g['title'])}</li>" for g in guides)
+    groups = load_groups(guides)
+    dated = f" · {date_bg(cfg['date'])}" if cfg.get("date") else ""
+    # the website has no page for a download-only guide (D22): its card points at the download instead
+    held = [] if offline else [g for g in guides if g["download_only"]]
+    shown = [g for g in guides if g not in held]
+    tints = list(COLOURS)
+    tiles = "".join(
+        f'<a class="card tile" href="biblioteka/index.html#{group["id"]}">{star(44, COLOURS[tints[n % 4]])}'
+        f'<h3 class="c-{tints[n % 4]}">{esc(group["title"])}</h3><span class="tag">{count_bg(len(inside), "наръчник", "наръчника")}</span>'
+        f'<p>{esc(group["line"])}</p></a>' for n, (group, inside) in enumerate(groups) if inside)
+    extras = {i["id"]: i for i in json.loads((ROOT / "svesht" / "pipeline" / "extras-v1.json").read_text(encoding="utf-8"))["items"]}
+    weigh = lambda key: addon_size(extras[key].get("size") or sum(f["size"] for f in extras[key].get("files", [])))
+    news = "".join(f'<li><time datetime="{day}">{date_bg(day)}</time><span>{esc(text)}</span></li>' for day, text in load_news()[:5])
     if offline:
         cta = (f'<a class="btn" href="biblioteka/index.html"><b>Отворете библиотеката</b><small>{count_bg(len(guides), "наръчник", "наръчника")} · търсене · без интернет</small></a>')
-        fine = f"Версия {esc(version)} · това е офлайн копието · копирайте цялата папка на флашка и за близките"
+        fine = f"Версия {esc(version)}{dated} · това е офлайн копието · копирайте цялата папка на флашка и за близките"
     else:
         cta = (f'<a class="btn" href="{esc(zip_name)}" download><b>Изтеглете Свещ</b><small>.zip · {size_bg(zip_size)} · Windows, macOS, Linux</small></a>'
                '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>')
-        fine = (f'Версия {esc(version)} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
+        fine = (f'Версия {esc(version)}{dated} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
                 '<a href="proverka.html">проверка на файла</a>')
     mail = (f'<p><a href="mailto:{esc(contact)}">{esc(contact)}</a></p>' if contact else "")   # no address yet: no line
     page("index.html", "Свещ: офлайн библиотека на български", tpl("index.html").substitute(
-        cta=cta, fine=fine, titles=titles, count=count_bg(len(guides), "наръчник", "наръчника"), mail=mail,
+        cta=cta, fine=fine, tiles=tiles, count=count_bg(len(guides), "наръчник", "наръчника"), mail=mail, news=news,
+        size_wikipedia=weigh("wikipedia"), size_map=weigh("map"), size_voice=weigh("voice"),
+        held_question=('<details><summary>Защо някои наръчници са само в изтеглянето?</summary><p>Новите наръчници излизат първо в Свещ '
+                       'за изтегляне. Така библиотеката е у вас и когато няма връзка. В библиотеката те са отбелязани с „само в '
+                       'изтеглянето“.</p></details>' if held else ""),
+        get=("Изтегленият файл е " + size_bg(zip_size) + "." if zip_size else "Това копие е няколко мегабайта."),
         size=size_bg(zip_size) if zip_size else "няколко мегабайта",
-        star_coral=star(60, COLOURS["coral"]), star_yellow=star(60, COLOURS["yellow"]),
-        star_mint=star(60, COLOURS["mint"]), star_lilac=star(60, COLOURS["lilac"])),
+        ),
         description="Практически наръчници на български за дните без ток, вода или интернет. Работи без интернет, без акаунт и без пари.")
 
-    # the website has no page for a download-only guide (D22): a card with no link that points at the download instead
-    held = [] if offline else [g for g in guides if g["download_only"]]
-    shown = [g for g in guides if g not in held]
-    cards = "".join(f'<li><a href="{g["id"]}.html"><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
-                    f'<span>{count_bg(g["sections"], "раздел", "раздела")} · '
-                    + ("проверен от специалист" if g["reviewed"] else "не е проверен от специалист") + "</span></a></li>" for g in shown)
-    cards += "".join(f'<li class="held"><a href="../index.html"><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
-                     "<span>Пълният текст е в Свещ за изтегляне.</span></a></li>" for g in held)
-    page("biblioteka/index.html", "Библиотека · Свещ", tpl("library.html").substitute(cards=cards), current="lib")
+    def card(g):
+        if g in held:   # straight to the package: the home page was a dead end for someone who wanted this guide
+            return (f'<li class="held"><a href="../{esc(zip_name)}" download><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
+                    f'<span class="tag">само в изтеглянето</span><span>Пълният текст е в Свещ за изтегляне. Изтеглете .zip, {size_bg(zip_size)}.</span></a></li>')
+        return (f'<li><a href="{g["id"]}.html"><b>{esc(g["title"])}</b><span>{esc(g["intro"])}</span>'
+                f'<span>{count_bg(g["sections"], "раздел", "раздела")} · '
+                + ("проверен от специалист" if g["reviewed"] else "не е проверен от специалист") + "</span></a></li>")
+    jump = "".join(f'<a class="pill" href="#{group["id"]}">{esc(group["title"])}</a>' for group, inside in groups if inside)
+    shelves = "".join(
+        f'<section class="shelf" id="{group["id"]}"><h2 class="h2">{esc(group["title"])}</h2><p class="fine">{esc(group["line"])}</p>'
+        f'<ul class="guides">{"".join(card(g) for g in inside)}</ul></section>' for group, inside in groups if inside)
+    page("biblioteka/index.html", "Библиотека · Свещ", tpl("library.html").substitute(jump=jump, shelves=shelves), current="lib")
     for g in shown:
         toc = "".join(f'<li><a href="#{a}">{esc(h)}</a></li>' for a, h in g["toc"])
         page(f"biblioteka/{g['id']}.html", f"{g['title']} · Свещ",
