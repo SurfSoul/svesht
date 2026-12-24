@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Add-ons a person chooses to download: the map of Bulgaria, the Bulgarian Wikipedia and the speech model for spoken questions (D29).
+"""Add-ons a person chooses to download: the map of Bulgaria, the Bulgarian Wikipedia, the speech model for spoken questions (D29)
+and short videos with an open licence (D33).
 
 The page (web/svesht-extras.js) shows what the app already holds and what can be added, with sizes. The person ticks what
 they want and presses „Изтегляне“; the files come straight into the data folder, and from then on they work with no internet.
@@ -23,7 +24,8 @@ Rules kept here:
   - Nothing about the person or the computer is sent: a request is the file's address and a Range.
 
 The map comes as a zip cut into pieces (svesht/pipeline/pack_map.py): the pieces are read as one file, only the map's own
-file names are taken out of it, and the files are swapped in together once all of them are whole.
+file names are taken out of it, and the files are swapped in together once all of them are whole. The videos come the same way
+(svesht/pipeline/pack_videos.py); what their zip may hold, and how they join the catalogue, is in svesht/pipeline/videos.py.
 
 A paused or broken download leaves <data>/svesht-downloads/<kind>/<file>.part; pressing the button again carries on from there.
 
@@ -41,20 +43,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hear  # noqa: E402
+import videos  # noqa: E402
 
 BUNDLED = Path(__file__).with_name('extras-v1.json')
 REMOTE = 'https://svesht.bg/extras-v1.json'
 SPARE = 1024 ** 3              # disk space left free after everything chosen has arrived
 WORK = 'svesht-downloads'      # in the data folder: files on their way
 SEEN = 'svesht-extras.json'    # in the data folder: {"seen": true} once the first-start screen was answered
-ORDER = ('map', 'wikipedia', 'voice')   # as the page lists them. A list may also name one as coming: its size, and no file
+ORDER = ('map', 'wikipedia', 'voice', 'videos')   # as the page lists them. A list may also name one as coming: its size, and no file
 MAP_FILES = ('derived/geo/national.sqlite', 'derived/geo/places.sqlite', 'derived/geo/map.sqlite', 'derived/geo/national-status.json',
              'derived/geo/socal-cells.json', 'map-set.json')   # what build_map_bg.py makes, and all a map zip may hold
 
 # What may be fetched, and nothing else. host: the one server a file of this kind may be asked from (the downloader follows a
 # redirect only to another host on its own list). name: the file's name, which is also the last part of its address.
 # to: its folder under the data folder. magic: how such a file begins. least: fewer bytes than this is not that file.
-# most: how many files (pieces) a list may name for it. unpack: the pieces are one zip, opened by _unpack_map().
+# most: how many files (pieces) a list may name for it. unpack: the pieces are one zip, opened by _unpack_map() or _unpack_videos().
 KINDS = {
     'map': {'host': 'downloads.svesht.bg',               # Свещ's own storage (Cloudflare R2), D30
             'name': re.compile(r'^svesht-map-bg-20\d\d-\d\d-\d\d\.zip\.(0[1-9])$'),
@@ -62,6 +65,9 @@ KINDS = {
     'wikipedia': {'host': 'mirror.download.kiwix.org',   # Kiwix's own server; download.kiwix.org hands out mirrors on any host
                   'name': re.compile(r'^wikipedia_bg_(all|top)_(maxi|nopic|mini)_(20\d\d)-(0[1-9]|1[0-2])\.zim$'),
                   'to': ('library-data', 'collections'), 'magic': (b'ZIM\x04',), 'least': 50 * 2 ** 20},
+    'videos': {'host': 'downloads.svesht.bg',            # the same storage as the map; only films whose licence allows copying (D33)
+               'name': re.compile(r'^svesht-videos-bg-20\d\d-\d\d-\d\d\.zip\.(0[1-9])$'),
+               'to': (WORK, 'videos'), 'magic': None, 'least': 1, 'most': 9, 'unpack': True},
     'voice': {'host': 'huggingface.co',                  # the whisper.cpp project's model page
               'name': re.compile(r'^ggml-large-v3-turbo(-q[58]_0)?\.bin$'),
               'to': ('models',), 'magic': hear.MAGIC, 'least': hear.MIN_SIZE},
@@ -165,6 +171,8 @@ def installed(kind):
             return any(p.is_file() for p in (data / 'library-data' / 'collections').glob('wikipedia_bg_*.zim'))
         if kind == 'voice':
             return hear.model() is not None
+        if kind == 'videos':
+            return videos.installed(data / 'library-data')
         if kind == 'map':
             return (data / 'derived' / 'geo' / 'national.sqlite').is_file() and (data / 'map-set.json').is_file()
     except OSError:
@@ -281,11 +289,12 @@ class _Pieces:
         self.f = self.open_i = None
 
 
-def _unpack_map(it, folder, control, progress):
-    """Open the map's zip (its pieces, in order) and swap its files in. Only MAP_FILES' names are taken, each once, and never
-    more bytes than the list said: a zip that holds anything else, or more, is refused whole and nothing changes."""
-    d, data = _download(), _data()
-    bad = d.Failed('bad_file', 'not a map of this app')
+def _open_zip(it, folder, control, progress, fits, what):
+    """Open a kind's zip (its pieces, in order) into <folder>/new and return that folder. fits(names) says whether these are the
+    names such a zip may hold; each is taken once, and never more bytes than the list said: a zip that holds anything else, or
+    more, is refused whole, its pieces are deleted and nothing changes."""
+    d = _download()
+    bad = d.Failed('bad_file', what)
     new = folder / 'new'
     shutil.rmtree(new, ignore_errors=True)
     src = _Pieces([str(folder / f['name']) for f in it['files']])
@@ -294,7 +303,7 @@ def _unpack_map(it, folder, control, progress):
             with zipfile.ZipFile(src) as z:
                 infos = z.infolist()
                 names = [i.filename for i in infos]
-                if (len(set(names)) != len(names) or not set(names) <= set(MAP_FILES) or not {MAP_FILES[0], MAP_FILES[-1]} <= set(names)
+                if (len(set(names)) != len(names) or not fits(names)
                         or any(i.flag_bits & 1 or i.is_dir() for i in infos) or sum(i.file_size for i in infos) > it['installed_size']):
                     raise bad
                 total, done = sum(i.file_size for i in infos), 0
@@ -320,11 +329,19 @@ def _unpack_map(it, folder, control, progress):
             raise bad from None
     except d.Failed as e:
         src.close()
-        if e.code == 'bad_file':    # the pieces are not a map: gone, so the next try fetches them again
+        if e.code == 'bad_file':    # the pieces are not what they should be: gone, so the next try fetches them again
             shutil.rmtree(folder, ignore_errors=True)
         raise
     finally:
         src.close()
+    return new
+
+
+def _unpack_map(it, folder, control, progress):
+    """Open the map's zip and swap its files in. Only MAP_FILES' names are taken."""
+    data = _data()
+    new = _open_zip(it, folder, control, progress, lambda names: set(names) <= set(MAP_FILES) and {MAP_FILES[0], MAP_FILES[-1]} <= set(names),
+                    'not a map of this app')
     (data / 'derived' / 'geo').mkdir(parents=True, exist_ok=True)
     order = sorted((n for n in MAP_FILES if (new.joinpath(*n.split('/'))).is_file()), key=lambda n: n == 'map-set.json')
     for n in order:                 # map-set.json last: it is what says a whole map is here
@@ -335,6 +352,36 @@ def _unpack_map(it, folder, control, progress):
         f = getattr(sys.modules.get(name), 'map_contents', None)
         if hasattr(f, 'cache_clear'):
             f.cache_clear()
+
+
+def _unpack_videos(it, folder, control, progress):
+    """Open the videos' zip and put the films into the library. Only the names videos.py allows are taken; the record list is
+    checked (every film with its author, licence and original address; every file named by a record; each file what its name
+    says) before anything is moved. The record list goes in last and the catalogue is merged after it, so films cut short by a
+    full disk are never listed."""
+    d, lib = _download(), _data() / 'library-data'
+    bad = d.Failed('bad_file', 'not videos of this app')
+    new = _open_zip(it, folder, control, progress, lambda names: videos.MANIFEST in names and all(videos.allowed(n) for n in names), bad.message)
+    try:
+        media = [p.relative_to(new).as_posix() for p in new.rglob('*') if p.is_file() and p.relative_to(new).as_posix() != videos.MANIFEST]
+        videos.records(json.loads((new / videos.MANIFEST).read_text(encoding='utf-8')), media)
+        if not all(videos.looks_right(new.joinpath(*n.split('/'))) for n in media):
+            raise ValueError('not a film or a picture')
+        if not (lib / 'catalog.json').is_file():
+            raise ValueError('no library to add them to')
+    except (ValueError, OSError):
+        shutil.rmtree(folder, ignore_errors=True)
+        raise bad from None
+    for sub in ('videos/svesht', 'metadata/videos/svesht'):   # an older pack's films that this one no longer holds
+        for old in (lib.joinpath(*sub.split('/')).iterdir() if lib.joinpath(*sub.split('/')).is_dir() else ()):
+            if old.is_file() and (sub + '/' + old.name) not in media and videos.allowed(sub + '/' + old.name):
+                old.unlink()
+    for n in media + [videos.MANIFEST]:
+        out = lib.joinpath(*n.split('/'))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(new.joinpath(*n.split('/')), out)
+    videos.merge(lib, re.search(r'20\d\d-\d\d-\d\d', it['files'][0]['name']).group(0))
+    shutil.rmtree(folder, ignore_errors=True)
 
 
 def _run(ids, control):
@@ -368,7 +415,7 @@ def _run(ids, control):
                 _set(done=before)
             if KINDS[it['id']].get('unpack'):
                 _set(item=it['id'], phase='installing')
-                _unpack_map(it, work / it['id'], control, lambda done, size: None)
+                (_unpack_videos if it['id'] == 'videos' else _unpack_map)(it, work / it['id'], control, lambda done, size: None)
             try:
                 (work / it['id']).rmdir()
             except OSError:

@@ -19,6 +19,7 @@ import tempfile
 from pathlib import Path
 
 LIBRARY = 'library-data'
+VIDEOS = 'svesht-videos.json'   # in manifests/: the record list of a downloaded video pack (svesht/pipeline/videos.py)
 STAMP = 'svesht-seed.json'      # in library-data/: which seed these guides came from
 # What engine/library.py's build and make_library.py write, and so what a newer seed replaces. collections/ (Wikipedia) is not here.
 OWNED = ('catalog.json', 'summary.json', 'search.sqlite', 'index.html', 'reader.css', 'text', 'documents/svesht', 'manifests/svesht.json', STAMP)
@@ -66,7 +67,7 @@ def install(seed, target):
 
 def refresh(seed, target):
     """A newer app: replace the guides an older seed put in `target`. Returns True when it did. Does nothing when the folder was
-    not made from a seed (no stamp), has this seed already, or holds other record lists in manifests/ (then the index covers more
+    not made from a seed (no stamp), has this seed already, or holds other record lists in manifests/ than the guides' and a video pack's (then the index covers more
     than the guides, and replacing it would lose that)."""
     seed, target = Path(seed), Path(target)
     new, old = stamp(seed), stamp(target)
@@ -74,7 +75,7 @@ def refresh(seed, target):
         return False
     lib = target / LIBRARY
     try:
-        if any(p.name != 'svesht.json' for p in (lib / 'manifests').iterdir()):
+        if any(p.name not in ('svesht.json', VIDEOS) for p in (lib / 'manifests').iterdir()):
             return False
         work = Path(tempfile.mkdtemp(prefix='seed.', suffix='.new', dir=lib))
     except OSError as e:
@@ -97,12 +98,28 @@ def refresh(seed, target):
             if (work / name).exists():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(work / name, dst)
+        _keep_videos(lib)
         return True
     except OSError as e:
         print('svesht seed: could not refresh the guides:', e, flush=True)
         return False
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _keep_videos(lib):
+    """The seed's catalogue lists the guides only. Films the person downloaded („Добавки“, svesht/pipeline/videos.py) are still in
+    the folder with their record list, so they go back into the new catalogue. A failure here loses no file: the films are listed
+    again the next time a video pack is installed."""
+    if not (lib / 'manifests' / VIDEOS).is_file():
+        return
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'pipeline'))
+        import videos
+        videos.merge(lib)
+    except Exception as e:
+        print('svesht seed: could not list the downloaded videos again:', type(e).__name__, e, flush=True)
 
 
 def first_start(app, target):
