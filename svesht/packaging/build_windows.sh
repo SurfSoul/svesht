@@ -11,7 +11,7 @@
 #
 # Upstream's build_app_windows.sh with Свещ's differences: the guides ship inside (build_seed.py, seed.py), there is no local AI
 # runner and no setup manifest, and the program is Svesht.exe. The installer is Inno Setup's (svesht_windows.iss), not upstream's
-# own setup program: per-user, no administrator prompt, in Bulgarian. Nothing is signed.
+# own setup program: per-user, no administrator prompt, in Bulgarian. Signing: see package_windows.sh.
 set -euo pipefail
 HERE="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 ROOT="$(realpath "$HERE/../..")"
@@ -105,9 +105,7 @@ fi
 "$PY" -I -B "$ROOTW\\packaging\\scan_app_package.py" "$DIST" --exe Svesht.exe --no-llm --report "$OUT\\package-scan.json"
 du -sh "$(cygpath -u "$DIST")"
 
-if [ -n "${ISCC:-}" ]; then
-  export LOCALAPPDATA="$REALLOCAL"
-  "$(cygpath -u "$ISCC")" "//DAppVersion=$VERSION" "//DDist=$DIST" "//DOutDir=$OUT" "//DIcon=$HEREW\\icon\\Svesht.ico" "$HEREW\\svesht_windows.iss"
-  ( cd "$OUTU" && sha256sum "Svesht-$VERSION-Setup.exe" | tee "Svesht-$VERSION-Setup.exe.sha256" )
-  ls -l "$OUTU/Svesht-$VERSION-Setup.exe"
-fi
+# Signing (off unless a certificate is named) and the installer: package_windows.sh, which a signing job can also run by
+# itself on a folder built here earlier, so that the certificate is never within reach of the build above.
+export PY LOCALAPPDATA="$REALLOCAL"
+DIST="$DIST" OUT="$OUT" VERSION="$VERSION" bash "$HERE/package_windows.sh"

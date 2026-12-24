@@ -36,6 +36,11 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
 ShowLanguageDialog=no
+; Signing, only when build_windows.sh has a certificate: it passes /DSign=1 and the command as /Ssvesht=...
+#ifdef Sign
+SignTool=svesht
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "bg"; MessagesFile: "compiler:Languages\Bulgarian.isl"

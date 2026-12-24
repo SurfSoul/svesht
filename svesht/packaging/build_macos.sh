@@ -59,6 +59,19 @@ for try in 1 2 3 4 5; do
   sleep $((try * 5))
 done
 hdiutil verify "$DMG"
+
+# Signing: off unless the certificate's name is given. Then the app was signed by the build tool above (the spec reads
+# SVESHT_SIGN_IDENTITY) and the disk image is signed here. Notarisation is a step of its own, notarize_macos.sh, so that the
+# Apple account's password is not in the environment while this script installs and runs other people's packages.
+#   SVESHT_SIGN_IDENTITY   "Developer ID Application: <name> (<team id>)", a certificate in the keychain
+if [ -n "${SVESHT_SIGN_IDENTITY:-}" ]; then
+  codesign --verify --deep --strict --verbose=2 "$BUNDLE"
+  codesign -d --entitlements - "$BUNDLE" | tee "$OUT/entitlements.txt"
+  codesign --force --sign "$SVESHT_SIGN_IDENTITY" --timestamp "$DMG"
+  echo "signed, NOT notarised yet: run notarize_macos.sh on the disk image, or macOS still warns" | tee "$OUT/signing.txt"
+else
+  echo "not signed: macOS asks the person to allow the app" | tee "$OUT/signing.txt"
+fi
 ( cd "$OUT" && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256" )
 ln -sfn "$BUNDLE" "$BUILD/mac/Svesht.app"
 du -sh "$BUNDLE" "$DMG"
