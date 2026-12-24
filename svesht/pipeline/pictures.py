@@ -38,7 +38,7 @@ CSS = (
     ".pic .fr{fill:#FF5A3C;stroke:#0B3C43;stroke-width:3}.pic .fi{fill:#FFD75E}"
     ".pic .sm{fill:#5E8F92}.pic .w{stroke:#3DDBB4;stroke-width:5}.pic .wf{fill:#3DDBB4}"
     ".pic .wa{fill:#14606A;stroke:#3DDBB4;stroke-width:5}.pic .tw{stroke:#FFD75E;stroke-width:22}.pic .tp{stroke:#FFD75E;stroke-width:9;stroke-dasharray:22 6;stroke-linecap:butt}"
-    ".pic .x{stroke:#3DDBB4;stroke-width:10;stroke-linecap:butt}.pic .dl{stroke:#3DDBB4;stroke-width:5;stroke-dasharray:2 12}"
+    ".pic .gk{fill:#178A6C;stroke:#8FC2BE;stroke-width:5}.pic .gx{stroke:#fff;stroke-width:10;stroke-linecap:butt}.pic .dl{stroke:#3DDBB4;stroke-width:5;stroke-dasharray:2 12}"
     "@media print{"
     ".pic svg{background:#fff;border-color:#000}"
     ".pic .c{stroke:#fff}.pic .cf{fill:#fff}.pic .f{stroke:#000}.pic .ff{fill:#000}"
@@ -48,7 +48,7 @@ CSS = (
     ".pic .nb{fill:#fff;stroke:#000;stroke-width:5}.pic .nx{stroke:#000}"
     ".pic .cl{fill:#fff;stroke:#000}.pic .cn{stroke:#000}.pic .fl{stroke:#fff}.pic .e{fill:#fff}.pic .d{fill:#000;opacity:1}"
     ".pic .fr{fill:#fff;stroke:#000;stroke-width:5}.pic .fi{fill:#000}.pic .sm{fill:#999}"
-    ".pic .wa{fill:#fff;stroke:#000}.pic .tw,.pic .tp,.pic .x,.pic .dl{stroke:#000}"
+    ".pic .wa{fill:#fff;stroke:#000}.pic .tw,.pic .tp,.pic .gx,.pic .dl{stroke:#000}.pic .gk{fill:#fff;stroke:#000}"
     "}"
 )
 

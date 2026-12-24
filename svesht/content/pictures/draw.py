@@ -361,8 +361,12 @@ pic("low-under-smoke",           # keep low, near the floor
 pic("hot-door-do-not-open",      # the door or its handle is hot, or smoke comes from under it: do not open
     ground(262) + door(140, 36) + shake(286, 120) + smoke(96, 252, .9) + smoke(196, 258, .8) + smoke(250, 250, .9) + no(200, 120, 34))
 
-pic("door-touch-first",          # before opening a door, touch it with the back of the hand
-    ground(262) + door(190, 36) + shake(352, 120, -1) + arm((-20, 250), (60, 236), (198, 150), 34, fing=True))
+pic("door-touch-first",          # from the side: the back of the hand on the door, fingers curled towards you
+    ground(262) + path("M262,14 V262", "l k") + rect(254, 40, 16, 222, "o") + path("M254,156 h-10 M270,156 h12", "l") + shake(306, 110) +
+    seg([(-20, 290), (120, 236), (224, 178)], 36) +                                   # arm and wrist
+    seg([(224, 178), (232, 104)], 36) +                                               # the hand upright, its back to the door
+    limb([(232, 100), (200, 88), (188, 112), (198, 132)], 20) +                       # fingers curled back
+    limb([(214, 160), (188, 150)], 18))                                               # thumb on the palm side
 
 pic("seal-door-wet-cloths",      # stop the gaps around the door with wet towels or clothes
     ground(262) + door(140, 36) + path("M124,250 Q160,232 200,248 T278,246", "tw") + drops(300, 196) + smoke(30, 110, 1.1))
@@ -472,10 +476,11 @@ pic("open-windows",              # open the windows and doors
     rect(130, 50, 140, 190, "l k", 3) + path("M130,50 L74,74 V264 L130,240z M270,50 L326,74 V264 L270,240z", "o") + path("M92,160 v18 M308,160 v18", "l") +
     arrow(176, 120, 40, 120) + arrow(224, 120, 360, 120) + path("M170,176 q14,-12 28,0 t28,0 M170,200 q14,-12 28,0 t28,0", "t"))
 
-pic("close-gas-valve",           # close the tap of the gas installation or the valve of the cylinder
-    ground(266) + rect(132, 126, 136, 140, "o", 30) + path("M150,126 Q150,96 180,96 H220 Q250,96 250,126", "l k") + rect(188, 62, 24, 36, "o") +
-    path("M160,56 H240", "l k") + circle(200, 56, 9, "of") + path("M212,84 H250", "l k") +
-    path("M146,34 Q200,-4 254,34", "a") + path("M262,42 l-18,-4 l12,-13z M138,42 l18,-4 l-12,-13z", "af"))
+pic("close-gas-valve",           # the valve shut by hand: no gas goes on along the hose (no turning arrow: the guide names no direction)
+    ground(266) + rect(92, 126, 136, 140, "o", 30) + path("M110,126 Q110,96 140,96 H180 Q210,96 210,126", "l k") + rect(148, 62, 24, 36, "o") +
+    path("M172,84 H236 Q262,84 262,110 V150 Q262,176 288,176 H410", "l k") +
+    path("M120,54 H200", "l k") + circle(160, 54, 9, "of") +
+    arm((300, -30), (236, -6), (176, 40), 30, fing=True) + no(330, 176, 26))
 
 pic("outside-call-112",          # once outside, call 112
     ground(258) + path("M22,138 L104,84 L186,138", "l k") + rect(40, 138, 128, 120, "o") + rect(84, 176, 44, 82, "sc", 3) +
@@ -540,7 +545,7 @@ def kit_items():
     o += rect(30, 186, 40, 74, "o", 8) + path("M50,260 v14 q0,10 14,10 h18", "l") + rect(82, 276, 16, 12, "of", 3)                # phone and charger
     o += circle(140, 236, 22, "o") + rect(150, 206, 44, 18, "o", 4) + circle(140, 236, 6, "of")                                 # whistle
     o += rect(228, 214, 22, 62, "o", 3) + flame(239, 212, 34) + rect(264, 246, 40, 30, "o", 3) + path("M264,258 H304", "l")      # candle and matches
-    o += rect(318, 204, 66, 60, "o", 8) + path("M351,216 v36 M333,234 h36", "x") + path("M336,204 v-10 h30 v10", "l")            # first-aid kit
+    o += rect(318, 204, 66, 60, "gk", 8) + path("M351,218 v32 M335,234 h32", "gx") + path("M336,204 v-10 h30 v10", "l")            # first-aid kit
     return o
 
 
