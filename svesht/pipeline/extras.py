@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Add-ons a person chooses to download: the map of Bulgaria, the Bulgarian Wikipedia, the speech model for spoken questions (D29)
-and short videos with an open licence (D33).
+and short videos with an open licence (D34).
 
 The page (web/svesht-extras.js) shows what the app already holds and what can be added, with sizes. The person ticks what
 they want and presses „Изтегляне“; the files come straight into the data folder, and from then on they work with no internet.
@@ -65,7 +65,7 @@ KINDS = {
     'wikipedia': {'host': 'mirror.download.kiwix.org',   # Kiwix's own server; download.kiwix.org hands out mirrors on any host
                   'name': re.compile(r'^wikipedia_bg_(all|top)_(maxi|nopic|mini)_(20\d\d)-(0[1-9]|1[0-2])\.zim$'),
                   'to': ('library-data', 'collections'), 'magic': (b'ZIM\x04',), 'least': 50 * 2 ** 20},
-    'videos': {'host': 'downloads.svesht.bg',            # the same storage as the map; only films whose licence allows copying (D33)
+    'videos': {'host': 'downloads.svesht.bg',            # the same storage as the map; only films whose licence allows copying (D34)
                'name': re.compile(r'^svesht-videos-bg-20\d\d-\d\d-\d\d\.zip\.(0[1-9])$'),
                'to': (WORK, 'videos'), 'magic': None, 'least': 1, 'most': 9, 'unpack': True},
     'voice': {'host': 'huggingface.co',                  # the whisper.cpp project's model page

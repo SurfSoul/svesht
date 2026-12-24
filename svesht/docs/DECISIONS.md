@@ -301,7 +301,17 @@ The owner said he will probably need signing for Windows and for the Mac ("I mig
 - Windows, how: Certum has no command or API for its cloud key, only its program SimplySign Desktop and a login with the e-mail and a phone code. `svesht/packaging/simplysign.ps1` (Свещ's own, so no outside action sees the secrets) installs that program at a pinned version with its hash and signer checked, computes the code from the seed in the activation QR code, and types the login. It runs in a job of its own, `windows-sign`, which takes the app folder the build job made and runs `package_windows.sh`; pip's packages, PyInstaller and the C++ build never run where the certificate is. Secrets: `CERTUM_EMAIL` and `CERTUM_TOTP`, in the `signing` environment; started with `sign_windows` ticked. Known weakness: this drives a window and is not an official Certum interface. Fallback, in `SIGNING.md`: the owner signs Setup.exe by hand on a Windows computer with the phone code.
 - Not checked: the signed path on either system. No certificate exists yet, so the first signed Mac run may need a fix to `svesht.entitlements`, and the first Windows run is the first real login.
 
-### D33 (2026-12-24): Videos come as an optional download; only films with an open licence, and only once the owner has watched them
+### D33 (2026-12-24): Свещ draws its own step-by-step pictures for the guides
+
+Permission letters for the institutions' videos and pictures went out, and the owner expects slow answers or none. Of the options on a decision card he chose "Make our own step-by-step drawings", saw a sample for the earthquake guide, said yes to the style, and asked for the other guides of the group „Бедствия и аварии“ next. First aid and the other health guides wait: those drawings should be checked by someone with medical training.
+
+- A picture shows only what its line in the guide says and adds no advice. `svesht/content/pictures/pictures.json` pairs each picture with one line, word for word; the build stops when that line is no longer in the guide.
+- The drawings are original, from plain shapes (`svesht/content/pictures/draw.py`), not traced from any institution's material. No doorway is drawn for earthquakes: the guide does not mention one.
+- No text and no colour inside a picture. The only number drawn is 112, as strokes. CSS in `svesht/pipeline/pictures.py` colours the shapes for the screen and for a black-and-white printout, where "do not" is still a cross in a circle and "keep away" an arrow.
+- Pictures are inline SVG in the guide's page: nothing is loaded, and what search and Chat read from a page is unchanged (tested).
+- The drawings are CC BY 4.0, like the guide texts (D16). Asked on a decision card on 2026-12-24 whether others may reuse them, the owner chose "Yes, with credit to Свещ". The pages' licence line, the site's „Източници“ page and the package's readme say so.
+
+### D34 (2026-12-24): Videos come as an optional download; only films with an open licence, and only once the owner has watched them
 
 The owner asked to start including videos; the institutions asked for permission on 22 December have not answered. The project's coordinator session picked the first set to keep the work moving (the owner had not chosen between the options offered): three short first-aid films by CodeHealth, made with Теодора Георгиева of фондация „Първите три минути“ (July 2022). Each film's own YouTube page states "Creative Commons Attribution license (reuse allowed)"; the pages were read on 2026-12-24.
 

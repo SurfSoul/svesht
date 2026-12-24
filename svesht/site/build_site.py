@@ -35,6 +35,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "svesht" / "pipeline"))
 import make_library as ml   # noqa: E402  the Markdown converter, the register and the claims check
 import quote                # noqa: E402  stop words, endings, word groups, emergencies: search here matches Chat's quotes
+import pictures             # noqa: E402  the step-by-step drawings, put under their own lines as in the app
 
 SRC = HERE / "src"
 PLACEHOLDER = re.compile(r"\[[А-ЯA-Z]{3,}\]")   # [ИМЕЙЛ], [РАЗМЕР]: copy still to be filled in; a release refuses them
@@ -143,6 +144,8 @@ def load_guides(public, contact):
         page = "\n".join(out).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
         if ml.EMERGENCY_911.search(re.sub(r"<[^>]+>", " ", page)):   # 112 is the only number readers see
             sys.exit(f"{gid}: the guide shows 911; write 112")
+        page, placed = pictures.add(page, gid, ml.inline)   # drawings add no words: the search index above is the text alone
+        pictures.check_all_placed(gid, placed)
         cited = {"verified": [], "international": [], "unofficial": []}   # as make_library.py's footer: Bulgarian sources first
         for c in claims:
             key = (c.get("source_title") or "", c.get("source_url") or "", c.get("source_publisher") or "")
@@ -361,6 +364,8 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
         shutil.copytree(SRC / sub, assets / sub, dirs_exist_ok=True)
     for name in ("style.css", "search.js"):
         shutil.copyfile(SRC / name, assets / name)
+    with open(assets / "style.css", "a", encoding="utf-8") as f:   # the drawings' colours, screen and print: one copy, shared with the app's pages
+        f.write("\n/* step-by-step drawings (svesht/pipeline/pictures.py) */\n" + pictures.CSS + "\n")
     write(assets / "star.svg", star(45).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""))
     index = {
         "sections": [s for g in shown for s in g["index"]],
