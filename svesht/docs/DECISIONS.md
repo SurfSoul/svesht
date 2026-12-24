@@ -309,7 +309,7 @@ The owner asked to start including videos; the institutions asked for permission
 - `svesht/pipeline/videos.py` says what a pack may hold (films, stills, one record list) and refuses a pack in which any film lacks its publisher, licence, licence page or original address. The records join `catalog.json`; the guides' records are not touched, and a newer app that replaces the guides lists the films again (`seed.py`).
 - Each film is copied whole and unedited. Its page in the app shows the author, the licence and the address of the original.
 - `svesht/content/videos/videos.json` is the register of films; `pack_videos.py` packs a film only when its row in `sources.csv` says `approved`.
-- The three rows are `candidate`, not `approved`: nobody at Свещ has watched the films, and they have no captions, so their content and that they say 112 are unchecked. The owner watches them first. Until then no pack exists and `extras-v1.json` does not name the add-on, so the app shows nothing new.
+- The rows were `candidate` until the owner watched the three films; he approved them on 2026-12-24 ("Yes, they are good") and the rows are now `approved`. Nobody else has checked them, and they have no captions. Until a pack is uploaded and `extras-v1.json` names the add-on, the app shows nothing new.
 - Films of institutions that have not given written permission stay out. Left out as well: the 15-second cuts of the same films (duplicates), two long lectures by Dechko Bg (2013 and 2014, need a medical read), and a БНР interview whose footage is credited to БГНЕС.
 - Not searchable: the films have no transcript, so search and Chat do not know what is said in them.
 
