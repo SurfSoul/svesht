@@ -309,5 +309,5 @@ Permission letters for the institutions' videos and pictures went out, and the o
 - The drawings are original, from plain shapes (`svesht/content/pictures/draw.py`), not traced from any institution's material. No doorway is drawn for earthquakes: the guide does not mention one.
 - No text and no colour inside a picture. The only number drawn is 112, as strokes. CSS in `svesht/pipeline/pictures.py` colours the shapes for the screen and for a black-and-white printout, where "do not" is still a cross in a circle and "keep away" an arrow.
 - Pictures are inline SVG in the guide's page: nothing is loaded, and what search and Chat read from a page is unchanged (tested).
-- Open: the licence of the drawings. The guide texts are CC BY 4.0 (D16); the owner has not said whether the drawings are too.
+- The drawings are CC BY 4.0, like the guide texts (D16). Asked on a decision card on 2026-12-24 whether others may reuse them, the owner chose "Yes, with credit to Свещ". The pages' licence line, the site's „Източници“ page and the package's readme say so.
 

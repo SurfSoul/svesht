@@ -218,11 +218,11 @@ OWN_NOTICE = ("> **{review}** Текстът е написан от Свещ. С
               "Адресът ще бъде на сайта на проекта.")
 # [ИМЕЙЛ] is filled from svesht/site/site.json by own_notice(); nothing here calls the network
 SITE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "site.json")
-# Свещ's own guide texts are CC BY 4.0 (owner, 2026-12-18, D16). The code stays MIT; fonts, images and map data keep their own licences.
+# Свещ's own guide texts are CC BY 4.0 (owner, 2026-12-18, D16), and so are its step-by-step drawings (owner, 2026-12-24, D33). The code stays MIT; fonts, images and map data keep their own licences.
 OWN_LICENSE = "CC BY 4.0"
 OWN_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 OWN_LICENSE_HTML = ('<br>Лиценз: <a href="' + OWN_LICENSE_URL + '" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. '
-                    "Можете да копирате, разпространявате и променяте текста, ако посочите „Свещ, svesht.bg“ и лиценза и отбележите промените си.")
+                    "Можете да копирате, разпространявате и променяте текста и рисунките към него, ако посочите „Свещ, svesht.bg“ и лиценза и отбележите промените си.")
 
 
 def contact_email():

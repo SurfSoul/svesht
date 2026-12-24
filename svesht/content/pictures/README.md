@@ -1,6 +1,6 @@
 # Step-by-step drawings
 
-Свещ's own pictures for the guides (D33). Each one stands under the line of the guide it shows.
+Свещ's own pictures for the guides (D33). Each one stands under the line of the guide it shows. They are licensed CC BY 4.0, like the guide texts (owner, 2026-12-24).
 
 - `draw.py` draws every picture from plain shapes and writes `<name>.svg`. Change a drawing there, then run it.
 - `pictures.json` pairs a picture with one line of a guide, word for word. One picture may serve lines in several guides.
