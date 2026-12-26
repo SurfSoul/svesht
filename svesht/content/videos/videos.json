@@ -1,0 +1,35 @@
+[
+  {
+    "id": "codehealth-zaguba-na-saznanie",
+    "title": "Как да помогнеш при загуба на съзнание?",
+    "publisher": "CodeHealth, съвместно с Теодора Георгиева, консултант от фондация „Първите три минути“",
+    "source_url": "https://www.youtube.com/watch?v=V0dn-whz2kk",
+    "license": "CC BY (Creative Commons Attribution)",
+    "license_url": "https://www.youtube.com/watch?v=V0dn-whz2kk",
+    "category": "first-aid",
+    "duration": 69,
+    "upload_date": "2022-07"
+  },
+  {
+    "id": "codehealth-zadavyane",
+    "title": "Как да помогнеш при задавяне?",
+    "publisher": "CodeHealth, съвместно с Теодора Георгиева, консултант от фондация „Първите три минути“",
+    "source_url": "https://www.youtube.com/watch?v=wH6B-CUmvY4",
+    "license": "CC BY (Creative Commons Attribution)",
+    "license_url": "https://www.youtube.com/watch?v=wH6B-CUmvY4",
+    "category": "first-aid",
+    "duration": 57,
+    "upload_date": "2022-07"
+  },
+  {
+    "id": "codehealth-galtane-na-ezik",
+    "title": "Как да помогнеш при гълтане на език?",
+    "publisher": "CodeHealth, съвместно с Теодора Георгиева, консултант от фондация „Първите три минути“",
+    "source_url": "https://www.youtube.com/watch?v=x8bjdt6cAWY",
+    "license": "CC BY (Creative Commons Attribution)",
+    "license_url": "https://www.youtube.com/watch?v=x8bjdt6cAWY",
+    "category": "first-aid",
+    "duration": 85,
+    "upload_date": "2022-07"
+  }
+]

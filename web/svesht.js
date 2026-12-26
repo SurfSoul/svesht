@@ -257,6 +257,27 @@ window.Svesht = (() => {
     'Couldn’t load places for this view — move the map to retry.': 'Местата за този изглед не се заредиха. Преместете картата, за да опитате отново.',
     'Couldn’t load the list. Zoom in to see individual places.': 'Списъкът не се зареди. Приближете, за да видите отделните места.',
   });
+  Object.assign(TEXT, {   // the Videos page and a video's own page (app.js videosHome(), videoRow(), watch()); shown once a video pack is here
+    'Watch it done — practical how-tos first, then channels and courses.': 'Кратки филми, които показват как се прави. Под всеки са посочени авторът и лицензът.',
+    'Search video titles': 'Търсене в заглавията', 'Search these videos': 'Търсене в тези видеоклипове', 'Loading videos…': 'Зареждане…',
+    'Under 10 min': 'До 10 мин', '10–30 min': '10–30 мин', 'Over 30 min': 'Над 30 мин', 'Any length': 'Всякаква дължина',
+    'Picked for the guides': 'Избрани към наръчниците', 'Chosen to go with the survival guides': 'Подбрани към наръчниците на Свещ', 'Continue watching': 'Продължете гледането',
+    'First aid & health': 'Първа помощ и здраве', 'Water & sanitation': 'Вода и хигиена', 'Growing & preserving food': 'Храна', 'Power, generators & solar': 'Ток и генератори',
+    'Shelter, fire & outdoor skills': 'Подслон, огън и умения на открито', 'Tools, engines & repair': 'Инструменти и ремонт', 'Courses, lectures & more': 'Лекции и други', 'All videos': 'Всички видеоклипове',
+    'Only videos already downloaded are shown. Many have no captions, so the transcript search and the assistant can’t see what’s said in them.': 'Показани са само изтеглените видеоклипове. Те нямат записан текст, затова търсенето и Чатът не знаят какво се казва в тях.',
+    'Sort': 'Подреждане', 'Most useful first': 'Най-полезните първо', 'Shortest first': 'Най-кратките първо', 'Newest first': 'Най-новите първо', 'A to Z': 'По азбучен ред',
+    'No videos match. Try another word or length.': 'Няма такива видеоклипове. Опитайте с друга дума или дължина.', 'Show more videos': 'Още видеоклипове',
+    'Playback speed': 'Скорост', 'Normal': 'Нормална', 'Resume': 'Продължаване', 'Start over': 'От началото', 'Watched': 'Гледано', 'Has a transcript': 'Има записан текст',
+    'Ask about this video': 'Питайте за това видео', 'Saved moments': 'Запазени моменти', 'Save this moment': 'Запазване на този момент',
+    'Keep the parts you want to return to. Kept on this device.': 'Запазете частите, към които искате да се върнете. Пазят се само на това устройство.',
+    'Pause at a useful part, then choose Save this moment.': 'Спрете на полезно място и изберете „Запазване на този момент“.',
+    'A video shows how one person did something. Watching isn’t practice, and it may not match current safety guidance — check a manual for anything risky.':
+      'Видеото показва как един човек е направил нещо. Гледането не замества упражнението, а показаното може да не отговаря на днешните препоръки. Свещ не е медицинска организация: при спешен случай се обадете на 112.',
+    'Transcript': 'Текст на видеото', 'Find in transcript': 'Търсене в текста', 'Find words in the transcript': 'Търсене в текста', 'Loading transcript…': 'Зареждане…',
+    'No transcript was saved for this video, so search and the assistant can’t see what’s said in it.': 'За това видео няма записан текст, затова търсенето и Чатът не знаят какво се казва в него.',
+    'More like this': 'Още такива', 'About this video': 'За това видео', 'Channel': 'Автор', 'Length': 'Дължина', 'unknown': 'неизвестна',
+    'Online original': 'Оригинал в интернет', '(online; not needed here)': '(в интернет; тук не е нужен)',
+  });
   const PATTERNS = [
     [/^(.+) · ([\d,]+ (?:м|км)) ([a-z-]+)$/, (all, l, d, c) => TEXT[l] && COMPASS[c] ? `${TEXT[l]} · ${d} ${COMPASS[c]}` : all],
     [/^Unnamed (.+)$/, (all, l) => UNNAMED[plain(l)] || 'Без име'], [/^([\d,.\s]+) places? in view( \(busiest shown — zoom in for all\))?$/, (_, n, more) => `Места в изгледа: ${n}${more ? ' (показани са най-натоварените; приближете за всички)' : ''}`],
@@ -266,6 +287,8 @@ window.Svesht = (() => {
     [/^How it searched \((\d+) steps?, ([\d.]+)s\)$/, (_, n, t) => `Как търси (${n} ${n === '1' ? 'стъпка' : 'стъпки'}, ${t} сек.)`], [/^Matched (\d+) passages? for your question$/, 'Намерени откъси за въпроса: $1'],
     [/^(.*) · Lastbook$/, (_, t) => `${TEXT[t] || t} · Свещ`], [/^Lastbook$/, 'Свещ'],
     [/^Encyclopedia search isn’t available right now \((.*)\)\.$/, 'Търсенето в Уикипедия не работи в момента ($1).'],
+    [/^See all (\d+)$/, 'Всички ($1)'], [/^(\d+) videos?$/, 'Видеоклипове: $1'], [/^(\d+) min$/, '$1 мин'], [/^(\d+) s$/, '$1 сек'], [/^(\d+) h (\d+) min$/, '$1 ч $2 мин'],
+    [/^Videos: “(.*)”$/, 'Видеоклипове: „$1“'], [/^You stopped at ([\d:]+)\.$/, 'Спряхте на $1.'], [/^Resume at ([\d:]+)$/, 'Продължаване от $1'],
     [/^Search: (.*)$/, 'Търсене: $1'], [/^Results for “(.*)”$/, 'Резултати за „$1“'], [/^No results for “(.*)”$/, 'Няма резултати за „$1“'],
     [/^From “(.*)” ·$/, 'От „$1“ ·'], [/^(.*) · Reference$/, '$1 · Справка'], [/^Saves “(.*)” on this computer only, under Library →$/, 'Запазва „$1“ само на този компютър, в „Библиотека“ →'],
   ];

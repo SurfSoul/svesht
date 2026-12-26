@@ -15,6 +15,8 @@ window.SveshtExtras = (() => {
     map: { name: 'Карта на България', from: 'хранилището на Свещ (downloads.svesht.bg)', about: it => 'Пътища, селища, болници, аптеки и чешми, без интернет.' + (it.installed_size && !it.installed ? ` На диска заема ${gb(it.installed_size)}.` : '') },
     wikipedia: { name: 'Уикипедия на български', from: 'Kiwix (mirror.download.kiwix.org)',
       about: it => 'Всички статии, без снимки.' + (it.date && MONTHS[+it.date.slice(5) - 1] ? ` Копие от ${MONTHS[+it.date.slice(5) - 1]} ${it.date.slice(0, 4)} г.` : '') },
+    videos: { name: 'Видеоклипове', from: 'хранилището на Свещ (downloads.svesht.bg)',
+      about: () => 'Кратки филми на български за първа помощ. Под всеки са посочени авторът и лицензът.' },
     voice: { name: 'Въпроси на глас', from: 'Hugging Face (huggingface.co)',
       about: () => 'Казвате въпроса си на глас в Чата и в търсенето. Речта се разпознава на този компютър.' },
   };

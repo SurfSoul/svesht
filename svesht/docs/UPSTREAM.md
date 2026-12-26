@@ -145,6 +145,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `engine/setup/download.py` | Add-ons (2026-12-22, D29): `ALLOWED_HOSTS` gains `mirror.download.kiwix.org`, `svesht.bg` and `downloads.svesht.bg` (D30); `USER_AGENT` is `Svesht/1`; a certificate that is not accepted raises its `Failed` with `intercepted=True`, so the page can say that the network interferes. Nothing else in the downloader changes; `svesht/pipeline/extras.py` is its only caller in Свещ | No |
 | `packaging/scan_app_package.py` | The Windows package scan pins the downloader's hosts: `SETUP_HOSTS` gains the same three, and `TLDS` gains `bg`, so a `.bg` host in the code is seen as a host (D29, D30) | No |
 | `server.py` | `/api/svesht/extras` (GET and POST) is handed to `svesht/pipeline/extras.py`, three lines each | No |
+| (none for videos) | Videos (2026-12-24, D34) change no upstream file: a downloaded pack's records are merged into `library-data/catalog.json` by `svesht/pipeline/videos.py`, and upstream's own Videos page shows them; its English text is translated in `web/svesht.js` | n/a |
 | `web/index.html`, `web/app.js` | Loads `web/svesht-extras.js` (new, Свещ's own); `route()` gets one line that opens its page at `#/extras` | No |
 | `web/svesht.css` | Hides the sidebar's Settings link (`#sideSettings`): upstream's "Library and local AI" page offers Lastbook's packs, its 17 GB model and its update notices | No |
 
