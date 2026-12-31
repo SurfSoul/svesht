@@ -323,3 +323,14 @@ The owner asked to start including videos; the institutions asked for permission
 - Films of institutions that have not given written permission stay out. Left out as well: the 15-second cuts of the same films (duplicates), two long lectures by Dechko Bg (2013 and 2014, need a medical read), and a БНР interview whose footage is credited to БГНЕС.
 - Not searchable: the films have no transcript, so search and Chat do not know what is said in them.
 
+### D35 (2026-12-31): The signed Windows installer is offered from a GitHub release, linked from svesht.bg
+
+The first signed Windows build passed on 2026-12-31 and the owner said yes to preparing it as a public download ("Yes, prepare it"; nothing public until he publishes).
+
+- The file lives on the project's own release page on GitHub, not on svesht.bg: the site's host takes files up to 25 MiB and the installer is 43 MB. The site links it.
+- `.github/workflows/svesht-release.yml` (started by hand, with the number of a signed run) takes `svesht-windows-signed` from a successful run of the installers workflow on `svesht`, checks the checksum, the signature, the signer and the time stamp, and makes a **draft** release. It does not build again and never changes a published release. Publishing is the owner's click.
+- The site offers the installer only when `svesht/site/site.json` has a `windows` entry (version, file, address, size, SHA-256, signer). The builder accepts only an address on the project's own release page. The checksum and the signer are on „Проверка на файла“.
+- Order matters: publish the release first, then upload the site. Before the release is public the button's address answers "not found".
+- The download stays free: Certum revokes an Open Source certificate used for software distributed commercially.
+- Said on the page: Windows may still show its SmartScreen window for a new publisher, and how to check the publisher's name before going on. Nobody has yet run the signed installer on a real PC.
+- The Mac build is not offered: it is not signed by Apple yet.

@@ -216,6 +216,32 @@ def guide_footer(g):
             + "</p></div>")
 
 
+# Windows does not know a new publisher yet, signed or not: say what the blue window is and how to check before going on
+WINDOWS_WARNING = ("<p>Свещ е нов и Windows още не го познава, затова може да покаже синия прозорец „Windows защити вашия "
+                   "компютър“. Изберете „Повече информация“, проверете, че издателят е същият, и натиснете „Изпълни въпреки това“.</p>")
+
+
+def load_windows(cfg):
+    """The Windows installer the site offers: the owner's entry `windows` in site.json, or None while there is none.
+    The file itself is on the project's release page; the site only links it and shows its size, checksum and signer."""
+    win = cfg.get("windows")
+    if not win:
+        return None
+    for key in ("version", "file", "url", "size", "sha256", "signer"):
+        if not win.get(key):
+            sys.exit(f"site.json: windows needs {key}")
+    if not re.fullmatch(r"[0-9a-f]{64}", win["sha256"]):
+        sys.exit("site.json: windows.sha256 must be 64 lower-case hex digits")
+    if not re.fullmatch(r"Svesht-\d+\.\d+\.\d+-Setup\.exe", win["file"]) or f"-{win['version']}-" not in win["file"]:
+        sys.exit("site.json: windows.file must look like Svesht-<windows.version>-Setup.exe")
+    # only the project's own release page: a link elsewhere is how an altered copy would be offered
+    if not cfg.get("source_url") or win["url"] != f"{cfg['source_url']}/releases/download/v{win['version']}/{win['file']}":
+        sys.exit("site.json: windows.url must be <source_url>/releases/download/v<version>/<file>")
+    if not isinstance(win["size"], int):
+        sys.exit("site.json: windows.size is the file's size in bytes")
+    return win
+
+
 def verify_body(cfg, offline, zip_name, zip_size, digest):
     """How a reader tells a genuine copy from an altered one. Anyone can change a copy they pass on, zipped or not; what
     they cannot change is the checksum on the official site, nor forge the owner's signature over it."""
@@ -252,6 +278,17 @@ def verify_body(cfg, offline, zip_name, zip_size, digest):
                 '<a href="SHA256SUMS.txt.minisig">SHA256SUMS.txt.minisig</a> и се проверява с програмата minisign:</p>'
                 f"<p><code>minisign -Vm SHA256SUMS.txt -P {esc(key)}</code></p>"
                 "<p>Така се вижда, че отпечатъкът е публикуван от Свещ, а не от друг.</p>")
+    win = cfg.get("windows")
+    if win:   # the installer is not in this folder (too large for the host): its checksum is the owner's entry in site.json
+        out += ('<h2 id="windows">Приложението за Windows</h2>'
+                f'<div class="tbl"><table><tr><th>Версия</th><td>{esc(win["version"])}</td></tr><tr><th>Файл</th><td>{esc(win["file"])}</td></tr>'
+                f'<tr><th>Размер</th><td>{size_bg(win["size"])} ({win["size"]} байта)</td></tr>'
+                f'<tr><th>Отпечатък (SHA-256)</th><td><code>{esc(win["sha256"])}</code></td></tr>'
+                f'<tr><th>Подписан от</th><td>{esc(win["signer"])}</td></tr></table></div>'
+                f'<p>Отпечатъкът се сравнява по същия начин: <code>Get-FileHash {esc(win["file"])}</code></p>'
+                "<p>Файлът е и подписан. Щракнете върху него с десния бутон, изберете „Свойства“ и отворете раздела „Цифрови "
+                f"подписи“. Там трябва да пише „{esc(win['signer'])}“. Ако разделът липсва или името е друго, не отваряйте файла.</p>"
+                + WINDOWS_WARNING)
     return out
 
 
@@ -311,10 +348,30 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
                '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>')
         fine = (f'Версия {esc(version)}{dated} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
                 '<a href="proverka.html">проверка на файла</a>')
+    win, site = cfg.get("windows"), cfg.get("site_url", "").strip()
+    if not win:
+        app = dict(app_tag="Очаквайте", app_cta="",
+                   app_lead="Подготвяме приложение за Mac и Windows. В него са същите наръчници и същото търсене, а по желание добавяте още три неща.",
+                   app_fine="Приложението още не е пуснато. Когато е готово, ще го намерите тук. Дотогава всички наръчници са в Свещ за изтегляне.")
+    else:
+        app = dict(app_tag="Ново за Windows",
+                   app_lead="Приложението за Windows е готово, а за Mac го подготвяме. В него са същите наръчници и същото търсене, а по желание добавяте още три неща.")
+        if offline:   # the copy has no download buttons, and the installer is not inside it
+            app.update(app_cta="", app_fine="Приложението за Windows се изтегля от "
+                       + (f'<a href="{esc(site)}" rel="noopener">{esc(site)}</a>' if site else "официалния сайт на Свещ") + ", когато имате интернет. То е безплатно.")
+        else:
+            app.update(app_cta=f'<div class="cta"><a class="btn" href="{esc(win["url"])}" rel="noopener"><b>Изтеглете за Windows</b>'
+                               f'<small>.exe · {size_bg(win["size"])} · Windows 10 и 11</small></a></div>',
+                       app_fine=f'Версия {esc(win["version"])} · безплатно · подписано от „{esc(win["signer"])}“ · '
+                                '<a href="proverka.html#windows">проверка на файла</a> · версията за Mac се подготвя</p>'
+                                '<p class="fine">Windows може да покаже синия прозорец „Windows защити вашия компютър“, защото Свещ е нов. '
+                                'Изберете „Повече информация“ и после „Изпълни въпреки това“.')
+    # the app's own „Добавки“ page shows the map as „Скоро“ until its download is confirmed (D30): the site says the same
+    map_note = "Добавка от " + weigh("map") + "." if not extras["map"].get("soon") else "Добавката с картата идва скоро."
     mail = (f'<p><a href="mailto:{esc(contact)}">{esc(contact)}</a></p>' if contact else "")   # no address yet: no line
     page("index.html", "Свещ: офлайн библиотека на български", tpl("index.html").substitute(
         cta=cta, fine=fine, tiles=tiles, count=count_bg(len(guides), "наръчник", "наръчника"), mail=mail, news=news,
-        size_wikipedia=weigh("wikipedia"), size_map=weigh("map"), size_voice=weigh("voice"),
+        size_wikipedia=weigh("wikipedia"), map_note=map_note, size_voice=weigh("voice"), **app,
         held_question=('<details><summary>Защо някои наръчници са само в изтеглянето?</summary><p>Новите наръчници излизат първо в Свещ '
                        'за изтегляне. Така библиотеката е у вас и когато няма връзка. В библиотеката те са отбелязани с „само в '
                        'изтеглянето“.</p></details>' if held else ""),
@@ -431,6 +488,7 @@ def main():
     cfg = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
     if not re.fullmatch(r"\d+\.\d+\.\d+", cfg.get("version", "")):
         sys.exit("site.json: version must look like 0.1.0")
+    load_windows(cfg)
     guides = load_guides(args.public, cfg.get("contact_email", "").strip())
     if not guides:
         sys.exit("no guide may be shown: a release needs at least one id in svesht/site/public-guides.txt")

@@ -93,6 +93,7 @@ Data folder layout (from `pack-spec.json`): `library-data/{catalog.json, search.
 - macOS: Apple Silicon, macOS 14 or later; needs `uv`; CPython 3.11.18 exactly. `bash packaging/llm/build_llm_macos.sh`, then `bash packaging/build_app_macos.sh`. Output is ad-hoc signed; Developer ID signing and notarisation are a separate release step with keys kept outside the repo.
 - Свещ's own Mac build: `bash svesht/packaging/build_macos.sh` makes `Svesht.app` and `Svesht-<version>-mac-arm64.dmg` (`svesht/packaging/svesht_macos.spec`, a copy of upstream's spec with the guides inside and no AI runner, setup manifest or Sparkle; keep it in step with upstream's). `.github/workflows/svesht-installers.yml` runs it on GitHub's Mac machines.
 - Свещ's own Windows build: `svesht/packaging/build_windows.sh` makes `Svesht.exe` (upstream's PyInstaller command with the guides inside, no AI runner or setup manifest) and an Inno Setup installer (`svesht_windows.iss`) instead of upstream's own setup program.
+- Releases (D35): `.github/workflows/svesht-release.yml`, started by hand with a signed installers run's number, puts that run's signed `Setup.exe` into a draft GitHub release after checking its checksum and signature. Свещ's own file; upstream has none like it.
 - Windows: 64-bit, in Git Bash; CPython 3.14; WebView2 files from NuGet; per-user installer; signing through SignTool with Azure Artifact Signing.
 - Linux: Ubuntu 24.04 or 26.04, or Debian 13; `.deb` packages built per release.
 

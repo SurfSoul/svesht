@@ -113,12 +113,41 @@ class Preview(unittest.TestCase):
         for gid in guides:
             self.assertEqual(library.count(f'href="{gid}.html"'), 1, gid)
 
-    def test_the_app_is_announced_and_not_offered(self):
-        """Until the installers are public the home page shows the app as coming and links no installer."""
+    def test_the_app_is_offered_only_as_site_json_says(self):
+        """No `windows` entry in site.json: the app is announced and no installer is linked. With one: the home page links
+        that address alone, the checksum and the signer are on the verify page, and the offline copy has no button."""
+        import json
+        cfg = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
         home = (self.out / "online" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Очаквайте", home)
-        self.assertIn("Приложението още не е пуснато", home)
-        self.assertNotRegex(home, r'href="[^"]*\.(dmg|exe|deb)"')
+        verify = (self.out / "online" / "proverka.html").read_text(encoding="utf-8")
+        with zipfile.ZipFile(self.zip) as z:
+            copy = z.read(f"{self.zip.stem}/index.html").decode("utf-8")
+        self.assertNotRegex(home + copy, r'href="[^"]*\.(dmg|deb)"')   # no Mac or Linux package yet
+        self.assertNotRegex(copy, r'href="[^"]*\.exe"')
+        win = cfg.get("windows")
+        if not win:
+            self.assertIn("Очаквайте", home)
+            self.assertIn("Приложението още не е пуснато", home)
+            self.assertNotRegex(home, r'href="[^"]*\.exe"')
+            return
+        self.assertEqual(re.findall(r'href="([^"]*\.exe)"', home), [win["url"]])
+        self.assertTrue(win["url"].startswith(cfg["source_url"] + "/releases/download/"))
+        self.assertNotIn("Приложението още не е пуснато", home)
+        self.assertIn(win["sha256"], verify)
+        self.assertIn(win["signer"], verify)
+        self.assertIn(win["signer"], home)
+        self.assertIn("svesht.bg", copy)
+
+    def test_an_installer_from_elsewhere_is_refused(self):
+        """Only the project's own release page: site.json cannot point the button at another address or a mismatched file."""
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import build_site; "
+                "build_site.load_windows({'source_url': 'https://github.com/SurfSoul/svesht', 'windows': {'version': '0.1.0', "
+                "'file': 'Svesht-0.1.0-Setup.exe', 'size': 1, 'sha256': '0' * 64, 'signer': 'x', 'url': sys.argv[2]}})")
+        good = "https://github.com/SurfSoul/svesht/releases/download/v0.1.0/Svesht-0.1.0-Setup.exe"
+        self.assertEqual(subprocess.run([sys.executable, "-c", code, str(HERE), good]).returncode, 0)
+        for bad in ("https://example.org/Svesht-0.1.0-Setup.exe", good.replace("v0.1.0", "v0.2.0"), good.replace("SurfSoul", "someone")):
+            run = subprocess.run([sys.executable, "-c", code, str(HERE), bad], capture_output=True, text=True)
+            self.assertIn("windows.url", run.stderr, bad)
 
     def test_poster_ships_unchanged(self):
         src = HERE / "src" / "img" / "retro-poster.jpg"

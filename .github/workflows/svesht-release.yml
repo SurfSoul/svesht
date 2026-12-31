@@ -11,9 +11,6 @@ on:
         description: 'The number of the signed "Свещ installers" run (the digits at the end of its address)'
         required: true
         type: string
-  push:   # TEMPORARY, removed before this branch is merged: makes the first draft from run 52935526652 before this file is on `svesht`
-    branches: ['claude/project-thread-xa1801']
-    paths: ['.github/workflows/svesht-release.yml']
 
 permissions:
   contents: write   # to make the draft release and attach the files
@@ -24,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RUN_ID: ${{ inputs.run_id || '52935526652' }}
+  RUN_ID: ${{ inputs.run_id }}
   # The owner's Certum certificate ("Open Source Developer Deyan Ivanov", to 31 Dec 2027). A thumbprint is public: every signed
   # file carries it. The variable CERTUM_CERT_SHA1 replaces it when the certificate is renewed.
   THUMBPRINT: ${{ vars.CERTUM_CERT_SHA1 || '7F0604A39028444F32C88BEF1A47AEE0A1A122CE' }}
