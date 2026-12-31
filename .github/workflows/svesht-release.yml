@@ -11,7 +11,7 @@ on:
         description: 'The number of the signed "Свещ installers" run (the digits at the end of its address)'
         required: true
         type: string
-  push:   # TEMPORARY, removed in the next commit: makes the first draft from run 52935526652 before this file is on `svesht`
+  push:   # TEMPORARY, removed before this branch is merged: makes the first draft from run 52935526652 before this file is on `svesht`
     branches: ['claude/project-thread-xa1801']
     paths: ['.github/workflows/svesht-release.yml']
 
