@@ -376,3 +376,10 @@ The owner looked at the twelve silent films on 2026-12-31: "they look ok but I s
 - It runs on the owner's Mac because the cloud workspace may not reach the voice file's host. The silent films are kept in `svesht/content/films/built/`, so the Mac needs neither Node nor Playwright.
 - `pack_videos.py` takes the films from `~/Desktop/svesht-films` (fetched and spoken) before `built/`, and `--try <data folder>` puts the pack into a data folder to look at in the app before anything is uploaded.
 
+### D39 (2026-12-31): The top of the home page offers Windows and shows the Mac as coming, with icons of our own
+
+The owner asked on 2026-12-31: "on the website can we make an icon for Windows and another saying soon on Mac".
+
+- The first row of buttons at the top of the home page is „Свещ за Windows“ (the signed installer of D35) and „Свещ за Mac · Очаквайте скоро“, which is no link. The package without installing and „Четете тук“ stay in a second row. The same pair stands in the „Приложението“ section.
+- The icons are drawings of our own (a desktop screen, a laptop), not the Windows and Apple logos: Microsoft's trademark guidelines allow its logos and icons only under a licence, and Apple's likewise need its written consent. The names "Windows" and "Mac" in text are fine.
+- The Mac button becomes a link only when a signed and notarised package exists.

@@ -237,6 +237,16 @@ def guide_footer(g):
 
 
 # Windows does not know a new publisher yet, signed or not: say what the blue window is and how to check before going on
+# Drawings of our own for the two systems: a desktop screen with a window on it, and an open laptop. Not the makers' logos.
+OS_ICONS = {
+    "windows": '<svg class="os-icon" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" '
+               'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="17" rx="2.5"/>'
+               '<path d="M3 10h26M12 27h8M16 22v5"/></svg>',
+    "mac": '<svg class="os-icon" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" '
+           'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="20" height="14" rx="2.5"/>'
+           '<path d="M2.5 25h27l-2.5-5h-22z"/></svg>',
+}
+
 WINDOWS_WARNING = ("<p>Свещ е нов и Windows още не го познава, затова може да покаже синия прозорец „Windows защити вашия "
                    "компютър“. Изберете „Повече информация“, проверете, че издателят е същият, и натиснете „Изпълни въпреки това“.</p>")
 
@@ -364,8 +374,9 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
         cta = (f'<a class="btn" href="biblioteka/index.html"><b>Отворете библиотеката</b><small>{count_bg(len(guides), "наръчник", "наръчника")} · търсене · без интернет</small></a>')
         fine = f"Версия {esc(version)}{dated} · това е офлайн копието · копирайте цялата папка на флашка и за близките"
     else:
-        cta = (f'<a class="btn" href="{esc(zip_name)}" download><b>Изтеглете Свещ</b><small>.zip · {size_bg(zip_size)} · Windows, macOS, Linux</small></a>'
-               '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>')
+        zip_btn = (f'<a class="btn{{kind}}" href="{esc(zip_name)}" download><b>{{label}}</b><small>.zip · {size_bg(zip_size)} · Windows, macOS, Linux</small></a>')
+        read_btn = '<a class="btn alt" href="biblioteka/index.html"><b>Четете тук</b><small>библиотеката в браузъра</small></a>'
+        cta = zip_btn.format(kind="", label="Изтеглете Свещ") + read_btn
         fine = (f'Версия {esc(version)}{dated} · нищо не се инсталира · изтеглете сега, докато имате връзка · '
                 '<a href="proverka.html">проверка на файла</a>')
     win, site = cfg.get("windows"), cfg.get("site_url", "").strip()
@@ -380,8 +391,15 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
             app.update(app_cta="", app_fine="Приложението за Windows се изтегля от "
                        + (f'<a href="{esc(site)}" rel="noopener">{esc(site)}</a>' if site else "официалния сайт на Свещ") + ", когато имате интернет. То е безплатно.")
         else:
-            app.update(app_cta=f'<div class="cta"><a class="btn" href="{esc(win["url"])}" rel="noopener"><b>Изтеглете за Windows</b>'
-                               f'<small>.exe · {size_bg(win["size"])} · Windows 10 и 11</small></a></div>',
+            # the two systems side by side, each with a drawing of our own (Microsoft's and Apple's logos need a licence);
+            # the Mac one is no link, so nothing can be pressed before there is a signed package behind it
+            systems = (f'<a class="btn os" href="{esc(win["url"])}" rel="noopener">{OS_ICONS["windows"]}<span><b>Свещ за Windows</b>'
+                       f'<small>.exe · {size_bg(win["size"])} · Windows 10 и 11</small></span></a>'
+                       f'<span class="btn os wait" aria-disabled="true">{OS_ICONS["mac"]}<span><b>Свещ за Mac</b><small>Очаквайте скоро</small></span></span>')
+            cta = systems + '</div><div class="cta">' + zip_btn.format(kind=" ghost", label="Без инсталиране") + read_btn
+            fine = (f'Версия {esc(version)}{dated} · безплатно · приложението за Windows се инсталира, а „Без инсталиране“ се отваря '
+                    'направо в браузъра на всеки компютър · <a href="proverka.html">проверка на файла</a>')
+            app.update(app_cta=f'<div class="cta">{systems}</div>',
                        app_fine=f'Версия {esc(win["version"])} · безплатно · подписано от „{esc(win["signer"])}“ · '
                                 '<a href="proverka.html#windows">проверка на файла</a> · версията за Mac се подготвя</p>'
                                 '<p class="fine">Windows може да покаже синия прозорец „Windows защити вашия компютър“, защото Свещ е нов. '

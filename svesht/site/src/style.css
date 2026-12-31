@@ -48,6 +48,10 @@ h1,h2,h3,p{margin:0}
 .btn.alt{background:var(--mint)}
 .btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
 .btn:hover{background:var(--yellow);color:var(--base)}
+.btn.os{flex-direction:row;align-items:center;gap:14px;padding:16px 30px 16px 24px}
+.btn.os>span{display:flex;flex-direction:column} .btn.os b{font-size:20px} .os-icon{flex:none}
+.btn.wait,.btn.wait:hover{background:transparent;color:var(--muted);border:1.5px dashed var(--line);cursor:default}
+.btn.wait small{color:var(--yellow)}
 .fine{font-size:14px;color:var(--muted)}
 .hero-art{flex:1 1 380px;min-width:0;display:flex;justify-content:center;align-items:flex-end}
 .hero-art img{display:block;width:400px;max-width:100%;height:auto;border-radius:200px 200px 0 0;border:5px solid var(--yellow);border-bottom:0}
