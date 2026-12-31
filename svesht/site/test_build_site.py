@@ -149,7 +149,15 @@ class Preview(unittest.TestCase):
             self.assertIn("Приложението още не е пуснато", home)
             self.assertNotRegex(home, r'href="[^"]*\.exe"')
             return
-        self.assertEqual(re.findall(r'href="([^"]*\.exe)"', home), [win["url"]])
+        self.assertEqual(set(re.findall(r'href="([^"]*\.exe)"', home)), {win["url"]})
+        # the top of the page offers Windows, shows the Mac as coming and not as a link, and keeps the other two ways in
+        top = home[:home.index('class="stripes"')]
+        self.assertIn(win["url"], top)
+        self.assertRegex(top, r'<span class="btn os wait" aria-disabled="true">.*?За Mac: очаквайте скоро')
+        self.assertNotRegex(home, r'<a\b[^>]*>(?:(?!</a>).)*За Mac')
+        self.assertIn('href="#vklyuchete"', top)
+        self.assertIn(f'href="{self.zip.name}"', top)
+        self.assertIn('href="biblioteka/index.html"', top)
         self.assertTrue(win["url"].startswith(cfg["source_url"] + "/releases/download/"))
         self.assertNotIn("Приложението още не е пуснато", home)
         self.assertIn(win["sha256"], verify)
