@@ -345,3 +345,14 @@ The owner asked on 2026-12-31 to go on with videos although nobody had answered 
 - A film is approved when its guide's row in `sources.csv` is (`source` in `videos.json`). `pack_videos.py` leaves out a film whose file is not there yet, so the three CodeHealth films (D34) stay in the register and join when their original files arrive.
 - Films for the health guides wait, as their drawings do, for someone with medical training.
 - The owner's choice on the wider question (own films only, or also fetching from YouTube, or Lastbook's foreign films) was put to him on 2026-12-31; own films is what was built because it needs no rule changed. Not live: no pack is uploaded and `extras-v1.json` does not name the add-on until he has seen the films.
+
+### D37 (2026-12-31): Bulgarian YouTube films with a Creative Commons licence are fetched on the owner's computer
+
+Asked how to fill the Videos section, the owner answered on 2026-12-31: "I think we can make a mix between youtube videos and what you suggested but all in Bulgarian". This replaces his choice of 2026-12-24 (D34) to wait for the authors' own files.
+
+- Scope: films in Bulgarian whose own YouTube page shows a Creative Commons licence, which allows copying with credit. A film without that licence still needs its publisher's written permission. No American or other foreign films.
+- Every film is still watched by the owner before its row in `sources.csv` becomes `approved` (D34), and must show 112, not an old number.
+- `svesht/pipeline/fetch_videos.py` runs on the owner's computer with yt-dlp. It fetches only approved films, asks YouTube for the licence again at that moment and skips a film that no longer shows Creative Commons, and saves the film whole and unedited. The app itself never contacts YouTube.
+- Known cost, said to the owner: YouTube's terms of service do not allow downloading with an outside program, whatever the film's licence says. The licence covers the right to copy the film; the terms are a matter between the person who fetches and YouTube.
+- The films stand beside Свещ's own (D36) in the same download.
+
