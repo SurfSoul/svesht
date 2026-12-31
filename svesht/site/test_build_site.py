@@ -1,5 +1,6 @@
 """python3 -m unittest svesht/site/test_build_site.py"""
 import hashlib
+import html
 import re
 import subprocess
 import sys
@@ -112,6 +113,24 @@ class Preview(unittest.TestCase):
         guides = {p.stem for p in (online / "biblioteka").glob("own-*.html")}
         for gid in guides:
             self.assertEqual(library.count(f'href="{gid}.html"'), 1, gid)
+
+    def test_films_are_plain_links_out_and_the_page_says_so(self):
+        """films.json: the website links to institutions' films on YouTube and embeds nothing; the page names each
+        publisher and says the films need the Internet and are not Свещ's. The offline copy has no such page."""
+        import json
+        films = [f for t in json.loads((HERE / "films.json").read_text(encoding="utf-8")) for f in t["films"]]
+        text = (self.out / "online" / "filmi.html").read_text(encoding="utf-8")
+        self.assertEqual(sorted(re.findall(r'href="(https?://[^"]*youtu[^"]*)"', text)),
+                         sorted(f"https://www.youtube.com/watch?v={f['id']}" for f in films))
+        self.assertNotRegex(text, r"<(iframe|video|embed|object)\b|ytimg|youtube-nocookie|/embed/")
+        for needed in ("искат интернет", "Филмите не са на Свещ", "112"):
+            self.assertIn(needed, text)
+        for f in films:
+            self.assertIn(html.escape(f["publisher"]), text)
+        self.assertIn('href="filmi.html"', (self.out / "online" / "index.html").read_text(encoding="utf-8"))
+        with zipfile.ZipFile(self.zip) as z:
+            self.assertFalse([n for n in z.namelist() if n.endswith("filmi.html")])
+            self.assertNotIn("filmi.html", z.read(f"{self.zip.stem}/index.html").decode("utf-8"))
 
     def test_the_app_is_offered_only_as_site_json_says(self):
         """No `windows` entry in site.json: the app is announced and no installer is linked. With one: the home page links

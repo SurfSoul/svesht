@@ -356,3 +356,12 @@ Asked how to fill the Videos section, the owner answered on 2026-12-31: "I think
 - Known cost, said to the owner: YouTube's terms of service do not allow downloading with an outside program, whatever the film's licence says. The licence covers the right to copy the film; the terms are a matter between the person who fetches and YouTube.
 - The films stand beside Свещ's own (D36) in the same download.
 
+### D38 (2026-12-31): The website links to Bulgarian institutions' safety films on YouTube, as a stopgap
+
+Offered links on svesht.bg to the films of the Red Cross, the fire service and others, the owner answered on 2026-12-31: "Yes , that's ok remember that should work offline as well. But it is ok as temporarily solution."
+
+- `svesht/site/films.json` lists the films by topic; the website's page „Филми“ (`filmi.html`) links to each on YouTube. Links only: no player, no thumbnail, nothing loaded from YouTube, so the site's own rule (no remote asset) and its response headers stand unchanged.
+- Publishers are Bulgarian institutions only: ГДПБЗН, БЧК (with its youth organisation and the Veliko Tarnovo council), Столична община, ПСС, Министерство на здравеопазването. These films carry no open licence, which is why they are linked and not copied (D34, D37).
+- The page says the films need the Internet, belong to their publishers, were not made, changed or watched in full by Свещ, and that the number is 112 whatever an older film shows. A film known to show another emergency number is left out.
+- Checked on 2026-12-31: every link opened the named film on the named channel. The automatic captions of 12 films were read and speak of 112 only; 7 films have no captions and the 4 ПСС lectures were not read. Nobody has watched the films.
+- The offline copy has no such page: it holds only what works with no network. Films that work offline are the app's Videos add-on (D34, D36, D37); this page is temporary until that is filled.
