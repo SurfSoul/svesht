@@ -56,6 +56,7 @@ The map of Bulgaria is not on the site: it sits in a Cloudflare R2 bucket served
 4. Replace the `map` item in `svesht/pipeline/extras-v1.json` with the content of `extras-map.json`, set `updated` to today, rebuild the site and upload it. Apps already installed pick the new list up from the site.
 | `groups.json` | the library's topics, in order, each with its guides in order; the home page shows a tile per topic and the library page a shelf. The build stops when a guide is in no topic or in two |
 | `news.txt` | „Какво е ново“ on the home page, newest first, one `YYYY-MM-DD \| text` per line; the first five show |
+| `films.json` | The website's page „Филми“: topics, each with films of Bulgarian institutions on YouTube (`id`, `title`, `publisher`, `length`, `year`). Plain links out, website only (D38). Check that a link still opens the right film before adding or keeping it |
 | `src/img/app-*.jpg`, `src/img/search.jpg` | pictures of the app and of the search for the home page; retake them when the look changes |
 | `public-guides.txt` | ids cleared for public release |
 | `download-guides.txt` | ids cleared for the download only (D22) |

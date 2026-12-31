@@ -1,5 +1,6 @@
 # What is new, newest first: one line per entry, "YYYY-MM-DD | text in Bulgarian". The home page shows the first five.
 # Write what a reader gains, not what changed in the code.
+2026-12-31 | На сайта svesht.bg има страница „Филми“: връзки към филми на български институции за бедствия, първа помощ и планина.
 2026-12-31 | Приложението Свещ за Windows може да се изтегли от сайта.
 2026-12-24 | Наръчниците за бедствия и аварии вече имат рисунки стъпка по стъпка.
 2026-12-23 | Изходният код на Свещ е публичен.

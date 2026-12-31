@@ -159,6 +159,26 @@ def load_guides(public, contact):
     return guides
 
 
+FILM_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+
+
+def load_films():
+    """Films of Bulgarian institutions that the website links to, from films.json: topics, each with its films. They are
+    links out to YouTube and nothing more (D38): no player, no thumbnail, nothing fetched, so the address is built here
+    from the film's id and nothing else can be put in its place."""
+    topics = json.loads((HERE / "films.json").read_text(encoding="utf-8"))
+    ids = [f["id"] for t in topics for f in t["films"]]
+    bad = sorted(i for i in ids if not FILM_ID.fullmatch(i))
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    if bad or twice:
+        sys.exit("films.json: " + ("not a film id: " + ", ".join(bad) if bad else "listed twice: " + ", ".join(twice)))
+    for t in topics:
+        for f in t["films"]:
+            if not (f["title"].strip() and f["publisher"].strip() and f["length"].strip()):
+                sys.exit(f"films.json: {f['id']} needs a title, a publisher and a length")
+    return topics
+
+
 def load_groups(guides):
     """The library's topics, from groups.json: [(group, its guides in the order listed)]. Every guide shown stands in
     exactly one group, so a new guide cannot ship without a place on the home page and in the library."""
@@ -317,7 +337,7 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
     def page(rel, title, body, current="", lang="bg", description=""):
         root = "../" * rel.count("/")
         # Източници and English are in the footer of every page; the menu is what a first visitor looks for
-        nav = [("biblioteka/index.html", "Библиотека", "lib"), ("index.html#prilozhenie", "Приложение", ""),
+        nav = [("biblioteka/index.html", "Библиотека", "lib")] + ([] if offline else [("filmi.html", "Филми", "films")]) + [("index.html#prilozhenie", "Приложение", ""),
                ("index.html#kak", "Как работи", ""), ("index.html#vaprosi", "Въпроси", ""), ("index.html#vklyuchete", "Включете се", "")]
         links = "".join(f'<a class="pill" href="{root}{href}"' + (' aria-current="page"' if key and key == current else "")
                         + (' lang="en" aria-label="English"' if key == "en" else "") + f">{label}</a>" for href, label, key in nav)
@@ -412,6 +432,18 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
         count=len(guides), s="" if len(guides) == 1 else "s",
         mail=f' Contact: <a href="mailto:{esc(contact)}">{esc(contact)}</a>.' if contact else ""), current="en", lang="en",
         description="Svesht is a free offline library in Bulgarian for days without power, water or internet.")
+
+    # the films play on YouTube, so the page is the website's alone: the offline copy holds only what works with no network
+    if not offline:
+        films = load_films()
+        page("filmi.html", "Филми · Свещ", tpl("films.html").substitute(
+            jump="".join(f'<a class="pill" href="#{t["id"]}">{esc(t["title"])}</a>' for t in films),
+            shelves="".join(
+                f'<section class="shelf" id="{t["id"]}"><h2 class="h2">{esc(t["title"])}</h2><ul class="guides films">'
+                + "".join(f'<li><a href="https://www.youtube.com/watch?v={f["id"]}" rel="noopener noreferrer"><b>{esc(f["title"])}</b>'
+                          f'<span>{esc(f["publisher"])}</span><span class="tag">YouTube · {esc(f["length"])} · {f["year"]} г.</span></a></li>'
+                          for f in t["films"]) + "</ul></section>" for t in films)), current="films",
+            description="Филми на български институции за бедствия, първа помощ и планина. Гледат се в YouTube и искат интернет.")
 
     page("proverka.html", "Проверка на файла · Свещ", tpl("verify.html").substitute(
         body=verify_body(cfg, offline, zip_name, zip_size, zip_digest)))
