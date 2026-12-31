@@ -8,13 +8,14 @@ Input:
                                       and the page that states it, topic, length in seconds
   svesht/content/sources.csv          a film is packed only when the row with its id says status: approved
   --files                             a folder with <id>.mp4 (or .webm) for each film, whole and unedited, and optionally
-                                      <id>.jpg or .png, a still to show in the list
+                                      <id>.jpg or .png, a still to show in the list, and <id>.vtt, its text with times.
+                                      A film whose file is not there yet is left out and named; the others are packed
 Output, in --out:
   svesht-videos-bg-<date>.zip.01, …   one zip, cut into pieces of at most 250 MB (the storage's upload page takes one file
                                       of up to 315 MB at a time)
   extras-videos.json                  the "videos" entry for svesht/pipeline/extras-v1.json
 
-A film whose row is not approved, or whose file is missing, stops the run: a pack is whole or not made. Each film's record
+A film whose row is not approved stops the run. Each film's record
 carries a line in Bulgarian with its author, its licence and its original address; the app shows it under the film.
 Uses no network: a person fetches the films and uploads the pieces.
 
@@ -43,6 +44,8 @@ BASE = 'https://' + extras.KINDS['videos']['host'] + '/videos/'
 
 def credit(v):
     """What the person reads under the film: who made it, under which licence, and where the original is."""
+    if v.get('credit'):
+        return v['credit']
     return f"Автор: {v['publisher']}. Лиценз: {v['license']}. Оригинал: {v['source_url']}. Копието в Свещ е цялото видео, без промени."
 
 
@@ -56,12 +59,15 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
         status = {r['id']: (r.get('status') or '').strip() for r in csv.DictReader(f)}
     members, recs = [], []
     for v in json.loads(Path(register).read_text(encoding='utf-8')):
-        vid = v['id']
-        if status.get(vid) != 'approved':
-            raise SystemExit(f"{vid}: its row in sources.csv says {status.get(vid) or 'nothing'!r}, not 'approved'; a film ships only once its licence is on record and it was watched")
+        vid, row = v['id'], v.get('source') or v['id']     # source: the guide a film of Свещ's own is made from; its row decides
         film = next((files / f'{vid}.{e}' for e in ('mp4', 'webm') if (files / f'{vid}.{e}').is_file()), None)
-        if not film or not videos.looks_right(film):
-            raise SystemExit(f'{vid}: no {vid}.mp4 or {vid}.webm in {files}, or the file is not a film')
+        if not film:
+            say(f'left out, no file yet: {vid}')          # a film whose file has not arrived waits; the others are packed
+            continue
+        if status.get(row) != 'approved':
+            raise SystemExit(f"{vid}: the row {row} in sources.csv says {status.get(row) or 'nothing'!r}, not 'approved'; a film ships only once its licence is on record and it was watched")
+        if not videos.looks_right(film):
+            raise SystemExit(f'{film.name}: not a film')
         path = f'videos/svesht/{film.name}'
         rec = {'path': path, 'kind': 'video', 'collection': videos.COLLECTION, 'language': 'bg', 'notes': credit(v), 'retrieved_at': date,
                **{k: v[k] for k in ('title', 'publisher', 'source_url', 'license', 'license_url', 'category', 'upload_date') if v.get(k)}}
@@ -76,6 +82,16 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
             tpath = f'metadata/videos/svesht/{still.name}'
             members.append((still, tpath))
             recs.append({'path': tpath, 'kind': 'metadata', 'title': v['title'], 'collection': videos.COLLECTION, 'video_path': path, 'thumbnail_path': tpath})
+        text = files / f'{vid}.vtt'
+        if text.is_file():
+            if not videos.looks_right(text):
+                raise SystemExit(f'{text.name}: not a WebVTT text')
+            xpath = f'transcripts/svesht/{text.name}'
+            members.append((text, xpath))
+            recs.append({'path': xpath, 'kind': 'transcript', 'title': v['title'], 'collection': videos.COLLECTION, 'video_path': path, 'vtt_path': xpath,
+                         'caption_type': 'Текст на Свещ'})
+    if not recs:
+        raise SystemExit(f'no film of the register has its file in {files}')
     try:
         videos.records(recs, [m[1] for m in members])       # what the app will accept, checked here first
     except ValueError as e:

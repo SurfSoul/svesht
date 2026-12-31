@@ -334,3 +334,14 @@ The first signed Windows build passed on 2026-12-31 and the owner said yes to pr
 - The download stays free: Certum revokes an Open Source certificate used for software distributed commercially.
 - Said on the page: Windows may still show its SmartScreen window for a new publisher, and how to check the publisher's name before going on. Nobody has yet run the signed installer on a real PC.
 - The Mac build is not offered: it is not signed by Apple yet.
+
+### D36 (2026-12-31): The Videos section is filled with Свещ's own short films of its guides
+
+The owner asked on 2026-12-31 to go on with videos although nobody had answered the letters, and to make the section "as close as possible" to Lastbook's. Lastbook's Videos are other people's films: 41 in its small pack, 573 in the medium one, 2,324 in all, from 182 owners, 176 of them fetched from YouTube and mostly American. Copying that would undo three of the owner's rules (no fetching from YouTube, no American institutions, nothing without a licence). Open files outside YouTube are too few to matter: Wikimedia Commons has eight first-aid videos, none in Bulgarian.
+
+- So the same section is filled with films Свещ makes itself. `svesht/content/films/make_films.py` shows a guide's drawings (D33) one after another, each with the guide's own sentence, word for word, then 112. Nothing is added that the guide does not say. Twelve films, one per guide in „Бедствия и аварии“, 14 to 71 seconds, 3.6 MB together. They are CC BY 4.0 like the texts and the drawings.
+- Each film brings its sentences with their times (`transcripts/svesht/<id>.vtt`, a new record kind the pack rules accept), so the film's page shows its text, as Lastbook's does.
+- The films are silent for now. A Bulgarian voice is a separate step: a voice that misreads a number would break the first rule, so every spoken film must be listened to before it ships.
+- A film is approved when its guide's row in `sources.csv` is (`source` in `videos.json`). `pack_videos.py` leaves out a film whose file is not there yet, so the three CodeHealth films (D34) stay in the register and join when their original files arrive.
+- Films for the health guides wait, as their drawings do, for someone with medical training.
+- The owner's choice on the wider question (own films only, or also fetching from YouTube, or Lastbook's foreign films) was put to him on 2026-12-31; own films is what was built because it needs no rule changed. Not live: no pack is uploaded and `extras-v1.json` does not name the add-on until he has seen the films.

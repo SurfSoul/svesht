@@ -147,6 +147,7 @@ Keep this list complete. Each entry: file, what, why, and whether it could go up
 | `packaging/scan_app_package.py` | The Windows package scan pins the downloader's hosts: `SETUP_HOSTS` gains the same three, and `TLDS` gains `bg`, so a `.bg` host in the code is seen as a host (D29, D30) | No |
 | `server.py` | `/api/svesht/extras` (GET and POST) is handed to `svesht/pipeline/extras.py`, three lines each | No |
 | (none for videos) | Videos (2026-12-24, D34) change no upstream file: a downloaded pack's records are merged into `library-data/catalog.json` by `svesht/pipeline/videos.py`, and upstream's own Videos page shows them; its English text is translated in `web/svesht.js` | n/a |
+| `server.py` | Свещ's own films (2026-12-31, D36): one more row in `VROWS`, `disaster` („Бедствия и аварии“ through `web/svesht.js`), and in `videos_home()` the row „Picked for the guides“ is left out when it is empty and the library holds a Свещ video pack (its films are not tied to upstream's guide routes) | No |
 | `web/index.html`, `web/app.js` | Loads `web/svesht-extras.js` (new, Свещ's own); `route()` gets one line that opens its page at `#/extras` | No |
 | `web/svesht.css` | Hides the sidebar's Settings link (`#sideSettings`): upstream's "Library and local AI" page offers Lastbook's packs, its 17 GB model and its update notices | No |
 

@@ -500,6 +500,7 @@ def collection_items(name, offset=0, limit=60):
 
 # ------------------------------------------------------------------ videos ----
 VROWS = [  # (id, title, exact catalog categories) — practical first, hobby channels and courses after
+    ('disaster', 'Disasters & accidents', 'disaster'),  # Svesht: its own short films of the emergency guides (svesht/content/films)
     ('health', 'First aid & health', 'first-aid medical care-continuity'),
     ('water', 'Water & sanitation', 'water-safety-planning water-treatment rainwater water-sanitation water-sampling sanitary-inspection pumps'),
     ('food', 'Growing & preserving food', 'food-preservation agriculture food-growing seed-saving grain-mill-assembly grain-mill-maintenance grain-mill-operation'),
@@ -555,6 +556,8 @@ def videos_home():
             rows.setdefault(vrow_of(r), []).append(r)
     guides = guide_videos(cat)
     res = [{'id': 'guides', 'title': 'Picked for the guides', 'note': 'Chosen to go with the survival guides', 'count': len(guides), 'items': guides[:16]}]
+    if not guides and any(r.get('svesht_videos') for rs in rows.values() for r in rs):
+        res = []  # Svesht: its video packs are not tied to upstream's guide routes, so the row would stand empty
     for vid, title, _ in VROWS:
         rs = sorted(rows.get(vid, []), key=lambda r: vsort(r, cat))
         if VROW_NOTE.get(vid, '').startswith('Hobbyist'):
