@@ -1,6 +1,6 @@
 # Свещ: current state
 
-Updated: 2026-12-24
+Updated: 2026-12-31
 
 ## Where things stand
 
@@ -78,7 +78,7 @@ Release target: as soon as possible (Deyan, 2026-12-17; not 3 March).
 
 - Fork or upstream language pack? Upstream is building multi-language support (interface locales, per-country emergency numbers, European maps). Ask the maintainers how they see a Bulgarian edition before investing in a hard fork. See D5.
 - Which strong model translates the guides, and what does a 150-document run cost with it? (`translate.py` has not yet been run against a live model.)
-- Signing (D32): Windows: the owner bought Certum's Open Source certificate (49 EUR a year) on 2026-12-23; activation and the identity check are his next steps, and he must save the activation QR code. Mac: Apple Developer Program, 99 USD a year, not bought. The build signs only in a hand-started run with `sign` (Mac) or `sign_windows` (Windows) ticked and the keys in the GitHub environment `signing`, which the owner still has to create (`svesht/packaging/SIGNING.md`). The signed path has never run on either system.
+- Signing (D32): Windows is signed. Certum issued the owner's Open Source certificate on 2026-12-31 (valid to 2027-12-31, thumbprint `7F0604A39028444F32C88BEF1A47AEE0A1A122CE`), the `signing` environment holds `CERTUM_EMAIL` and `CERTUM_TOTP`, and the first hand-started run with `sign_windows` ticked logged in at the first attempt and signed and time-stamped `Svesht.exe`, the speech recogniser, the uninstaller and `Setup.exe` (run 52935526652). A signed build is made only that way; pushes stay unsigned. Not seen yet: what SmartScreen shows a person who downloads it. Mac: Apple Developer Program, 99 USD a year, not bought; the signed Mac path has never run.
 - Why does the New chat button do nothing in the Mac window? Raise it upstream.
 - 4B does not hold the citation rules (D7, D8). Decided in D9: library first, quoted answers by default, 4B optional behind the check, 12B deferred.
 - Is a base map of Bulgaria acceptable for version 1, given upstream's detailed layers are US-only?

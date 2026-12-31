@@ -59,7 +59,7 @@ Not yet tried with a real certificate: the first signed run may show that an ent
 | Microsoft Artifact Signing | 9,99 USD a month | No | Private persons only in the US and Canada; organisations in the EU may. |
 
 Chosen (D32): Certum's Open Source certificate in the cloud. The repository is public since 23 December 2026 and the owner
-bought the certificate that day; activation and Certum's identity check were still to come.
+bought the certificate that day; Certum issued it on 31 December 2026, valid for one year.
 
 A new certificate does not silence SmartScreen at once: the blue window then names the publisher, and it stops appearing as
 downloads build the certificate's reputation.
@@ -108,7 +108,7 @@ the code this time, or sign by hand as below.
 To see beforehand whether Certum's program still installs and opens on GitHub's machine, tick "check_simplysign" instead:
 it uses no secrets and signs nothing.
 
-The first signed run is the first real test of the login. If it fails, the step "Log in to SimplySign" says what the window
+The first signed run passed on 31 December 2026, at the first login attempt. If a later one fails, the step "Log in to SimplySign" says what the window
 showed, and the run keeps a picture of the screen taken before anything was typed.
 
 ### Fallback: sign by hand, with the code from the phone
