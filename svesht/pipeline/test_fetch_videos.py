@@ -29,7 +29,7 @@ class Fetch(unittest.TestCase):
         Path(cmd[cmd.index('-o') + 1]).write_bytes(b'film')
         return SimpleNamespace(returncode=0)
 
-    def get(self, url, timeout=0):
+    def get(self, url, timeout=0, context=None):
         raise OSError('no network in tests')
 
     def fetch(self):

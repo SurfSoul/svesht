@@ -24,6 +24,7 @@ import argparse
 import csv
 import json
 import re
+import ssl
 import subprocess
 import sys
 import sysconfig
@@ -35,7 +36,7 @@ REGISTER = ROOT / 'svesht' / 'content' / 'videos' / 'videos.json'
 SOURCES = ROOT / 'svesht' / 'content' / 'sources.csv'
 PAGE = re.compile(r'^https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})$')
 TOOL = [sys.executable, '-m', 'yt_dlp']
-NEEDS = ['yt-dlp[default]', 'deno', 'imageio-ffmpeg']
+NEEDS = ['yt-dlp[default]', 'deno', 'imageio-ffmpeg', 'certifi']
 # H.264 picture and AAC sound first: every computer's own player takes them. Then whatever fits in 720 lines.
 FORMAT = 'bv*[height<=720][vcodec^=avc1]+ba[acodec^=mp4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]'
 
@@ -70,14 +71,26 @@ def licence(url, run=subprocess.run, tool=TOOL):
     return r.stdout.strip() if r.returncode == 0 else ''
 
 
-def still(key, to, get=urllib.request.urlopen):
+def trusted():
+    """The authorities that sign websites' certificates: python.org's Python on a Mac has none of its own, so certifi's list
+    is used when it is there. The check is never turned off."""
     try:
-        with get(f'https://i.ytimg.com/vi/{key}/hqdefault.jpg', timeout=30) as r:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+def still(key, to, get=urllib.request.urlopen, say=print):
+    try:
+        with get(f'https://i.ytimg.com/vi/{key}/hqdefault.jpg', timeout=30, context=trusted()) as r:
             b = r.read(2_000_000)
         if b[:3] == b'\xff\xd8\xff':
             to.write_bytes(b)
-    except OSError:
-        pass                                                    # a film without a still is still shown
+            return
+        say(f'no still for {to.stem}: what came was not a picture')
+    except OSError as e:
+        say(f'no still for {to.stem} ({e}); the film is shown without one')
 
 
 def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urllib.request.urlopen, say=print, tool=TOOL):
@@ -96,6 +109,8 @@ def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urlli
             continue
         if to.is_file():
             say(f'already here: {vid}')
+            if not (out / f'{vid}.jpg').is_file():
+                still(m.group(1), out / f'{vid}.jpg', get, say)
             got.append(vid)
             continue
         lic = licence(url, run, tool)
@@ -106,7 +121,7 @@ def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urlli
         if r.returncode != 0 or not to.is_file():
             say(f'not fetched (yt-dlp stopped): {vid}')
             continue
-        still(m.group(1), out / f'{vid}.jpg', get)
+        still(m.group(1), out / f'{vid}.jpg', get, say)
         say(f'fetched: {vid}  {to.stat().st_size / 1e6:.1f} MB  licence: {lic}')
         got.append(vid)
     say(f'{len(got)} film(s) in {out}')
