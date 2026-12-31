@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """Pack videos for download from inside the app (the „Добавки“ page, svesht/pipeline/extras.py and videos.py).
 
-  python3 svesht/pipeline/pack_videos.py --files ~/Desktop/svesht-videos --out ~/Desktop/svesht-videos-packed
+  python3 svesht/pipeline/pack_videos.py                               the fetched films and Свещ's own, into ~/Desktop/svesht-videos-pack
+  python3 svesht/pipeline/pack_videos.py --try ~/SveshtData            the same, and put them into that data folder to look at in the app
+  python3 svesht/pipeline/pack_videos.py --files <folder> --out <folder>
 
 Input:
   svesht/content/videos/videos.json   the register of films: id, title, publisher, the address of the original, the licence
                                       and the page that states it, topic, length in seconds
   svesht/content/sources.csv          a film is packed only when the row with its id says status: approved
-  --files                             a folder with <id>.mp4 (or .webm) for each film, whole and unedited, and optionally
+  --files                             (may be given more than once; when left out: ~/Desktop/svesht-films, where
+                                      fetch_videos.py saves, and svesht/content/films/built, Свещ's own films)
+                                      a folder with <id>.mp4 (or .webm) for each film, whole and unedited, and optionally
                                       <id>.jpg or .png, a still to show in the list, and <id>.vtt, its text with times.
                                       A film whose file is not there yet is left out and named; the others are packed
 Output, in --out:
   svesht-videos-bg-<date>.zip.01, …   one zip, cut into pieces of at most 250 MB (the storage's upload page takes one file
                                       of up to 315 MB at a time)
   extras-videos.json                  the "videos" entry for svesht/pipeline/extras-v1.json
+
+--try <data folder> then opens the pack the way the app would after a download and adds the films to that folder's
+library, so the owner sees them in his own app before anything is uploaded. It changes that one folder only.
 
 A film whose row is not approved stops the run. Each film's record
 carries a line in Bulgarian with its author, its licence and its original address; the app shows it under the film.
@@ -26,6 +33,7 @@ import csv
 import datetime
 import hashlib
 import json
+import io
 import re
 import sys
 import zipfile
@@ -39,6 +47,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTER = ROOT / 'svesht' / 'content' / 'videos' / 'videos.json'
 SOURCES = ROOT / 'svesht' / 'content' / 'sources.csv'
 PIECE = 250 * 1000 * 1000
+OWN = ROOT / 'svesht' / 'content' / 'films' / 'built'
+FETCHED = Path('~/Desktop/svesht-films')
 BASE = 'https://' + extras.KINDS['videos']['host'] + '/videos/'
 
 
@@ -51,7 +61,9 @@ def credit(v):
 
 def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE, say=print):
     """Write the pieces and extras-videos.json into `out`. Returns the entry."""
-    files, out = Path(files).expanduser(), Path(out).expanduser()
+    folders = [Path(f).expanduser() for f in ([files] if isinstance(files, (str, Path)) else files)]
+    out = Path(out).expanduser()
+    find = lambda vid, exts: next((f / f'{vid}.{e}' for f in folders for e in exts if (f / f'{vid}.{e}').is_file()), None)
     date = date or datetime.date.today().isoformat()
     if not re.fullmatch(r'20\d\d-\d\d-\d\d', date):
         raise SystemExit(f'--date should be like 2026-12-24, not {date!r}')
@@ -60,7 +72,7 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
     members, recs = [], []
     for v in json.loads(Path(register).read_text(encoding='utf-8')):
         vid, row = v['id'], v.get('source') or v['id']     # source: the guide a film of Свещ's own is made from; its row decides
-        film = next((files / f'{vid}.{e}' for e in ('mp4', 'webm') if (files / f'{vid}.{e}').is_file()), None)
+        film = find(vid, ('mp4', 'webm'))
         if not film:
             say(f'left out, no file yet: {vid}')          # a film whose file has not arrived waits; the others are packed
             continue
@@ -75,15 +87,15 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
             rec['duration'] = int(v['duration'])
         members.append((film, path))
         recs.append(rec)
-        still = next((files / f'{vid}.{e}' for e in ('jpg', 'png') if (files / f'{vid}.{e}').is_file()), None)
+        still = find(vid, ('jpg', 'png'))
         if still:
             if not videos.looks_right(still):
                 raise SystemExit(f'{still.name}: not a picture')
             tpath = f'metadata/videos/svesht/{still.name}'
             members.append((still, tpath))
             recs.append({'path': tpath, 'kind': 'metadata', 'title': v['title'], 'collection': videos.COLLECTION, 'video_path': path, 'thumbnail_path': tpath})
-        text = files / f'{vid}.vtt'
-        if text.is_file():
+        text = find(vid, ('vtt',))
+        if text:
             if not videos.looks_right(text):
                 raise SystemExit(f'{text.name}: not a WebVTT text')
             xpath = f'transcripts/svesht/{text.name}'
@@ -91,7 +103,7 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
             recs.append({'path': xpath, 'kind': 'transcript', 'title': v['title'], 'collection': videos.COLLECTION, 'video_path': path, 'vtt_path': xpath,
                          'caption_type': 'Текст на Свещ'})
     if not recs:
-        raise SystemExit(f'no film of the register has its file in {files}')
+        raise SystemExit('no film of the register has its file in ' + ', '.join(map(str, folders)))
     try:
         videos.records(recs, [m[1] for m in members])       # what the app will accept, checked here first
     except ValueError as e:
@@ -128,13 +140,41 @@ def pack(files, out, register=REGISTER, sources=SOURCES, date=None, piece=PIECE,
     return entry
 
 
+def try_in(out, data, say=print):
+    """Open the pieces in `out` as the app would after a download and add the films to <data>/library-data."""
+    out, lib = Path(out).expanduser(), Path(data).expanduser() / 'library-data'
+    if not (lib / 'catalog.json').is_file():
+        raise SystemExit(f'{lib} has no catalog.json: give the data folder the app runs with')
+    pieces = sorted(out.glob('svesht-videos-bg-*.zip.[0-9][0-9]'))
+    with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in pieces))) as z:
+        names = [n for n in z.namelist() if n != videos.MANIFEST]
+        if videos.MANIFEST not in z.namelist() or not all(videos.allowed(n) for n in names):
+            raise SystemExit('the pack holds a name the app does not accept')
+        videos.records(json.loads(z.read(videos.MANIFEST)), names)
+        for sub in ('videos/svesht', 'metadata/videos/svesht', 'transcripts/svesht'):   # an older pack's files this one no longer holds
+            folder = lib.joinpath(*sub.split('/'))
+            for old in (folder.iterdir() if folder.is_dir() else ()):
+                if old.is_file() and f'{sub}/{old.name}' not in names and videos.allowed(f'{sub}/{old.name}'):
+                    old.unlink()
+        for n in names + [videos.MANIFEST]:
+            to = lib.joinpath(*n.split('/'))
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_bytes(z.read(n))
+    n = videos.merge(lib, re.search(r'20\d\d-\d\d-\d\d', pieces[0].name).group(0))
+    say(f'{n} films are now in {lib}. Start the app with this data folder and open „Видеоклипове“.')
+    return n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Pack approved videos into pieces for download from inside the app (no network).')
-    ap.add_argument('--files', required=True, help='the folder that holds <id>.mp4 for each film in the register')
-    ap.add_argument('--out', required=True, help='a folder for the pieces and extras-videos.json')
+    ap.add_argument('--files', action='append', help='a folder that holds <id>.mp4 for films of the register; may be repeated')
+    ap.add_argument('--out', default='~/Desktop/svesht-videos-pack', help='a folder for the pieces and extras-videos.json')
+    ap.add_argument('--try', dest='data', help='also put the films into this data folder, to look at them in the app')
     ap.add_argument('--date', help='the date in the pack\'s name (today when left out)')
     a = ap.parse_args(argv)
-    pack(a.files, a.out, date=a.date)
+    pack(a.files or [FETCHED, OWN], a.out, date=a.date)
+    if a.data:
+        try_in(a.out, a.data)
     return 0
 
 
