@@ -5,6 +5,7 @@
   "source_url": "https://github.com/SurfSoul/svesht",
   "site_url": "https://svesht.bg",
   "minisign_public_key": "",
+  "os_icons": "logos",
   "windows": {
     "version": "0.1.0",
     "file": "Svesht-0.1.0-Setup.exe",

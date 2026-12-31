@@ -41,17 +41,21 @@ h1,h2,h3,p{margin:0}
 .hero h1{font-family:var(--display);font-weight:900;font-size:clamp(40px,6.6vw,84px);line-height:1.04;letter-spacing:-.02em;overflow-wrap:break-word}
 .c-coral{color:var(--coral)} .c-yellow{color:var(--yellow)} .c-mint{color:var(--mint)} .c-lilac{color:var(--lilac)}
 .lead{font-size:20px;line-height:1.55;color:var(--soft);max-width:600px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
+.cta{display:flex;flex-wrap:wrap;gap:16px 12px}
 .btn{display:flex;flex-direction:column;justify-content:center;min-height:44px;text-decoration:none;padding:14px 26px;border-radius:999px;background:var(--coral);color:var(--base)}
 .btn b{font-family:var(--display);font-weight:700;font-size:18px}
 .btn small{font-size:13px;font-weight:600}
 .btn.alt{background:var(--mint)}
 .btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
 .btn:hover{background:var(--yellow);color:var(--base)}
-.btn.os{flex-direction:row;align-items:center;gap:14px;padding:16px 30px 16px 24px}
-.btn.os>span{display:flex;flex-direction:column} .btn.os b{font-size:20px} .os-icon{flex:none}
-.btn.wait,.btn.wait:hover{background:transparent;color:var(--muted);border:1.5px dashed var(--line);cursor:default}
-.btn.wait small{color:var(--yellow)}
+.btn.os{flex:1 1 230px;flex-direction:row;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:14px 16px;border-radius:20px;background:var(--text);border:2px solid var(--text);box-shadow:0 5px 0 var(--line)}
+.btn.os b{font-size:14px;line-height:1.3} .os-icon{flex:none}
+.btn.os:hover{background:var(--yellow);border-color:var(--yellow)}
+.btn.wait,.btn.wait:hover{background:transparent;color:var(--muted);border:2px dashed var(--line);box-shadow:none;cursor:default}
+.btn.join{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:20px 26px;border-radius:20px;background:var(--yellow);box-shadow:0 5px 0 var(--line)}
+.btn.join span{display:flex;flex-direction:column;gap:4px} .btn.join b{font-size:22px} .btn.join small{font-size:16px}
+.btn.join i{flex:none;display:grid;place-items:center;width:48px;height:48px;border:2px solid currentColor;border-radius:50%}
+.btn.join:hover{background:var(--mint)}
 .fine{font-size:14px;color:var(--muted)}
 .hero-art{flex:1 1 380px;min-width:0;display:flex;justify-content:center;align-items:flex-end}
 .hero-art img{display:block;width:400px;max-width:100%;height:auto;border-radius:200px 200px 0 0;border:5px solid var(--yellow);border-bottom:0}

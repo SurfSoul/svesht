@@ -247,6 +247,25 @@ OS_ICONS = {
            '<path d="M2.5 25h27l-2.5-5h-22z"/></svg>',
 }
 
+# The makers' own marks, plain and in one colour, used when site.json says "os_icons": "logos" (the owner's choice, D39).
+# They are trademarks of Microsoft and of Apple; any other value of os_icons brings our drawings above back.
+OS_LOGOS = {
+    "windows": '<svg class="os-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor">'
+               '<path d="M1 1h10.5v10.5H1zM12.5 1H23v10.5H12.5zM1 12.5h10.5V23H1zM12.5 12.5H23V23H12.5z"/></svg>',
+    "mac": '<svg class="os-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor">'
+           '<path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 '
+           '1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 '
+           '3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559'
+           '-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052'
+           '-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
+}
+# the package that needs no installing: a box, ours
+BOX_ICON = ('<svg class="os-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.500 4.500 8.500-4.500V7z"/>'
+            '<path d="M3.5 7 12 11.500 20.500 7M12 11.500v10"/></svg>')
+ARROW = ('<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" '
+         'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+
 WINDOWS_WARNING = ("<p>Свещ е нов и Windows още не го познава, затова може да покаже синия прозорец „Windows защити вашия "
                    "компютър“. Изберете „Повече информация“, проверете, че издателят е същият, и натиснете „Изпълни въпреки това“.</p>")
 
@@ -391,14 +410,18 @@ def render(dest, cfg, guides, offline, preview, zip_name="", zip_size=0, zip_dig
             app.update(app_cta="", app_fine="Приложението за Windows се изтегля от "
                        + (f'<a href="{esc(site)}" rel="noopener">{esc(site)}</a>' if site else "официалния сайт на Свещ") + ", когато имате интернет. То е безплатно.")
         else:
-            # the two systems side by side, each with a drawing of our own (Microsoft's and Apple's logos need a licence);
-            # the Mac one is no link, so nothing can be pressed before there is a signed package behind it
-            systems = (f'<a class="btn os" href="{esc(win["url"])}" rel="noopener">{OS_ICONS["windows"]}<span><b>Свещ за Windows</b>'
-                       f'<small>.exe · {size_bg(win["size"])} · Windows 10 и 11</small></span></a>'
-                       f'<span class="btn os wait" aria-disabled="true">{OS_ICONS["mac"]}<span><b>Свещ за Mac</b><small>Очаквайте скоро</small></span></span>')
-            cta = systems + '</div><div class="cta">' + zip_btn.format(kind=" ghost", label="Без инсталиране") + read_btn
-            fine = (f'Версия {esc(version)}{dated} · безплатно · приложението за Windows се инсталира, а „Без инсталиране“ се отваря '
-                    'направо в браузъра на всеки компютър · <a href="proverka.html">проверка на файла</a>')
+            # one row of equal buttons, as on lastbook.org (the owner's ask): Windows, the Mac as coming, and the package that
+            # needs no installing in the place of Linux. The Mac one is no link, so nothing can be pressed before there is a
+            # signed package behind it. Under the row, a wide way in to „Включете се“.
+            icons = OS_LOGOS if cfg.get("os_icons") == "logos" else OS_ICONS
+            systems = (f'<a class="btn os" href="{esc(win["url"])}" rel="noopener">{icons["windows"]}<b>Изтеглете за Windows</b></a>'
+                       f'<span class="btn os wait" aria-disabled="true">{icons["mac"]}<b>За Mac: очаквайте скоро</b></span>')
+            cta = (systems + f'<a class="btn os" href="{esc(zip_name)}" download>{BOX_ICON}<b>Без инсталиране (.zip)</b></a>'
+                   '<a class="btn join" href="#vklyuchete"><span><b>Помогнете да направим Свещ</b>'
+                   f'<small>Свещ се прави от доброволци. Трябвате ни и вие.</small></span><i>{ARROW}</i></a>')
+            fine = (f'Версия {esc(version)}{dated} · безплатно · за Windows: .exe, {size_bg(win["size"])}, Windows 10 и 11 · '
+                    f'без инсталиране: .zip, {size_bg(zip_size)}, отваря се в браузъра на всеки компютър · '
+                    '<a href="biblioteka/index.html">четете тук, в браузъра</a> · <a href="proverka.html">проверка на файла</a>')
             app.update(app_cta=f'<div class="cta">{systems}</div>',
                        app_fine=f'Версия {esc(win["version"])} · безплатно · подписано от „{esc(win["signer"])}“ · '
                                 '<a href="proverka.html#windows">проверка на файла</a> · версията за Mac се подготвя</p>'

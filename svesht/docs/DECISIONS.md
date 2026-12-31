@@ -376,10 +376,10 @@ The owner looked at the twelve silent films on 2026-12-31: "they look ok but I s
 - It runs on the owner's Mac because the cloud workspace may not reach the voice file's host. The silent films are kept in `svesht/content/films/built/`, so the Mac needs neither Node nor Playwright.
 - `pack_videos.py` takes the films from `~/Desktop/svesht-films` (fetched and spoken) before `built/`, and `--try <data folder>` puts the pack into a data folder to look at in the app before anything is uploaded.
 
-### D39 (2026-12-31): The top of the home page offers Windows and shows the Mac as coming, with icons of our own
+### D39 (2026-12-31): The top of the home page has download buttons laid out as on lastbook.org, with the systems' own marks
 
-The owner asked on 2026-12-31: "on the website can we make an icon for Windows and another saying soon on Mac".
+The owner asked on 2026-12-31: "on the website can we make an icon for Windows and another saying soon on Mac", and, shown a first version with drawn icons and a picture of Lastbook's buttons, "can we do it like them?".
 
-- The first row of buttons at the top of the home page is „Свещ за Windows“ (the signed installer of D35) and „Свещ за Mac · Очаквайте скоро“, which is no link. The package without installing and „Четете тук“ stay in a second row. The same pair stands in the „Приложението“ section.
-- The icons are drawings of our own (a desktop screen, a laptop), not the Windows and Apple logos: Microsoft's trademark guidelines allow its logos and icons only under a licence, and Apple's likewise need its written consent. The names "Windows" and "Mac" in text are fine.
+- One row of three equal buttons at the top of the home page: „Изтеглете за Windows“ (the signed installer of D35), „За Mac: очаквайте скоро“, which is no link, and „Без инсталиране (.zip)“ in the place where Lastbook has Linux. Under them a wide button to „Включете се“. „Четете тук“ is a link in the line under the buttons and „Библиотека“ in the menu. Свещ's colours and fonts, not Lastbook's.
+- The Windows and Mac buttons carry Microsoft's and Apple's marks in one colour (`"os_icons": "logos"` in `site.json`). The owner chose this after being told that Microsoft's trademark guidelines allow its logos only under a licence and that Apple's need its consent; the risk is a request to take them down. Removing that line from `site.json` brings back drawings of our own (a screen, a laptop), kept in `OS_ICONS`.
 - The Mac button becomes a link only when a signed and notarised package exists.

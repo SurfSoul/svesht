@@ -43,6 +43,7 @@ Anyone can change a copy before passing it on, zipped or installed. Three things
 | --- | --- |
 | `site.json` | version, `date` (the day of the upload, shown beside the version; set it at each release), contact address, link to the source code |
 | `site.json`, `windows` | the Windows installer the site offers (D35): version, file, address on the project's release page, size in bytes, SHA-256, signer. Without the entry the app is shown as „Очаквайте“. Publish the release on GitHub before uploading a site that has it |
+| `site.json`, `os_icons` | `"logos"` puts Microsoft's and Apple's marks on the Windows and Mac buttons (the owner's choice, D39; they are those companies' trademarks). Leave the line out for drawings of our own |
 | `release-notes.bg.md` | the text of a GitHub release, filled in by `.github/workflows/svesht-release.yml` |
 | `../pipeline/extras-v1.json` | the app's list of add-on files; the build copies it to the hosted site as `extras-v1.json` (never into the zip), where the app's „Добавки“ page asks for a newer copy (D29) |
 
