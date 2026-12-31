@@ -12,8 +12,13 @@ For each film in svesht/content/videos/videos.json whose address is a YouTube pa
 A film that is already in the folder is not fetched again. Nothing is uploaded anywhere and nothing else is fetched.
 
 This runs on the owner's computer, never in the app: the app's only network use stays the „Добавки“ page (D29).
-It needs the program yt-dlp:  .venv/bin/python -m pip install yt-dlp
 The owner chose on 2026-12-31 to fetch such films (D37); before that the films waited for their authors' own files.
+
+It needs three free programs, and on the first run puts them into the Python folder it was started from (the
+repository's .venv), nowhere else on the computer, with pip from pypi.org:
+  yt-dlp[default]   fetches the film; its yt-dlp-ejs part reads YouTube's page scripts
+  deno              runs those scripts; without it YouTube offers yt-dlp only streamed formats and the fetch fails
+  imageio-ffmpeg    brings ffmpeg, which joins a film's picture and sound: above 360 lines YouTube keeps them apart
 """
 import argparse
 import csv
@@ -21,6 +26,7 @@ import json
 import re
 import subprocess
 import sys
+import sysconfig
 import urllib.request
 from pathlib import Path
 
@@ -29,10 +35,38 @@ REGISTER = ROOT / 'svesht' / 'content' / 'videos' / 'videos.json'
 SOURCES = ROOT / 'svesht' / 'content' / 'sources.csv'
 PAGE = re.compile(r'^https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})$')
 TOOL = [sys.executable, '-m', 'yt_dlp']
+NEEDS = ['yt-dlp[default]', 'deno', 'imageio-ffmpeg']
+# H.264 picture and AAC sound first: every computer's own player takes them. Then whatever fits in 720 lines.
+FORMAT = 'bv*[height<=720][vcodec^=avc1]+ba[acodec^=mp4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]'
 
 
-def licence(url, run=subprocess.run):
-    r = run(TOOL + ['--no-playlist', '--skip-download', '--print', '%(license)s', url], capture_output=True, text=True)
+def helpers():
+    """(path of deno, path of ffmpeg), each None when it is not in this Python's folder."""
+    deno = next((p for p in (Path(sysconfig.get_path('scripts')) / n for n in ('deno', 'deno.exe')) if p.is_file()), None)
+    try:
+        import imageio_ffmpeg
+        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:                                           # not installed, or no ffmpeg for this computer
+        ffmpeg = None
+    return deno, ffmpeg
+
+
+def ready(say=print):
+    """Install what is missing into this Python's folder, then build yt-dlp's command line."""
+    deno, ffmpeg = helpers()
+    if not (deno and ffmpeg) or subprocess.run(TOOL + ['--version'], capture_output=True).returncode != 0:
+        if sys.prefix == sys.base_prefix:
+            raise SystemExit('Start this with the repository\'s own Python, so nothing is installed outside it:  .venv/bin/python svesht/pipeline/fetch_videos.py')
+        say(f'installing into {sys.prefix}: ' + ', '.join(NEEDS))
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', '--upgrade'] + NEEDS, check=True)
+        deno, ffmpeg = helpers()
+    if not (deno and ffmpeg):
+        raise SystemExit(f"still missing after the install: {'' if deno else 'deno '}{'' if ffmpeg else 'ffmpeg'}")
+    return TOOL + ['--js-runtimes', f'deno:{deno}', '--ffmpeg-location', str(ffmpeg)]
+
+
+def licence(url, run=subprocess.run, tool=TOOL):
+    r = run(tool + ['--no-playlist', '--skip-download', '--print', '%(license)s', url], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else ''
 
 
@@ -46,7 +80,7 @@ def still(key, to, get=urllib.request.urlopen):
         pass                                                    # a film without a still is still shown
 
 
-def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urllib.request.urlopen, say=print):
+def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urllib.request.urlopen, say=print, tool=TOOL):
     out = Path(out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     with open(sources, encoding='utf-8', newline='') as f:
@@ -64,11 +98,11 @@ def fetch(out, register=REGISTER, sources=SOURCES, run=subprocess.run, get=urlli
             say(f'already here: {vid}')
             got.append(vid)
             continue
-        lic = licence(url, run)
+        lic = licence(url, run, tool)
         if 'creative commons' not in lic.lower():
             say(f"skipped, YouTube does not show a Creative Commons licence (it says {lic or 'nothing'!r}): {vid}")
             continue
-        r = run(TOOL + ['--no-playlist', '-f', 'b[ext=mp4][height<=720]/b[height<=720]', '--remux-video', 'mp4', '-o', str(to), url])
+        r = run(tool + ['--no-playlist', '-f', FORMAT, '--merge-output-format', 'mp4', '--remux-video', 'mp4', '-o', str(to), url])
         if r.returncode != 0 or not to.is_file():
             say(f'not fetched (yt-dlp stopped): {vid}')
             continue
@@ -83,9 +117,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Fetch the approved, Creative Commons YouTube films of the register (runs on the owner\'s computer).')
     ap.add_argument('--out', default='~/Desktop/svesht-films', help='the folder for the films')
     a = ap.parse_args(argv)
-    if subprocess.run(TOOL + ['--version'], capture_output=True).returncode != 0:
-        raise SystemExit(f'yt-dlp is missing. Run first:  {sys.executable} -m pip install yt-dlp')
-    fetch(a.out)
+    fetch(a.out, tool=ready())
     return 0
 
 
