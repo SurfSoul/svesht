@@ -16,10 +16,12 @@ A voice can still misread a word or a number, and a wrong number is the worst bu
 to its end before it ships. The lines that hold a number are printed after each film for that.
 
 On the first run this installs, with pip, into the Python folder it was started from (the repository's .venv) and nowhere
-else: piper-tts (the voice program, GPL-3; it is only used here, not shipped) and imageio-ffmpeg (brings ffmpeg). The
+else: piper-tts (the voice program, GPL-3; it is only used here, not shipped), imageio-ffmpeg (brings ffmpeg) and certifi
+(the list of authorities that sign websites' certificates, which python.org's Python on a Mac lacks). The
 voice file, 63 MB, comes once from huggingface.co into that same folder.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -30,7 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BUILT = HERE / 'built'
 VOICE = 'bg_BG-dimitar-medium'
-NEEDS = ['piper-tts', 'imageio-ffmpeg']
+NEEDS = ['piper-tts', 'imageio-ffmpeg', 'certifi']
 PAUSE = 0.7                       # seconds of quiet after each sentence, so the eye can finish the drawing
 CUE = re.compile(r'(\d\d):(\d\d):(\d\d\.\d\d\d) --> (\d\d):(\d\d):(\d\d\.\d\d\d)\n(.+?)(?:\n\n|\Z)', re.S)
 
@@ -48,6 +50,7 @@ def ready(say=print):
     """Install what is missing into this Python's folder and fetch the voice once. Returns (ffmpeg, the voice file)."""
     def have():
         try:
+            import certifi  # noqa: F401
             import imageio_ffmpeg
             import piper_tts  # noqa: F401
             return imageio_ffmpeg.get_ffmpeg_exe()
@@ -67,7 +70,13 @@ def ready(say=print):
     if not (model.is_file() and model.with_name(model.name + '.json').is_file()):
         say(f'fetching the voice {VOICE} (63 MB) into {folder}')
         folder.mkdir(parents=True, exist_ok=True)
-        subprocess.run([sys.executable, '-m', 'piper_tts.download_voices', VOICE, '--download-dir', str(folder)], check=True)
+        import certifi
+        # python.org's Python on a Mac comes without the list of authorities that sign websites' certificates, and the fetch
+        # then stops with CERTIFICATE_VERIFY_FAILED. certifi brings that list; the check itself stays on.
+        env = dict(os.environ, SSL_CERT_FILE=os.environ.get('SSL_CERT_FILE') or certifi.where())
+        if subprocess.run([sys.executable, '-m', 'piper_tts.download_voices', VOICE, '--download-dir', str(folder)], env=env).returncode != 0:
+            raise SystemExit('The voice file could not be fetched from huggingface.co (the lines above say why). If they name a certificate, '
+                             'the network here may be filtering that site: try another network, such as a phone hotspot.')
     return ffmpeg, model
 
 
