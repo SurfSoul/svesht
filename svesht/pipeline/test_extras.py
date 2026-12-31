@@ -453,6 +453,23 @@ class Downloads(Base):
         self.assertEqual(videos.merge(lib), 2)                           # again (a refreshed seed): still two, none twice
         self.assertEqual(len(json.loads((lib / 'catalog.json').read_text(encoding='utf-8'))), len(now))
 
+    def test_a_film_brings_its_text_and_one_without_a_file_waits(self):
+        import videos
+        self.guides()
+        src = self.films()
+        (src / 'film-a.vtt').write_text('WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nПокрийте главата.\n', encoding='utf-8')
+        (src / 'film-b.mp4').unlink()                                    # its file has not arrived: packed without it
+        self.list_map(self.packed_films(src))
+        extras.start(['videos'])
+        self.assertEqual(self.wait()['state'], 'done')
+        lib = self.data / 'library-data'
+        now = json.loads((lib / 'catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual([r['title'] for r in now if r['kind'] == 'video'], ['Първи'])
+        text = [r for r in now if r['kind'] == 'transcript']
+        self.assertEqual([(r['vtt_path'], r['video_path']) for r in text], [('transcripts/svesht/film-a.vtt', 'videos/svesht/film-a.mp4')])
+        self.assertTrue((lib / 'transcripts/svesht/film-a.vtt').read_text(encoding='utf-8').startswith('WEBVTT'))
+        self.assertFalse(videos.allowed('transcripts/svesht/film-a.txt'))
+
     def test_a_film_that_is_not_approved_is_never_packed(self):
         for status in ('candidate', 'asked', ''):
             src = self.films(status)

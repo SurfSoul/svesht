@@ -6,6 +6,7 @@ A pack is one zip (svesht/pipeline/pack_videos.py makes it, extras.py fetches an
 
     videos/svesht/<name>.mp4|webm             the films, whole and unedited
     metadata/videos/svesht/<name>.jpg|png     a still for each, optional
+    transcripts/svesht/<name>.vtt             what is said or shown in a film, with times, optional (the film's page shows it)
     manifests/svesht-videos.json              the record list: title, author, licence, the address of the original
 
 Rules kept here:
@@ -16,8 +17,8 @@ Rules kept here:
     older pack; the guides' own records are never touched. engine/library.py's build reads the same record list from
     manifests/, so a rebuilt library keeps the videos.
 
-The search index is not touched: these films have no transcript, so there is no spoken text to search. They are found on
-the Videos page, by title.
+The search index is not touched, so search and Chat do not find a film by its words; a film's own page shows its text
+when the pack brings one. Films are found on the Videos page, by title.
 
 Standard library only.
 """
@@ -29,20 +30,22 @@ from pathlib import Path
 
 MANIFEST = 'manifests/svesht-videos.json'
 VIDEO = re.compile(r'^videos/svesht/[a-z0-9][a-z0-9-]{0,60}\.(mp4|webm)$')
+TEXTS = re.compile(r'^transcripts/svesht/[a-z0-9][a-z0-9-]{0,60}\.vtt$')
 THUMB = re.compile(r'^metadata/videos/svesht/[a-z0-9][a-z0-9-]{0,60}\.(jpg|png)$')
 COLLECTION = 'Свещ: видеоклипове'
 MARK = 'svesht_videos'           # on a catalogue record: it came from a video pack (the value is the pack's date)
 MOST = 200                       # records in one pack
 TEXT = ('path', 'title', 'kind', 'publisher', 'collection', 'category', 'source_url', 'license', 'license_url', 'notes',
-        'upload_date', 'retrieved_at', 'video_path', 'thumbnail_path', 'language')
+        'upload_date', 'retrieved_at', 'video_path', 'thumbnail_path', 'vtt_path', 'caption_type', 'language')
 NEEDED = ('title', 'publisher', 'source_url', 'license', 'license_url')   # a video without these is not shown to anyone
 MAGIC = {'mp4': lambda b: b[4:8] == b'ftyp', 'webm': lambda b: b[:4] == b'\x1a\x45\xdf\xa3',
-         'jpg': lambda b: b[:3] == b'\xff\xd8\xff', 'png': lambda b: b[:8] == b'\x89PNG\r\n\x1a\n'}
+         'jpg': lambda b: b[:3] == b'\xff\xd8\xff', 'png': lambda b: b[:8] == b'\x89PNG\r\n\x1a\n',
+         'vtt': lambda b: b[:6] == b'WEBVTT'}
 
 
 def allowed(name):
     """May a zip of videos hold a file of this name?"""
-    return name == MANIFEST or bool(VIDEO.match(name) or THUMB.match(name))
+    return name == MANIFEST or bool(VIDEO.match(name) or THUMB.match(name) or TEXTS.match(name))
 
 
 def looks_right(path):
@@ -76,11 +79,13 @@ def records(raw, names):
             films.add(path)
         elif kind == 'metadata' and THUMB.match(path) and r.get('thumbnail_path') == path:
             pass
+        elif kind == 'transcript' and TEXTS.match(path) and r.get('vtt_path') == path:
+            pass
         else:
             raise ValueError('bad record')
         used.add(path)
         out.append(dict(r))
-    if used != names or not films or any(r['kind'] == 'metadata' and r.get('video_path') not in films for r in out):
+    if used != names or not films or any(r['kind'] != 'video' and r.get('video_path') not in films for r in out):
         raise ValueError('files and records do not match')
     return out
 
