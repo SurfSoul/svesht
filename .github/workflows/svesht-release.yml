@@ -1,0 +1,87 @@
+# Puts a signed Windows installer into a DRAFT release on GitHub. A draft is seen only by people who can write to the
+# repository: nothing here is public until the owner opens the draft on the Releases page and presses "Publish release".
+# The file is not built again: it is taken, as signed, from a finished run of "Свещ installers" on the branch `svesht`,
+# and checked first (the run, the checksum beside the file, the signature and who signed). A published release is never changed.
+name: Свещ release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'The number of the signed "Свещ installers" run (the digits at the end of its address)'
+        required: true
+        type: string
+
+permissions:
+  contents: write   # to make the draft release and attach the files
+  actions: read     # to read the other run and take its files
+
+concurrency:
+  group: svesht-release
+  cancel-in-progress: false
+
+env:
+  RUN_ID: ${{ inputs.run_id }}
+  # The owner's Certum certificate ("Open Source Developer Deyan Ivanov", to 31 Dec 2027). A thumbprint is public: every signed
+  # file carries it. The variable CERTUM_CERT_SHA1 replaces it when the certificate is renewed.
+  THUMBPRINT: ${{ vars.CERTUM_CERT_SHA1 || '7F0604A39028444F32C88BEF1A47AEE0A1A122CE' }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  draft:
+    name: Draft release with the signed Setup.exe
+    runs-on: windows-2025   # Windows itself checks the signature
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The run must be a finished, successful build of the branch svesht
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUN_ID -notmatch '^\d+$') { throw "run_id must be digits only" }
+          $run = gh api "repos/$env:GH_REPO/actions/runs/$env:RUN_ID" | ConvertFrom-Json
+          if ($run.path -ne '.github/workflows/svesht-installers.yml') { throw "run $env:RUN_ID is not a run of svesht-installers.yml: $($run.path)" }
+          if ($run.head_branch -ne 'svesht') { throw "run $env:RUN_ID built the branch $($run.head_branch), not svesht" }
+          if ($run.conclusion -ne 'success') { throw "run $env:RUN_ID did not succeed: $($run.status) $($run.conclusion)" }
+          "BUILT_SHA=$($run.head_sha)" >> $env:GITHUB_ENV
+      - name: Take the signed files from that run
+        run: gh run download $env:RUN_ID --name svesht-windows-signed --dir in
+      - name: Check the file, its checksum and its signature
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setups = @(Get-ChildItem in/Svesht-*-Setup.exe)
+          if ($setups.Count -ne 1) { throw "expected one Setup.exe, found $($setups.Count)" }
+          $setup = $setups[0]
+          if ($setup.Name -notmatch '^Svesht-(\d+\.\d+\.\d+)-Setup\.exe$') { throw "unexpected file name: $($setup.Name)" }
+          $version = $Matches[1]
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup.FullName).Hash.ToLower()
+          $listed = ((Get-Content -LiteralPath "$($setup.FullName).sha256" -Raw).Trim() -split '\s+')[0].ToLower()
+          if ($hash -ne $listed) { throw "the file's SHA-256 $hash is not the one beside it: $listed" }
+          $s = Get-AuthenticodeSignature -LiteralPath $setup.FullName
+          if ($s.Status -ne 'Valid') { throw "not validly signed: $($s.Status) $($s.StatusMessage)" }
+          if ($s.SignerCertificate.Thumbprint -ne $env:THUMBPRINT) { throw "signed by another certificate: $($s.SignerCertificate.Thumbprint) $($s.SignerCertificate.Subject)" }
+          if (-not $s.TimeStamperCertificate) { throw "no time stamp: the signature would end with the certificate" }
+          Write-Output "signed and time-stamped: $($setup.Name) by $($s.SignerCertificate.Subject)"
+          Write-Output "version $version, $($setup.Length) bytes, sha256 $hash"
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "SETUP=$($setup.FullName)" >> $env:GITHUB_ENV
+          "SETUP_SHA256=$hash" >> $env:GITHUB_ENV
+      - name: Make or refresh the draft (a published release is left alone)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:VERSION"
+          $notes = (Get-Content -LiteralPath svesht/site/release-notes.bg.md -Raw -Encoding utf8).Replace('{version}', $env:VERSION).Replace('{file}', (Split-Path -Leaf $env:SETUP)).Replace('{sha256}', $env:SETUP_SHA256)
+          Set-Content -LiteralPath notes.md -Value $notes -Encoding utf8
+          # the list, not a lookup by tag: a draft has no tag yet, so GitHub does not find it by one
+          $all = gh api "repos/$env:GH_REPO/releases?per_page=100" | ConvertFrom-Json
+          $same = @($all | Where-Object { $_.tag_name -eq $tag })
+          if ($same | Where-Object { -not $_.draft }) { throw "release $tag is already published: a published file is never replaced; raise the version instead" }
+          foreach ($old in $same) { gh api -X DELETE "repos/$env:GH_REPO/releases/$($old.id)"; if ($LASTEXITCODE) { throw "could not remove the older draft $($old.id)" } }
+          gh release create $tag $env:SETUP "$env:SETUP.sha256" --draft --target $env:BUILT_SHA --title "Свещ $env:VERSION" --notes-file notes.md
+          if ($LASTEXITCODE) { throw "the draft was not made" }
+          Write-Output "Draft $tag is on the Releases page. It is not public until the owner publishes it." >> $env:GITHUB_STEP_SUMMARY

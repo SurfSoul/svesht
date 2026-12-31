@@ -1,8 +1,16 @@
 {
   "version": "0.1.0",
-  "date": "2026-12-24",
+  "date": "2026-12-31",
   "contact_email": "info@svesht.bg",
   "source_url": "https://github.com/SurfSoul/svesht",
   "site_url": "https://svesht.bg",
-  "minisign_public_key": ""
+  "minisign_public_key": "",
+  "windows": {
+    "version": "0.1.0",
+    "file": "Svesht-0.1.0-Setup.exe",
+    "url": "https://github.com/SurfSoul/svesht/releases/download/v0.1.0/Svesht-0.1.0-Setup.exe",
+    "size": 45001024,
+    "sha256": "ecfd16cb2d33492a37886bab42a8bf9d41b69f66929b5d4ce68cc06f4a72f85f",
+    "signer": "Open Source Developer Deyan Ivanov"
+  }
 }
