@@ -365,3 +365,14 @@ Offered links on svesht.bg to the films of the Red Cross, the fire service and o
 - The page says the films need the Internet, belong to their publishers, were not made, changed or watched in full by Свещ, and that the number is 112 whatever an older film shows. A film known to show another emergency number is left out.
 - Checked on 2026-12-31: every link opened the named film on the named channel. The automatic captions of 12 films were read and speak of 112 only; 7 films have no captions and the 4 ПСС lectures were not read. Nobody has watched the films.
 - The offline copy has no such page: it holds only what works with no network. Films that work offline are the app's Videos add-on (D34, D36, D37); this page is temporary until that is filled.
+
+### D38 (2026-12-31): Свещ's own films get a Bulgarian voice, made on the owner's computer
+
+The owner looked at the twelve silent films on 2026-12-31: "they look ok but I still don't hear Bulgarian audio".
+
+- `svesht/content/films/voice_films.py` has Piper's voice „Димитър“ (`bg_BG-dimitar-medium`) speak each film's own sentences and writes the film again, each frame lasting as long as its sentence plus a short pause. The words stay the guide's.
+- Licence: the voice's recordings are CC0 and its model MIT (the voice's model card), so the spoken films may be published. The program `piper-tts` is GPL-3; it is used to make the files and is not shipped.
+- Numbers are said in Bulgarian words (112 as „сто и дванадесет“, checked from the program's own pronunciation rules). Because a wrong number is the worst bug, the owner listens to every spoken film to its end before it ships; the script lists the lines that hold a number.
+- It runs on the owner's Mac because the cloud workspace may not reach the voice file's host. The silent films are kept in `svesht/content/films/built/`, so the Mac needs neither Node nor Playwright.
+- `pack_videos.py` takes the films from `~/Desktop/svesht-films` (fetched and spoken) before `built/`, and `--try <data folder>` puts the pack into a data folder to look at in the app before anything is uploaded.
+
