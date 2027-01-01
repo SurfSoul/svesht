@@ -104,7 +104,7 @@ h1,h2,h3,p{margin:0}
 .two ul{margin:0;padding-left:1.2em;color:var(--soft);display:flex;flex-direction:column;gap:6px}
 .two li b{color:var(--text)}
 .steps{display:flex;flex-wrap:wrap;gap:32px}
-.step{flex:1 1 280px;display:flex;flex-direction:column;gap:10px}
+.step{flex:1 1 230px;display:flex;flex-direction:column;gap:10px}
 .step .n{font-family:var(--display);font-weight:300;font-size:72px;line-height:1}
 .step h3{font-size:22px;font-weight:800;line-height:1.25}
 .step p{font-size:16px;line-height:1.55;color:var(--soft)}

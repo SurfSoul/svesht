@@ -132,6 +132,25 @@ class Preview(unittest.TestCase):
             self.assertFalse([n for n in z.namelist() if n.endswith("filmi.html")])
             self.assertNotIn("filmi.html", z.read(f"{self.zip.stem}/index.html").decode("utf-8"))
 
+    def test_steps_and_questions_say_what_each_copy_is(self):
+        """With a `windows` entry the website explains both downloads; the offline copy speaks of itself alone. Neither
+        promises an AI model: this version has none, and the page says so."""
+        import json
+        cfg = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
+        home = (self.out / "online" / "index.html").read_text(encoding="utf-8")
+        with zipfile.ZipFile(self.zip) as z:
+            copy = z.read(f"{self.zip.stem}/index.html").decode("utf-8")
+        for text in (home, copy):
+            self.assertIn("Използва ли Свещ изкуствен интелект?", text)
+            self.assertNotRegex(text, r"(?i)gemma|bggpt")
+            self.assertNotRegex(text, r"\$[a-z_]+\b")
+        self.assertNotIn("Каква е разликата между приложението", copy)
+        self.assertNotIn("страницата „Добавки“", copy[copy.index('id="kak"'):copy.index('id="novo"')])
+        if cfg.get("windows"):
+            how = home[home.index('id="kak"'):home.index('id="novo"')]
+            for needed in ("приложението", "„Без инсталиране“", "страницата „Добавки“", "Каква е разликата между приложението"):
+                self.assertIn(needed, how)
+
     def test_the_app_is_offered_only_as_site_json_says(self):
         """No `windows` entry in site.json: the app is announced and no installer is linked. With one: the home page links
         that address alone, the checksum and the signer are on the verify page, and the offline copy has no button."""
